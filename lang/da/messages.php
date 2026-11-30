@@ -27,4 +27,8 @@ return [
     'association_history.created' => 'Post oprettet',
     'association_history.empty' => 'Ingen redigeringshistorik.',
 
+    'toast.success' => 'Udført:',
+    'toast.danger' => 'Fejl:',
+    'toast.warning' => 'Advarsel:',
+
 ];

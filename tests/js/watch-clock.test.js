@@ -17,7 +17,7 @@ function renderMessages(offline = null) {
     document.body.innerHTML = `
         <div class="messages-wrapper" ${offline ? `data-ig-offline="${offline}"` : ''}>
             <template data-ig-toast>
-                <div class="toast text-white bg-warning message-item" role="alert">
+                <div class="toast ig-toast ig-toast-warning message-item" role="alert">
                     <div class="d-flex">
                         <div class="toast-body flex-grow-1"></div>
                         <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
@@ -244,7 +244,7 @@ describe('watcher toast', () => {
         const toasts = document.querySelectorAll('[data-ig-client-toasts] .toast');
         expect(toasts).toHaveLength(1);
         expect(toasts[0].classList).toContain('show');
-        expect(toasts[0].classList).toContain('bg-warning');
+        expect(toasts[0].classList).toContain('ig-toast-warning');
         expect(toasts[0].querySelector('[data-bs-dismiss]')).toBeNull();
     });
 

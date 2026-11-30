@@ -4,11 +4,7 @@
         <x-ig::message type="warning" message="" class="message-item" />
     </template>
     <div>
-        <div class="toast-wrapper" style="
-            z-index: 1050;
-            --bs-success-rgb: 38, 50, 56;
-            --bs-warning-rgb: 38, 50, 56;
-        ">
+        <div class="toast-wrapper" style="z-index: 1050;">
             <div class="toast-container">
                 <div wire:ignore data-ig-client-toasts></div>
                 @foreach ($messages as $index => $message)
@@ -49,7 +45,7 @@
 
             new Toast(toast).show();
 
-            if (toast.classList.contains('bg-success')) {
+            if (toast.classList.contains('ig-toast-success')) {
                 const component = igMessagesComponent(toast);
                 const index = toast.parentNode.getAttribute('data-index');
                 component?.removeMessageQuietly(parseInt(index));

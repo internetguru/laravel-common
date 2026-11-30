@@ -27,4 +27,8 @@ return [
     'association_history.created' => 'Záznam vytvořen.',
     'association_history.empty' => 'Žádná historie úprav.',
 
+    'toast.success' => 'Úspěch:',
+    'toast.danger' => 'Chyba:',
+    'toast.warning' => 'Upozornění:',
+
 ];

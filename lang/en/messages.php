@@ -27,4 +27,8 @@ return [
     'association_history.created' => 'Entry created.',
     'association_history.empty' => 'No edit history.',
 
+    'toast.success' => 'Success:',
+    'toast.danger' => 'Error:',
+    'toast.warning' => 'Warning:',
+
 ];

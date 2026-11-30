@@ -24,7 +24,7 @@ class MessagesTest extends TestCase
         Livewire::test(Messages::class)
             ->assertSeeHtml('<template data-ig-toast>')
             ->assertSeeHtml('data-ig-client-toasts')
-            ->assertSeeHtml('bg-warning');
+            ->assertSeeHtml('ig-toast-warning');
     }
 
     public function test_it_shows_each_error_from_every_bag_once()
@@ -60,5 +60,14 @@ class MessagesTest extends TestCase
 
         Livewire::test(Messages::class)
             ->assertSeeHtml('Signed out. <a href="https://example.com/login">Sign in again</a>.');
+    }
+
+    public function test_it_marks_a_toast_with_its_type_for_the_corner_and_screen_readers()
+    {
+        session()->flash('success', 'Saved');
+
+        Livewire::test(Messages::class)
+            ->assertSeeHtml('ig-toast-success')
+            ->assertSeeHtml('<span class="visually-hidden">Success:</span>');
     }
 }

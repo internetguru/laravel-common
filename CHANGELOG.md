@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- Every toast has the same dark gray background and white text, with rounded corners. Its type shows in a colored triangle in the bottom right corner: a white tick on green for success, a white cross on red for an error and a dark exclamation mark on yellow for a warning; an info toast has none. Screen readers announce the type before the message. A toast's type is now in its `ig-toast-{type}` class instead of `bg-{type}`.
+
 ### Fixed
 
 - The toast close button stays level with the first line of the message, however many lines it wraps to.
