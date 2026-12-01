@@ -10,6 +10,14 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 - The `/toasts` test page shows every toast type, with a short and a long message, to check how they look.
 
+### Changed
+
+- A toast's type shows in the light color of its border and close button (green for success, red for an error, yellow for a warning) instead of a colored triangle with an icon; an info toast keeps the translucent white border and white close button. Every toast has the same padding. The `$ig-toast-corners` and `$ig-toast-corner-*` Sass variables are replaced by `$ig-toast-border-colors`, `$ig-toast-border-tint` and `$ig-toast-border-color`.
+
+### Fixed
+
+- The toast close button stays level with the first line even where the application resets its padding.
+
 ## [10.10.0] - 2026-11-30
 
 _Stable release based on [10.10.0-rc.1]._
