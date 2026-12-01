@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Removed
+
+- The optional toast type icons, which were off by default, with their Sass variables `$ig-toast-show-icons`, `$ig-toast-icons`, `$ig-toast-icon-height`, `$ig-toast-icon-gap`, `$ig-toast-circle-check-icon` and `$ig-toast-triangle-exclamation-icon`; drop any override of them.
+
 ### Changed
 
 - A toast's width bounds are in em instead of pixels, so they follow its text size: at least 18em (about 18% narrower than the previous 350 px) and at most 33em (about the previous 525 px).
