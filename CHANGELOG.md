@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- The toast close button stays inside its toast when an application positions `.btn-close` absolutely.
+
 ## [10.13.0] - 2026-11-30
 
 _Stable release based on [10.13.0-rc.1]._
