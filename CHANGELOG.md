@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- A toast's width bounds are in em instead of pixels, so they follow its text size: at least 18em (about 18% narrower than the previous 350 px) and at most 33em (about the previous 525 px).
+
 ## [10.12.0] - 2026-11-30
 
 _Stable release based on [10.12.0-rc.1]._
