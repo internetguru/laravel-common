@@ -121,7 +121,7 @@ class CommonTests
         });
 
         describe('laravel-common toast page', function () {
-            it('shows a short and a long toast of each type', function () {
+            it('shows two toasts of each type', function () {
                 $page = CommonTests::page($this->get('/toasts')->assertOk());
 
                 // The page's own samples only: the layout's messages component holds toast templates too

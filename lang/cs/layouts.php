@@ -33,9 +33,15 @@ return [
 
     'toasts.index.description' => ' ',
     'toasts.index.title' => 'Testovací stránka pro notifikace',
-    'toasts.intro' => 'Všechny typy notifikací s krátkou a dlouhou zprávou. Zavřená notifikace zmizí až do obnovení stránky.',
-    'toasts.short' => 'Krátká zpráva.',
-    'toasts.long' => 'Delší zpráva, která se zalomí na více řádků, aby šlo zkontrolovat odsazení a tlačítko pro zavření.',
+    'toasts.intro' => 'Všechny typy notifikací se zprávami od krátké po dlouhou. Zavřená notifikace zmizí až do obnovení stránky.',
+    'toasts.message.1' => 'Krátká zpráva.',
+    'toasts.message.2' => 'Objednávka byla uložena.',
+    'toasts.message.3' => 'Spojení se serverem je opět navázáno a vše funguje.',
+    'toasts.message.4' => 'Vaše změny byly uloženy do vašeho účtu.',
+    'toasts.message.5' => 'Soubor se nepodařilo nahrát, zkuste to prosím za chvíli znovu.',
+    'toasts.message.6' => 'Některá povinná pole jsou stále prázdná; vyplňte je, než budete pokračovat.',
+    'toasts.message.7' => 'Stránka byla aktualizována nejnovějšími daty, zkontrolujte ji, než budete pokračovat.',
+    'toasts.message.8' => 'Delší zpráva, která se zalomí na více řádků, aby šlo zkontrolovat odsazení a tlačítko pro zavření.',
     'toasts.link' => 'Podrobnosti',
 
     'support.header' => 'Popis problému:',

@@ -33,9 +33,15 @@ return [
 
     'toasts.index.description' => ' ',
     'toasts.index.title' => 'Toast Test Page',
-    'toasts.intro' => 'Every toast type, with a short and a long message. Closing a toast hides it until the page reloads.',
-    'toasts.short' => 'A short message.',
-    'toasts.long' => 'A longer message that wraps onto more lines, to check the spacing and the close button.',
+    'toasts.intro' => 'Every toast type, with messages from short to long. Closing a toast hides it until the page reloads.',
+    'toasts.message.1' => 'A short message.',
+    'toasts.message.2' => 'The order has been saved.',
+    'toasts.message.3' => 'The connection to the server is back.',
+    'toasts.message.4' => 'Your changes are saved to your account.',
+    'toasts.message.5' => 'The file could not be uploaded, so please try it again.',
+    'toasts.message.6' => 'Some required fields are still empty; fill them in before you continue.',
+    'toasts.message.7' => 'This page has been updated with the newest data, so check it before you go on.',
+    'toasts.message.8' => 'A longer message that wraps onto more lines, to check the spacing and the close button.',
     'toasts.link' => 'Details',
 
     'support.header' => 'Describe your issue here:',

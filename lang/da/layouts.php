@@ -33,9 +33,15 @@ return [
 
     'toasts.index.description' => ' ',
     'toasts.index.title' => 'Testside for toasts',
-    'toasts.intro' => 'Alle typer toasts med en kort og en lang besked. En lukket toast forsvinder, indtil siden genindlæses.',
-    'toasts.short' => 'En kort besked.',
-    'toasts.long' => 'En længere besked, der brydes over flere linjer, så afstanden og lukkeknappen kan kontrolleres.',
+    'toasts.intro' => 'Alle typer toasts med beskeder fra korte til lange. En lukket toast forsvinder, indtil siden genindlæses.',
+    'toasts.message.1' => 'En kort besked.',
+    'toasts.message.2' => 'Din ordre er nu blevet gemt.',
+    'toasts.message.3' => 'Forbindelsen til serveren er genoprettet.',
+    'toasts.message.4' => 'Dine ændringer er nu gemt på din brugerkonto.',
+    'toasts.message.5' => 'Filen kunne ikke uploades, så prøv venligst igen om et øjeblik.',
+    'toasts.message.6' => 'Nogle obligatoriske felter er stadig tomme; udfyld dem, før du fortsætter.',
+    'toasts.message.7' => 'Siden er opdateret med de nyeste data, så tjek den grundigt, før du går videre.',
+    'toasts.message.8' => 'En længere besked, der brydes over flere linjer, så afstanden og lukkeknappen kan kontrolleres.',
     'toasts.link' => 'Detaljer',
 
     'support.header' => 'Beskriv dit problem her:',

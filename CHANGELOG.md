@@ -4,6 +4,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [10.12.0] - 2026-11-30
+
+_Stable release based on [10.12.0-rc.1]._
+
+## [10.12.0-rc.1] - 2026-11-30
+
+### Added
+
+- Optional type icons before a toast's message, in the toast's color: a check in a circle for success and an exclamation mark in a triangle for an error or warning, standing on the baseline like a letter. They are off by default; turn them on with `$ig-toast-show-icons: true`.
+
+### Changed
+
+- An info toast has a light blue border and close button, like the colors of the other toast types, and the links and Reload button in every toast take the light color of its type.
+- A toast's text has the size of a paragraph instead of Bootstrap's smaller toast size.
+- The `/toasts` test page shows messages of eight lengths, from short to long, two per toast type.
+- A toast is as wide as its text, from Bootstrap's toast width (350 px) up to half as wide again (525 px), and never wider than the screen; set the bounds with `$ig-toast-min-width` and `$ig-toast-max-width`.
+- A toast whose message wraps balances its lines and narrows to the longest of them, instead of leaving a gap at the right; `ig::common-js` fits each toast as it appears or its text changes.
+- Links and the Reload button in a toast keep the case of their text instead of being uppercase.
+- A toast's colored border is 30% transparent; set it with `$ig-toast-border-opacity`.
+- Stacked toasts are 30% closer together (0.7rem instead of 1rem); set the gap with `$ig-toast-gap`.
+
 ## [10.11.0] - 2026-11-30
 
 _Stable release based on [10.11.0-rc.1]._
@@ -2691,6 +2712,8 @@ _Stable release based on [0.1.0-rc.1]._
 
 ## [0.0.0] - 2024-09-12
 
+[10.12.0]: https://github.com/internetguru/laravel-common/compare/v10.11.0...v10.12.0
+[10.12.0-rc.1]: https://github.com/internetguru/laravel-common/releases/tag/v10.11.0
 [10.11.0]: https://github.com/internetguru/laravel-common/compare/v10.10.0...v10.11.0
 [10.11.0-rc.1]: https://github.com/internetguru/laravel-common/releases/tag/v10.10.0
 [10.10.0]: https://github.com/internetguru/laravel-common/compare/v10.9.0...v10.10.0
