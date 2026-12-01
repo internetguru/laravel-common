@@ -31,6 +31,13 @@ return [
     'image-check.severe' => 'Vážná: chybí šířka a výška',
     'image-check.critical' => 'Kritická: místní fotografie mimo laravel-images (kontroluje se jen tam, kde je laravel-images nainstalovaný)',
 
+    'toasts.index.description' => ' ',
+    'toasts.index.title' => 'Testovací stránka pro notifikace',
+    'toasts.intro' => 'Všechny typy notifikací s krátkou a dlouhou zprávou. Zavřená notifikace zmizí až do obnovení stránky.',
+    'toasts.short' => 'Krátká zpráva.',
+    'toasts.long' => 'Delší zpráva, která se zalomí na více řádků, aby šlo zkontrolovat odsazení a tlačítko pro zavření.',
+    'toasts.link' => 'Podrobnosti',
+
     'support.header' => 'Popis problému:',
     'support.footer' => '--- Za touto čarou neupravujte ---',
     'support.subject' => 'Požadavek na technickou podporu',

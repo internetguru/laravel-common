@@ -1,6 +1,7 @@
 <?php
 
 use GuzzleHttp\Exception\ConnectException;
+use GuzzleHttp\Psr7\Request;
 use Illuminate\Http\Response;
 use Illuminate\View\View;
 use InternetGuru\LaravelCommon\Http\Middleware\ReportImageProblems;
@@ -44,7 +45,7 @@ Route::get('/error/503', function (): never {
 })->name('error.503');
 
 Route::get('/error/connect', function (): never {
-    throw new ConnectException('Test connect error', new \GuzzleHttp\Psr7\Request('GET', 'test'));
+    throw new ConnectException('Test connect error', new Request('GET', 'test'));
 })->name('error.connect');
 
 Route::get('/error/{code}', function (): never {
@@ -86,6 +87,12 @@ Route::get('/image-check', function (): View {
         'view' => 'image-check.index',
     ]);
 })->name('image-check.index');
+
+Route::get('/toasts', function (): View {
+    return view('ig-common::layouts.base', [
+        'view' => 'toasts.index',
+    ]);
+})->name('toasts.index');
 
 Route::get('/image-check/sample.png', function (): Response {
     return response(base64_decode(ReportImageProblems::SAMPLE_PNG), 200, ['Content-Type' => 'image/png']);

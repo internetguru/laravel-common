@@ -21,5 +21,7 @@ return [
     'i18n.complete' => 'Kompletní překlady',
     'image-check' => 'Kontrola obrázků',
     'image-check.index' => 'Kontrola obrázků|Obrázky',
+    'toasts' => 'Notifikace',
+    'toasts.index' => 'Notifikace|Notifikace',
 
 ];

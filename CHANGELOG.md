@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- The `/toasts` test page shows every toast type, with a short and a long message, to check how they look.
+
 ## [10.10.0] - 2026-11-30
 
 _Stable release based on [10.10.0-rc.1]._
