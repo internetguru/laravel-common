@@ -10,8 +10,9 @@ use libphonenumber\PhoneNumberUtil;
 
 /**
  * Phone numbers are stored in E.164 (+420777123456) and shown the way people
- * write them (+420 777 123 456). Input without a country code takes the
- * default region's, see ig-common.phone.
+ * write them: +420 777 123 456, or 777 123 456 on a page in the default
+ * region's language. Input without a country code takes the default region's,
+ * see ig-common.phone.
  */
 class PhoneNumber
 {
@@ -50,14 +51,19 @@ class PhoneNumber
     }
 
     /**
-     * A value that is not a phone number is returned as it is, so a row stored
-     * before normalization still shows.
+     * A local number is shown without its country code; a value that is not a
+     * phone number is returned as it is, so a row stored before normalization
+     * still shows.
      */
     public static function format(?string $number): string
     {
         $parsed = self::parse($number, self::defaultRegion());
         if (! $parsed || ! self::isDialable($parsed)) {
             return trim((string) $number);
+        }
+
+        if (self::isLocal($parsed, self::defaultRegion())) {
+            return self::util()->format($parsed, PhoneNumberFormat::NATIONAL);
         }
 
         if ($parsed->getCountryCode() === self::NANP_COUNTRY_CODE) {
@@ -97,12 +103,26 @@ class PhoneNumber
             return filled($configured) ? strtoupper($configured) : null;
         }
 
-        $locale = (string) config('app.locale');
+        return self::regionForLocale((string) config('app.locale'));
+    }
+
+    private static function regionForLocale(string $locale): ?string
+    {
         if (preg_match('/^[a-z]{2,3}[_-]([A-Z]{2})$/i', $locale, $matches)) {
             return strtoupper($matches[1]);
         }
 
-        return config("ig-common.phone.locale_regions.$locale");
+        $region = config("ig-common.phone.locale_regions.$locale");
+
+        return filled($region) ? strtoupper($region) : null;
+    }
+
+    // A number of the app's own country, shown on a page in that country's language
+    private static function isLocal(ParsedNumber $number, ?string $region): bool
+    {
+        return $region !== null
+            && self::util()->getRegionCodeForNumber($number) === $region
+            && self::regionForLocale(app()->getLocale()) === $region;
     }
 
     private static function parse(?string $input, ?string $region): ?ParsedNumber

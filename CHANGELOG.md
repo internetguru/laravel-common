@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [10.10.0] - 2026-11-30
+
+_Stable release based on [10.10.0-rc.1]._
+
+## [10.10.0-rc.1] - 2026-11-30
+
+### Changed
+
+- `PhoneNumber::format()`, and with it `<x-ig::phone>`, shows a number of the default region without its country code (`777 123 456`) on a page whose language belongs to that region; other pages and foreign numbers keep the international format. The validation message's example follows the same rule.
+
 ## [10.9.0] - 2026-11-30
 
 _Stable release based on [10.9.0-rc.1]._
@@ -2663,6 +2673,8 @@ _Stable release based on [0.1.0-rc.1]._
 
 ## [0.0.0] - 2024-09-12
 
+[10.10.0]: https://github.com/internetguru/laravel-common/compare/v10.9.0...v10.10.0
+[10.10.0-rc.1]: https://github.com/internetguru/laravel-common/releases/tag/v10.9.0
 [10.9.0]: https://github.com/internetguru/laravel-common/compare/v10.8.0...v10.9.0
 [10.9.0-rc.1]: https://github.com/internetguru/laravel-common/releases/tag/v10.8.0
 [10.8.0]: https://github.com/internetguru/laravel-common/compare/v10.7.0...v10.8.0
