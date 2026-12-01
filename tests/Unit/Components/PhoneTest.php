@@ -22,6 +22,16 @@ class PhoneTest extends TestCase
         $html->assertSee('+420 777 123 456');
     }
 
+    public function test_renders_a_local_number_without_the_country_code_on_a_page_in_the_region_language()
+    {
+        app()->setLocale('cs');
+
+        $html = $this->blade('<x-ig::phone number="+420771145001" />');
+
+        $html->assertSee('href="tel:+420771145001"', false);
+        $html->assertSee('>771 145 001<', false);
+    }
+
     public function test_merges_extra_attributes()
     {
         $html = $this->blade('<x-ig::phone number="+12015550123" class="fw-bold" data-testid="customer-phone" />');

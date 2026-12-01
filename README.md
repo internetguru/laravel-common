@@ -1254,7 +1254,7 @@ The default region is `ig-common.phone.default_region` (`IG_PHONE_DEFAULT_REGION
 | --- | --- |
 | `PhoneNumber::toE164($input, $region = null)` | The E.164 number, or `null` when the input is not a phone number. |
 | `PhoneNumber::isValid($input, $region = null)` | Whether `toE164()` gives a number. |
-| `PhoneNumber::format($number)` | International format, `+420 777 123 456`; North American numbers as `+1 (201) 555-0123`. A value that is not a phone number comes back as it is. |
+| `PhoneNumber::format($number)` | International format, `+420 777 123 456`; North American numbers as `+1 (201) 555-0123`. A number of the default region is shown without its country code, `777 123 456`, when the page language belongs to that region (`cs` for `CZ`). A value that is not a phone number comes back as it is. |
 | `PhoneNumber::href($number)` | The `tel:` URI. |
 | `PhoneNumber::example($region = null)` | A formatted example number of the region, used in the validation message. |
 
@@ -1264,10 +1264,12 @@ Render a stored number as a dial link with the `phone` component. Without a numb
 
 ```html
 <x-ig::phone :number="$user->phone" />
-<!-- <a href="tel:+420777123456" class="text-nowrap" data-testid="phone">+420 777 123 456</a> -->
+<!-- <a href="tel:+420777123456" class="text-nowrap" data-testid="phone">+420 777 123 456</a>, or 777 123 456 on a Czech page -->
 ```
 
-Fill an edit field with `PhoneNumber::format()` so people see the number the way they typed it.
+Fill an edit field with `PhoneNumber::format()` so people see the number the way they typed it; a national value converts back with the default region.
+
+A page's language belongs to the default region when the current locale has that region as its suffix (`cs_CZ`) or maps to it in `ig-common.phone.locale_regions`, one region per language. To show local numbers without the country code on English pages of a US app, or German pages of an Austrian one, add `'en' => 'US'` or `'de' => 'AT'` to that map. Outside a request (console, queue) the locale is `app.locale`, so a number formatted there follows the installation's language.
 
 The region is pinned when the application boots, before middleware sets the visitor's locale. Only model attribute writes go through the cast; `Model::query()->update()` and `DB::table()` bypass it, so convert with `PhoneNumber::toE164()` there.
 
