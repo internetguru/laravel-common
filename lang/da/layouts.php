@@ -31,6 +31,13 @@ return [
     'image-check.severe' => 'Alvorlig: bredde og højde mangler',
     'image-check.critical' => 'Kritisk: et lokalt foto, der ikke leveres af laravel-images (kontrolleres kun, hvor laravel-images er installeret)',
 
+    'toasts.index.description' => ' ',
+    'toasts.index.title' => 'Testside for toasts',
+    'toasts.intro' => 'Alle typer toasts med en kort og en lang besked. En lukket toast forsvinder, indtil siden genindlæses.',
+    'toasts.short' => 'En kort besked.',
+    'toasts.long' => 'En længere besked, der brydes over flere linjer, så afstanden og lukkeknappen kan kontrolleres.',
+    'toasts.link' => 'Detaljer',
+
     'support.header' => 'Beskriv dit problem her:',
     'support.footer' => '--- Rediger ikke under denne linje ---',
     'support.subject' => 'Anmodning om teknisk support',

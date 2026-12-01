@@ -120,6 +120,17 @@ class CommonTests
             });
         });
 
+        describe('laravel-common toast page', function () {
+            it('shows a short and a long toast of each type', function () {
+                $page = CommonTests::page($this->get('/toasts')->assertOk());
+
+                // The page's own samples only: the layout's messages component holds toast templates too
+                foreach (['success', 'error', 'warning', 'info'] as $type) {
+                    expect($page->query("//*[@class=\"toasts\"]//*[@data-testid=\"system-message-{$type}\"]"))->toHaveCount(2);
+                }
+            });
+        });
+
         describe('laravel-common vite config', function () {
             it('keeps the dev server from watching vendor and runtime storage', function () {
                 $config = base_path('vite.config.js');

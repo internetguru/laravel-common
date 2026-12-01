@@ -21,5 +21,7 @@ return [
     'i18n.complete' => 'Fuldstændige oversættelser',
     'image-check' => 'Billedkontrol',
     'image-check.index' => 'Billedkontrol|Billeder',
+    'toasts' => 'Toasts',
+    'toasts.index' => 'Toasts|Toasts',
 
 ];

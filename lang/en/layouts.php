@@ -31,6 +31,13 @@ return [
     'image-check.severe' => 'Severe: missing width and height',
     'image-check.critical' => 'Critical: a local photo not served by laravel-images (checked only where laravel-images is installed)',
 
+    'toasts.index.description' => ' ',
+    'toasts.index.title' => 'Toast Test Page',
+    'toasts.intro' => 'Every toast type, with a short and a long message. Closing a toast hides it until the page reloads.',
+    'toasts.short' => 'A short message.',
+    'toasts.long' => 'A longer message that wraps onto more lines, to check the spacing and the close button.',
+    'toasts.link' => 'Details',
+
     'support.header' => 'Describe your issue here:',
     'support.footer' => '--- Do not edit below this line ---',
     'support.subject' => 'Tech Support Request',
