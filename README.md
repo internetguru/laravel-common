@@ -685,7 +685,7 @@ $this->dispatch('ig-message', type: 'success', message: 'Item saved!');
 $this->dispatch('ig-message', type: 'danger', message: 'Something went wrong.');
 ```
 
-A toast is as wide as its text, between `$ig-toast-min-width` and `$ig-toast-max-width`, and never wider than the screen less its margins; the toast container spans the screen, so set its `left` to move the toasts in. A message that wraps has balanced lines (`text-wrap: balance`), and `ig::common-js` then narrows its toast to the longest line, also when a toast appears later or its text changes.
+A toast is as wide as its text, between `$ig-toast-min-width` and `$ig-toast-max-width`, and never wider than the screen less its margins; the toast container spans the screen, so set its `left` to move the toasts in. A message that wraps has balanced lines (`text-wrap: balance`), and `ig::common-js` then narrows its toast to the longest line, also when a toast appears later, its text changes, the window is resized or a font finishes loading.
 
 `/toasts` shows two toasts of each type, with messages from short to long, as a quick look at how they render.
 
