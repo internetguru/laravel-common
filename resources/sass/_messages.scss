@@ -1,69 +1,50 @@
-/// Every toast looks the same; its type shows only in a triangle in its bottom right corner
+/// Every toast looks the same; its type shows only in the light color of its border
 $ig-toast-bg: #263238 !default;
 $ig-toast-color: $white !default;
 $ig-toast-radius: .5rem !default;
-$ig-toast-corner-size: 2.25em !default;
-$ig-toast-corner-icon-size: .75em !default;
+$ig-toast-border-color: #ffffff6e !default;
+$ig-toast-border-tint: 60% !default;
 
-$ig-toast-check-icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 8.5l3.5 3.5 7.5-8' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" !default;
-$ig-toast-xmark-icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 3.5l9 9m0-9l-9 9' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E" !default;
-$ig-toast-exclamation-icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 2v7.5' fill='none' stroke='%23000' stroke-width='2.75' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='13.5' r='1.6'/%3E%3C/svg%3E" !default;
-
-/// Type: (triangle color, icon color, icon); a type left out, such as info, has no triangle
-$ig-toast-corners: (
-    success: (#2e7d32, $white, $ig-toast-check-icon),
-    danger: (#c62828, $white, $ig-toast-xmark-icon),
-    warning: (#ffc107, #263238, $ig-toast-exclamation-icon),
+/// Type: border color, mixed with white by $ig-toast-border-tint; a type left out, such as info, keeps $ig-toast-border-color
+$ig-toast-border-colors: (
+    success: #2e7d32,
+    danger: #c62828,
+    warning: #ffc107,
 ) !default;
 
 .ig-toast {
     --#{$prefix}toast-bg: #{$ig-toast-bg};
     --#{$prefix}toast-color: #{$ig-toast-color};
     --#{$prefix}toast-border-radius: #{$ig-toast-radius};
-    position: relative;
-    overflow: hidden;
     max-width: 30em;
     padding: .3em .8em;
     color: var(--#{$prefix}toast-color);
 
-    @each $type, $corner in $ig-toast-corners {
+    @each $type, $color in $ig-toast-border-colors {
+        $tint: tint-color($color, $ig-toast-border-tint);
+
         &.ig-toast-#{$type} {
-            &::before,
-            &::after {
-                content: "";
-                position: absolute;
-            }
+            --ig-toast-border-color: #{$tint};
 
-            &::before {
-                right: 0;
-                bottom: 0;
-                width: $ig-toast-corner-size;
-                height: $ig-toast-corner-size;
-                background-color: nth($corner, 1);
-                clip-path: polygon(100% 0, 100% 100%, 0 100%);
-            }
-
-            // Centered on the triangle's centroid, a third of its size from each side
-            &::after {
-                right: calc(#{$ig-toast-corner-size} / 3 - #{$ig-toast-corner-icon-size} / 2);
-                bottom: calc(#{$ig-toast-corner-size} / 3 - #{$ig-toast-corner-icon-size} / 2);
-                width: $ig-toast-corner-icon-size;
-                height: $ig-toast-corner-icon-size;
-                background-color: nth($corner, 2);
-                mask: url(nth($corner, 3)) center / contain no-repeat;
+            // Bootstrap's cross in the border color, without the filter that turns it white
+            .toast-close {
+                --#{$prefix}btn-close-bg: #{escape-svg(str-replace($btn-close-bg, "#{$btn-close-color}", "#{$tint}"))};
+                --#{$prefix}btn-close-opacity: .75;
+                --#{$prefix}btn-close-hover-opacity: 1;
+                filter: none;
             }
         }
     }
 }
 
-// The close button is one line tall and as far from the top as the text, so it sits level with the first line
+// Centered on the first line by its margin, not its padding, which applications tend to reset
 .toast-close {
     position: relative;
     z-index: 1;
     align-self: flex-start;
     flex-shrink: 0;
-    margin: var(--#{$prefix}toast-padding-x) .5rem 0 0;
-    padding-block: calc((var(--#{$prefix}body-line-height) - 1) * .5em);
+    margin: calc(var(--#{$prefix}toast-padding-x) + (var(--#{$prefix}body-line-height) - 1) * .5em) .5rem 0 0;
+    padding-block: 0;
 }
 
 .messages-wrapper {
@@ -90,7 +71,7 @@ $ig-toast-corners: (
     }
 
     .message-item {
-        border: medium solid #ffffff6e !important;
+        border: medium solid var(--ig-toast-border-color, #{$ig-toast-border-color}) !important;
     }
 
     // A button that acts like the toasts' links, e.g. the watcher's Reload

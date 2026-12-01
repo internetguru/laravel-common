@@ -21,5 +21,7 @@ return [
     'i18n.complete' => 'Complete translations',
     'image-check' => 'Image Check',
     'image-check.index' => 'Image Check|Images',
+    'toasts' => 'Toasts',
+    'toasts.index' => 'Toasts|Toasts',
 
 ];
