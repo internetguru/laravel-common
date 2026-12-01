@@ -65,7 +65,15 @@ export default function fitToasts() {
     }));
     observer.observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class'] });
 
+    // A new screen width or a font that loads later changes how the lines wrap
+    window.addEventListener('resize', queueAll);
+    document.fonts?.addEventListener?.('loadingdone', queueAll);
+
     queueAll();
     document.fonts?.ready.then(queueAll);
-    return () => observer.disconnect();
+    return () => {
+        observer.disconnect();
+        window.removeEventListener('resize', queueAll);
+        document.fonts?.removeEventListener?.('loadingdone', queueAll);
+    };
 }

@@ -10,7 +10,7 @@
     $label = "ig-common::messages.toast.$variant";
 @endphp
 
-<div class="toast ig-toast ig-toast-{{ $variant }} m-3 border-0 {{ $class ?? '' }}"
+<div class="toast ig-toast ig-toast-{{ $variant }} {{ $class ?? '' }}"
     data-testid="system-message-{{ $type }}"
     role="alert"
     aria-live="assertive"

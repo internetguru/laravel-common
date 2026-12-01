@@ -87,4 +87,17 @@ describe('fitToasts', () => {
 
         expect(element.style.width).toBe('');
     });
+
+    it('fits the toasts again when the window is resized', async () => {
+        const element = toast();
+        await start();
+        await fitted();
+        expect(element.style.width).toBe('457px');
+
+        textRight = NATURAL_WIDTH - TEXT_INSET;
+        window.dispatchEvent(new Event('resize'));
+        await fitted();
+
+        expect(element.style.width).toBe('');
+    });
 });

@@ -1,93 +1,86 @@
-/// Every toast looks the same; its type shows only in the light color of its border, close button and links
+/// Every toast looks the same; its type shows only in the light accent of its border, close button and links
 $ig-toast-bg: #263238 !default;
 $ig-toast-color: $white !default;
 $ig-toast-radius: .5rem !default;
-$ig-toast-min-width: $toast-max-width !default;
-$ig-toast-max-width: $toast-max-width * 1.5 !default;
-$ig-toast-border-color: #ffffff6e !default;
-$ig-toast-border-tint: 60% !default;
-$ig-toast-border-opacity: .7 !default;
+$ig-toast-min-width: 18em !default;
+$ig-toast-max-width: 33em !default;
+$ig-toast-margin-x: 1rem !default;
 $ig-toast-gap: .7rem !default;
+$ig-toast-border-width: medium !default;
+$ig-toast-border-opacity: .7 !default;
+$ig-toast-tint: 60% !default;
 
-/// Type: color of the border, close button and links, mixed with white by $ig-toast-border-tint; a type left out keeps $ig-toast-border-color
-$ig-toast-border-colors: (
+/// Type: its accent, mixed with white by $ig-toast-tint; a type left out looks like $ig-toast-default-type
+$ig-toast-colors: (
     success: #2e7d32,
     danger: #c62828,
     warning: #ffc107,
     info: #1976d2,
 ) !default;
+$ig-toast-default-type: info !default;
 
-/// The icon before the message stands on the baseline like a letter, 130% as tall as a capital
-$ig-toast-icon-height: .93em !default;
-$ig-toast-icon-gap: .35em !default;
+@function ig-toast-accent($color) {
+    $tint: tint-color($color, $ig-toast-tint);
+    @return red($tint), green($tint), blue($tint);
+}
 
-// Font Awesome Free 6 solid icons, CC BY 4.0 (https://fontawesome.com/license/free)
-$ig-toast-circle-check-icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z'/%3E%3C/svg%3E" !default;
-$ig-toast-triangle-exclamation-icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 32 512 448'%3E%3Cpath d='M256 32c14.2 0 27.3 7.5 34.5 19.8l216 368c7.3 12.4 7.3 27.7 .2 40.1S486.3 480 472 480L40 480c-14.3 0-27.6-7.7-34.7-20.1s-7-27.8 .2-40.1l216-368C228.7 39.5 241.8 32 256 32zm0 128c-13.3 0-24 10.7-24 24l0 112c0 13.3 10.7 24 24 24s24-10.7 24-24l0-112c0-13.3-10.7-24-24-24zm32 224a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z'/%3E%3C/svg%3E" !default;
-
-/// Type: (icon cropped to its shape, its width to height ratio), drawn in the type's color; a type left out, such as info, has none
-$ig-toast-icons: (
-    success: ($ig-toast-circle-check-icon, 1),
-    danger: ($ig-toast-triangle-exclamation-icon, 512 / 448),
-    warning: ($ig-toast-triangle-exclamation-icon, 512 / 448),
-) !default;
-
-/// The icons are off; true shows them
-$ig-toast-show-icons: false !default;
+// Bootstrap's cross in the given color
+@function ig-toast-close-bg($color) {
+    @return escape-svg(str-replace($btn-close-bg, "#{$btn-close-color}", "#{tint-color($color, $ig-toast-tint)}"));
+}
 
 .ig-toast {
     --#{$prefix}toast-bg: #{$ig-toast-bg};
     --#{$prefix}toast-color: #{$ig-toast-color};
     --#{$prefix}toast-border-radius: #{$ig-toast-radius};
     --#{$prefix}toast-font-size: var(--#{$prefix}body-font-size);
-    // As wide as its text, between the two widths and never wider than the screen
+    --#{$prefix}toast-border-width: #{$ig-toast-border-width};
+    --#{$prefix}toast-border-color: rgba(var(--ig-toast-accent), #{$ig-toast-border-opacity});
+    // Bootstrap's space under a toast that is a direct child of its container
+    --#{$prefix}toast-spacing: #{$ig-toast-gap};
+    --ig-toast-accent: #{ig-toast-accent(map-get($ig-toast-colors, $ig-toast-default-type))};
+    // Vertical margins collapse, so the gap between toasts is one of them
+    margin: $ig-toast-gap $ig-toast-margin-x;
+    // As wide as its text, between the two widths and never wider than the screen less its margins
     width: max-content;
-    min-width: min(#{$ig-toast-min-width}, 100%);
-    max-width: min(#{$ig-toast-max-width}, 100%);
-
-    // Even lines, which fit-toasts.js then narrows the toast to
-    .toast-body {
-        text-wrap: balance;
-    }
+    min-width: min(#{$ig-toast-min-width}, 100% - #{2 * $ig-toast-margin-x});
+    max-width: min(#{$ig-toast-max-width}, 100% - #{2 * $ig-toast-margin-x});
     padding: .3em .8em;
     color: var(--#{$prefix}toast-color);
 
-    @each $type, $color in $ig-toast-border-colors {
-        $tint: tint-color($color, $ig-toast-border-tint);
+    // Even lines, which fit-toasts.js then narrows the toast to; a long word breaks rather than overflows
+    .toast-body {
+        text-wrap: balance;
+        overflow-wrap: anywhere;
+    }
 
+    // Without the filter that turns the cross white
+    .toast-close {
+        --#{$prefix}btn-close-bg: #{ig-toast-close-bg(map-get($ig-toast-colors, $ig-toast-default-type))};
+        --#{$prefix}btn-close-opacity: .75;
+        --#{$prefix}btn-close-hover-opacity: 1;
+        filter: none;
+    }
+
+    a:not(.btn) {
+        --link-color: var(--ig-toast-accent);
+        color: rgb(var(--ig-toast-accent));
+    }
+
+    // A button that acts like the toasts' links, e.g. the watcher's Reload
+    .ig-toast-action {
+        --#{$prefix}btn-color: rgb(var(--ig-toast-accent));
+        --#{$prefix}btn-hover-color: rgb(var(--ig-toast-accent));
+        --#{$prefix}btn-active-color: rgb(var(--ig-toast-accent));
+        text-decoration: none;
+    }
+
+    @each $type, $color in $ig-toast-colors {
         &.ig-toast-#{$type} {
-            --ig-toast-border-color: #{rgba($tint, $ig-toast-border-opacity)};
+            --ig-toast-accent: #{ig-toast-accent($color)};
 
-            // Bootstrap's cross in the border color, without the filter that turns it white
             .toast-close {
-                --#{$prefix}btn-close-bg: #{escape-svg(str-replace($btn-close-bg, "#{$btn-close-color}", "#{$tint}"))};
-                --#{$prefix}btn-close-opacity: .75;
-                --#{$prefix}btn-close-hover-opacity: 1;
-                filter: none;
-            }
-
-            @include link-color($tint);
-
-            .ig-toast-action {
-                --#{$prefix}btn-color: #{$tint};
-                --#{$prefix}btn-hover-color: #{$tint};
-                --#{$prefix}btn-active-color: #{$tint};
-            }
-
-            @if $ig-toast-show-icons and map-has-key($ig-toast-icons, $type) {
-                $icon: map-get($ig-toast-icons, $type);
-
-                // An empty inline block stands on the baseline and, lower than a line, leaves the line height alone
-                .toast-body::before {
-                    content: "";
-                    display: inline-block;
-                    width: $ig-toast-icon-height * nth($icon, 2);
-                    height: $ig-toast-icon-height;
-                    margin-right: $ig-toast-icon-gap;
-                    vertical-align: baseline;
-                    background-color: $tint;
-                    mask: url(nth($icon, 1)) center / contain no-repeat;
-                }
+                --#{$prefix}btn-close-bg: #{ig-toast-close-bg($color)};
             }
         }
     }
@@ -95,8 +88,6 @@ $ig-toast-show-icons: false !default;
 
 // Centered on the first line by its margin, not its padding, which applications tend to reset
 .toast-close {
-    position: relative;
-    z-index: 1;
     align-self: flex-start;
     flex-shrink: 0;
     margin: calc(var(--#{$prefix}toast-padding-x) + (var(--#{$prefix}body-line-height) - 1) * .5em) .5rem 0 0;
@@ -111,32 +102,20 @@ $ig-toast-show-icons: false !default;
     position: fixed;
     top: unset;
     bottom: 1.5em;
-
-    @include link-color(#b3befa);
+    // Spans the screen, so a toast's 100% is the screen less any offset an application sets
+    left: 0;
+    right: 0;
+    width: auto;
 
     a,
     .ig-toast-action {
-        border-bottom: none;
-        display: inline-block;
-        padding: 0.1em 0.2em;
-
-        &[href] {
-            border-bottom: none;
-        }
+        padding: .1em .2em;
     }
 
-    // Over the component's m-3; vertical margins collapse, so this is the gap between toasts
-    .message-item {
-        margin-block: $ig-toast-gap !important;
-        border: medium solid var(--ig-toast-border-color, #{$ig-toast-border-color}) !important;
-    }
-
-    // A button that acts like the toasts' links, e.g. the watcher's Reload
+    // Without the underline the package gives every link
+    a[href],
     .ig-toast-action {
-        --bs-btn-color: #b3befa;
-        --bs-btn-hover-color: #b3befa;
-        --bs-btn-active-color: #b3befa;
-        text-decoration: none;
+        border-bottom: none;
     }
 
     [data-ig-client-toasts]:empty {
