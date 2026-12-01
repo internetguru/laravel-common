@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- An application can name the default phone region itself with `PhoneNumber::resolveDefaultRegionUsing()`, for example from a setting, when `IG_PHONE_DEFAULT_REGION` is not set. `PhoneNumber::regionForTimezone()` gives a time zone's country (`Europe/Prague` → `CZ`) for an installation that stores its time zone but not its country.
+
 ### Fixed
 
 - The toast close button stays inside its toast when an application positions `.btn-close` absolutely.
