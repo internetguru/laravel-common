@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Phone numbers in E.164: `Support\PhoneNumber` converts input with or without a country code (`toE164()`, `isValid()`) and formats a stored number for people (`format()`, e.g. `+420 777 123 456` or `+1 (201) 555-0123`). The new `Phone` validation rule, `E164PhoneCast` model cast and `<x-ig::phone :number="…" />` dial link build on it.
+- The `ig-common.phone.default_region` config key (`IG_PHONE_DEFAULT_REGION`) sets the country code added to numbers typed without one; it defaults to the region of the installation locale (`app.locale` at boot), never the visitor's language.
+
 ### Changed
 
 - The offline toast says just "Connection lost." and shows only on pages that update themselves, after 2 s offline or after three failed checks in a row when the server cannot be reached. When the connection is back, it hides and a "Connection restored." success toast closes on its own. Pages without a watcher no longer show it when the browser goes offline, unless the layout opts in with `<livewire:ig-messages :offline-everywhere="true" />`.

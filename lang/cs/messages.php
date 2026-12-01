@@ -15,6 +15,7 @@ return [
     'email.trouble' => 'Pokud máte problém s kliknutím na tlačítko, klikněte na URL níže nebo ji zkopírujte a vložte do svého webového prohlížeče.',
 
     'validation.ulid32' => 'Neplatný formát kódu.',
+    'validation.phone' => 'Zadejte platné telefonní číslo, např. :example.',
 
     'association_history.by' => 'od',
     'association_history.guest' => 'host',

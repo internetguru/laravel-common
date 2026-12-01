@@ -54,6 +54,8 @@
   - [Component Signatures](#component-signatures-blade-component)
 - [Casts](#casts)
   - [CarbonIntervalCast](#carbonintervalcast)
+  - [E164PhoneCast](#e164phonecast)
+- [Phone Numbers](#phone-numbers)
 - [Keeping Pages Current](#keeping-pages-current)
   - [WatchesForChanges Trait](#watchesforchanges-trait)
   - [Page Watch](#page-watch)
@@ -63,6 +65,7 @@
   - [Ulid32 Trait](#ulid32-trait)
 - [Rules](#rules)
   - [Ulid32 Validation Rule](#ulid32-validation-rule)
+  - [Phone Validation Rule](#phone-validation-rule)
 - [Services](#services)
   - [GeolocationService](#geolocationservice)
 - [Notifications](#notifications)
@@ -1229,6 +1232,45 @@ class Task extends Model
 }
 ```
 
+### E164PhoneCast
+
+> Stores a phone number in E.164 (`+420777123456`) whatever format it was given in, and stores an empty value as `null`. A value that is not a phone number throws `InvalidArgumentException`, so nothing that skips validation (a seeder, an `update()` call) can store one. Validate input with the [`Phone` rule](#phone-validation-rule) first.
+
+```php
+use InternetGuru\LaravelCommon\Casts\E164PhoneCast;
+
+protected $casts = [
+    'phone' => E164PhoneCast::class,
+];
+```
+
+## Phone Numbers
+
+Phone numbers are stored in E.164 and shown the way people write them. Input may come with a country code (`+420 777 123 456`, `00420777123456`) or without one (`777 123 456`, `777-123-456`), in which case the default region's code is added. Letters, extensions and numbers whose length does not fit their country are refused.
+
+The default region is `ig-common.phone.default_region` (`IG_PHONE_DEFAULT_REGION`, e.g. `CZ`). When it is unset, it comes from the installation locale, `app.locale` at boot: its own suffix (`en_US` → `US`) or the `ig-common.phone.locale_regions` map (`cs` → `CZ`). It is never the visitor's language, so an English-speaking guest of a Czech business still gets `+420`. Without a region, only numbers with a country code are accepted.
+
+| Method | Description |
+| --- | --- |
+| `PhoneNumber::toE164($input, $region = null)` | The E.164 number, or `null` when the input is not a phone number. |
+| `PhoneNumber::isValid($input, $region = null)` | Whether `toE164()` gives a number. |
+| `PhoneNumber::format($number)` | International format, `+420 777 123 456`; North American numbers as `+1 (201) 555-0123`. A value that is not a phone number comes back as it is. |
+| `PhoneNumber::href($number)` | The `tel:` URI. |
+| `PhoneNumber::example($region = null)` | A formatted example number of the region, used in the validation message. |
+
+The class lives in `InternetGuru\LaravelCommon\Support`. Formatting and parsing use [libphonenumber](https://github.com/giggsey/libphonenumber-for-php-lite).
+
+Render a stored number as a dial link with the `phone` component. Without a number it prints the `empty` text, `—` by default:
+
+```html
+<x-ig::phone :number="$user->phone" />
+<!-- <a href="tel:+420777123456" class="text-nowrap" data-testid="phone">+420 777 123 456</a> -->
+```
+
+Fill an edit field with `PhoneNumber::format()` so people see the number the way they typed it.
+
+The region is pinned when the application boots, before middleware sets the visitor's locale. Only model attribute writes go through the cast; `Model::query()->update()` and `DB::table()` bypass it, so convert with `PhoneNumber::toE164()` there.
+
 ## Keeping Pages Current
 
 A page often shows data that others change while it is open. Polling with `wire:poll` re-renders and morphs the component on every tick even when nothing changed, which costs a render and swaps every Font Awesome icon in it, so the icons flicker. The watcher asks instead: a cheap fingerprint of what is shown is compared on a shared clock, and only a change does anything on the page.
@@ -1382,6 +1424,18 @@ $request->validate([
 // String-based (registered globally by CommonServiceProvider)
 $request->validate([
     'code' => 'required|ulid32',
+]);
+```
+
+### Phone Validation Rule
+
+> Passes a value that `PhoneNumber::toE164()` can convert, and fails with an example of the default region's numbers. A field validated with it is sanitized with the `phone` pipeline whatever its name. Combine it with [`E164PhoneCast`](#e164phonecast) to store the number.
+
+```php
+use InternetGuru\LaravelCommon\Rules\Phone;
+
+$request->validate([
+    'phone' => ['nullable', new Phone],
 ]);
 ```
 

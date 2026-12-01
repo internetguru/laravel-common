@@ -24,7 +24,8 @@
         "spatie/laravel-ignition": "^2.9",
         "livewire/livewire": "^4.0",
         "internetguru/laravel-recaptchav3": "^1.0",
-        "bacon/bacon-qr-code": "^3.0"
+        "bacon/bacon-qr-code": "^3.0",
+        "giggsey/libphonenumber-for-php-lite": "^9.0"
     },
     "require-dev": {
         "laravel/pint": "^1.25",
