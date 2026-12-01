@@ -10,21 +10,24 @@ use Tests\TestCase;
 
 class MessagesTest extends TestCase
 {
-    public function test_it_offers_the_offline_bar_its_text_in_the_page_language()
+    public function test_it_offers_the_connection_texts_in_the_page_language()
     {
         app()->setLocale('cs');
 
         Livewire::test(Messages::class)
-            ->assertSeeHtml('data-ig-offline="' . e(__('ig-common::watch.offline-page')) . '"')
-            ->assertSee('Jste offline');
+            ->assertSeeHtml('data-ig-offline="' . e(__('ig-common::watch.offline')) . '"')
+            ->assertSeeHtml('data-ig-online="' . e(__('ig-common::watch.online')) . '"')
+            ->assertSee('Spojení bylo přerušeno.');
     }
 
-    public function test_it_renders_the_template_of_the_watcher_toast()
+    public function test_it_renders_the_templates_of_the_watcher_toasts()
     {
         Livewire::test(Messages::class)
             ->assertSeeHtml('<template data-ig-toast>')
+            ->assertSeeHtml('<template data-ig-toast-success>')
             ->assertSeeHtml('data-ig-client-toasts')
-            ->assertSeeHtml('ig-toast-warning');
+            ->assertSeeHtml('ig-toast-warning')
+            ->assertSeeHtml('ig-toast-success');
     }
 
     public function test_it_shows_each_error_from_every_bag_once()

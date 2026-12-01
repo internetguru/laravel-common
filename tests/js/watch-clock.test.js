@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // Aligned to every retry delay, so the expected check times are whole multiples
 const START = 1_800_000;
-const MESSAGES = { offline: 'Offline', expired: 'Expired', signedOut: 'Signed out', updated: 'Updated', reload: 'Reload' };
+const MESSAGES = { offline: 'Offline', online: 'Online', expired: 'Expired', signedOut: 'Signed out', updated: 'Updated', reload: 'Reload' };
 
 let clock;
 let pageWatch;
@@ -11,13 +11,22 @@ const handles = [];
 const flush = () => vi.advanceTimersByTimeAsync(0);
 const seconds = (ms) => (ms - START) / 1000;
 const notice = () => document.querySelector('[data-testid=watch-notice]');
+const restored = () => document.querySelector('[data-testid=watch-restored]');
 
 // What <livewire:ig-messages /> renders around its toasts
-function renderMessages(offline = null) {
+function renderMessages({ offline = null, online = null } = {}) {
     document.body.innerHTML = `
-        <div class="messages-wrapper" ${offline ? `data-ig-offline="${offline}"` : ''}>
+        <div class="messages-wrapper" ${offline ? `data-ig-offline="${offline}"` : ''} ${online ? `data-ig-online="${online}"` : ''}>
             <template data-ig-toast>
                 <div class="toast ig-toast ig-toast-warning message-item" role="alert">
+                    <div class="d-flex">
+                        <div class="toast-body flex-grow-1"></div>
+                        <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+                    </div>
+                </div>
+            </template>
+            <template data-ig-toast-success>
+                <div class="toast ig-toast ig-toast-success message-item" role="alert">
                     <div class="d-flex">
                         <div class="toast-body flex-grow-1"></div>
                         <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
@@ -194,52 +203,113 @@ describe('stopping', () => {
 });
 
 describe('watcher toast', () => {
-    it('shows while offline, then hides and checks at once when back online', async () => {
+    it('shows after 2 s offline, then hides, says the connection is back and checks at once', async () => {
         const check = watch();
 
         window.dispatchEvent(new Event('offline'));
+        await vi.advanceTimersByTimeAsync(1_999);
+        expect(notice()).toBeNull();
+        await vi.advanceTimersByTimeAsync(1);
         expect(notice().textContent).toContain('Offline');
 
         window.dispatchEvent(new Event('online'));
         await flush();
         expect(notice()).toBeNull();
+        expect(restored().textContent).toContain('Online');
+        expect(restored().classList).toContain('ig-toast-success');
         expect(check).toHaveBeenCalledTimes(1);
     });
 
-    it('shows on a page without a watcher, with the page\'s own message', () => {
-        renderMessages('Offline page');
+    it('says nothing about a drop shorter than 2 s', async () => {
+        watch();
 
         window.dispatchEvent(new Event('offline'));
+        await vi.advanceTimersByTimeAsync(1_000);
+        window.dispatchEvent(new Event('online'));
+        await vi.advanceTimersByTimeAsync(5_000);
+
+        expect(notice()).toBeNull();
+        expect(restored()).toBeNull();
+    });
+
+    it('closes the restored toast on its own after 8 s', async () => {
+        watch();
+        window.dispatchEvent(new Event('offline'));
+        await vi.advanceTimersByTimeAsync(2_000);
+        window.dispatchEvent(new Event('online'));
+
+        await vi.advanceTimersByTimeAsync(7_999);
+        expect(restored()).not.toBeNull();
+        await vi.advanceTimersByTimeAsync(1);
+        expect(restored()).toBeNull();
+    });
+
+    it('says the connection is back even after the lost toast was closed', async () => {
+        watch();
+        window.dispatchEvent(new Event('offline'));
+        await vi.advanceTimersByTimeAsync(2_000);
+        notice().querySelector('.btn-close').click();
+
+        window.dispatchEvent(new Event('online'));
+
+        expect(notice()).toBeNull();
+        expect(restored().textContent).toContain('Online');
+    });
+
+    it('shows nothing on a page without a watcher when going offline', async () => {
+        renderMessages({ offline: 'Offline page', online: 'Online page' });
+
+        window.dispatchEvent(new Event('offline'));
+        await vi.advanceTimersByTimeAsync(5_000);
+
+        expect(notice()).toBeNull();
+    });
+
+    it('shows at once when a watcher starts offline, and hides once none runs', () => {
+        setProperty(navigator, 'onLine', false);
+        const handle = clock.registerWatcher({ interval: 15, check: vi.fn(), messages: MESSAGES });
+        expect(notice().textContent).toContain('Offline');
+
+        handle.unregister();
+
+        expect(notice()).toBeNull();
+    });
+
+    it('shows when checks fail 3 times in a row while online, and says so when one succeeds', async () => {
+        let failing = true;
+        watch({ check: vi.fn(async () => {
+            if (failing) {
+                throw new Error('Server unreachable');
+            }
+        }) });
+
+        await vi.advanceTimersByTimeAsync(45_000);
+        expect(notice()).toBeNull();
+        await vi.advanceTimersByTimeAsync(60_000);
+        expect(notice().textContent).toContain('Offline');
+
+        failing = false;
+        await vi.advanceTimersByTimeAsync(15_000);
+        expect(notice()).toBeNull();
+        expect(restored().textContent).toContain('Online');
+    });
+
+    it('shows for a request that failed on a page without a watcher, with the page\'s messages', () => {
+        renderMessages({ offline: 'Offline page', online: 'Online page' });
+
+        clock.showConnectionLost();
         expect(notice().textContent).toContain('Offline page');
 
         window.dispatchEvent(new Event('online'));
         expect(notice()).toBeNull();
+        expect(restored().textContent).toContain('Online page');
     });
 
-    it('shows nothing on a page that offers no message', () => {
-        window.dispatchEvent(new Event('offline'));
-
-        expect(notice()).toBeNull();
-    });
-
-    it('says the page is not being updated while a watcher runs, and the page\'s message once none does', () => {
-        renderMessages('Offline page');
-        setProperty(navigator, 'onLine', false);
-        const handle = clock.registerWatcher({ interval: 15, check: vi.fn(), messages: MESSAGES });
-        expect(notice().textContent).toContain('Offline');
-        expect(notice().textContent).not.toContain('Offline page');
-
-        handle.unregister();
-
-        expect(notice().textContent).toContain('Offline page');
-        expect(document.querySelectorAll('[data-testid=watch-notice]')).toHaveLength(1);
-    });
-
-    it('is a toast of the page\'s own look, shown at once and never shown twice', () => {
-        renderMessages('Offline page');
+    it('is a toast of the page\'s own look, shown at once and never shown twice', async () => {
         watch();
         clock.showNotice('Changed');
         window.dispatchEvent(new Event('offline'));
+        await vi.advanceTimersByTimeAsync(2_000);
 
         const toasts = document.querySelectorAll('[data-ig-client-toasts] .toast');
         expect(toasts).toHaveLength(1);
@@ -248,11 +318,12 @@ describe('watcher toast', () => {
         expect(toasts[0].querySelector('[data-bs-dismiss]')).toBeNull();
     });
 
-    it('shows nothing on a page without the messages component', () => {
+    it('shows nothing on a page without the messages component', async () => {
         document.body.innerHTML = '';
         watch();
 
         window.dispatchEvent(new Event('offline'));
+        await vi.advanceTimersByTimeAsync(2_000);
 
         expect(notice()).toBeNull();
     });
@@ -269,14 +340,16 @@ describe('watcher toast', () => {
         expect(notice()).toBeNull();
 
         window.dispatchEvent(new Event('offline'));
+        await vi.advanceTimersByTimeAsync(2_000);
         expect(notice().textContent).toContain('Offline');
     });
 
-    it('never replaces a notice that must stay', () => {
+    it('never replaces a notice that must stay', async () => {
         watch();
         clock.showNotice('Changed');
 
         window.dispatchEvent(new Event('offline'));
+        await vi.advanceTimersByTimeAsync(2_000);
         window.dispatchEvent(new Event('online'));
 
         expect(notice().textContent).toContain('Changed');

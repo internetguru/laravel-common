@@ -1,7 +1,10 @@
-<div class="messages-wrapper" data-ig-offline="{{ __('ig-common::watch.offline-page') }}">
-    {{-- The watcher's toast (offline, page updated) is built in the browser from this template --}}
+<div class="messages-wrapper" data-ig-offline="{{ __('ig-common::watch.offline') }}" data-ig-online="{{ __('ig-common::watch.online') }}">
+    {{-- The watcher's toasts (connection lost and restored, page updated) are built in the browser from these templates --}}
     <template data-ig-toast>
         <x-ig::message type="warning" message="" class="message-item" />
+    </template>
+    <template data-ig-toast-success>
+        <x-ig::message type="success" message="" class="message-item" />
     </template>
     <div>
         <div class="toast-wrapper" style="z-index: 1050;">

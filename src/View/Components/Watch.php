@@ -23,6 +23,7 @@ class Watch extends Component
     {
         return [
             'offline' => __('ig-common::watch.offline'),
+            'online' => __('ig-common::watch.online'),
             'expired' => __('ig-common::watch.expired'),
             'signedOut' => __('ig-common::watch.signed-out'),
             'updated' => __('ig-common::watch.updated'),

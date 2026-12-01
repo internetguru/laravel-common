@@ -1237,12 +1237,12 @@ One clock serves every watcher on the page. Watchers with the same interval chec
 
 | Failure | What happens |
 | --- | --- |
-| offline | no checks; a toast says the page is not being updated, and it hides and checks at once when the browser is back online |
-| network error, timeout, 5xx, 429 | retried after 15 s, 30 s, 1 min, 2 min and then every 5 min, back to the normal interval after the first success |
+| offline | no checks; after 2 s offline a toast says the connection is lost, and once the browser is back online it hides, a success toast says the connection is restored, and the watchers check at once |
+| network error, timeout, 5xx, 429 | retried after 15 s, 30 s, 1 min, 2 min and then every 5 min, back to the normal interval after the first success; from the third failure in a row the connection-lost toast shows, and the first success says the connection is restored |
 | 419, 401, 403, or a redirect | the session expired or the user was signed out; all watchers stop and a toast with a Reload button stays |
 | 404, 410 | what the page shows is gone; all watchers stop and the "updated" toast with a Reload button stays |
 
-These messages are warning toasts that look like every other toast. The browser builds them from a template in `<livewire:ig-messages />`, since they report the very moments a request fails, so a page without that component shows none. Only one shows at a time, and the newer state replaces the older, except that going offline never replaces a toast with Reload. Each closes with its ×; a closed Reload toast stays closed, and the offline one comes back on the next disconnect. A page without a watcher shows the offline toast too, saying links and forms work again once back online.
+These messages are warning toasts that look like every other toast; "Connection restored" is a success toast that closes on its own after 8 s. The browser builds them from templates in `<livewire:ig-messages />`, since they report the very moments a request fails, so a page without that component shows none. Only one warning shows at a time, and the newer state replaces the older, except that a lost connection never replaces a toast with Reload. Each closes with its ×; a closed Reload toast stays closed, and the connection-lost one comes back on the next disconnect. A page without a watcher shows nothing when the browser goes offline. On any page, a Livewire request that never reaches the server keeps the page and what was typed into it, and shows the connection-lost toast instead of reloading.
 
 The package's Livewire error handler leaves failed watch checks alone. An application with a Livewire `request` hook of its own skips them the same way:
 
