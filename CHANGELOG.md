@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- An info toast has a light blue border and close button, like the colors of the other toast types, and the links and Reload button in every toast take the light color of its type.
+
 ## [10.11.0] - 2026-11-30
 
 _Stable release based on [10.11.0-rc.1]._

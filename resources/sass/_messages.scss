@@ -1,15 +1,16 @@
-/// Every toast looks the same; its type shows only in the light color of its border
+/// Every toast looks the same; its type shows only in the light color of its border, close button and links
 $ig-toast-bg: #263238 !default;
 $ig-toast-color: $white !default;
 $ig-toast-radius: .5rem !default;
 $ig-toast-border-color: #ffffff6e !default;
 $ig-toast-border-tint: 60% !default;
 
-/// Type: border color, mixed with white by $ig-toast-border-tint; a type left out, such as info, keeps $ig-toast-border-color
+/// Type: color of the border, close button and links, mixed with white by $ig-toast-border-tint; a type left out keeps $ig-toast-border-color
 $ig-toast-border-colors: (
     success: #2e7d32,
     danger: #c62828,
     warning: #ffc107,
+    info: #1976d2,
 ) !default;
 
 .ig-toast {
@@ -32,6 +33,14 @@ $ig-toast-border-colors: (
                 --#{$prefix}btn-close-opacity: .75;
                 --#{$prefix}btn-close-hover-opacity: 1;
                 filter: none;
+            }
+
+            @include link-color($tint);
+
+            .ig-toast-action {
+                --#{$prefix}btn-color: #{$tint};
+                --#{$prefix}btn-hover-color: #{$tint};
+                --#{$prefix}btn-active-color: #{$tint};
             }
         }
     }
