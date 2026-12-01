@@ -14,9 +14,9 @@ const notice = () => document.querySelector('[data-testid=watch-notice]');
 const restored = () => document.querySelector('[data-testid=watch-restored]');
 
 // What <livewire:ig-messages /> renders around its toasts
-function renderMessages({ offline = null, online = null } = {}) {
+function renderMessages({ offline = null, online = null, everywhere = false } = {}) {
     document.body.innerHTML = `
-        <div class="messages-wrapper" ${offline ? `data-ig-offline="${offline}"` : ''} ${online ? `data-ig-online="${online}"` : ''}>
+        <div class="messages-wrapper" ${offline ? `data-ig-offline="${offline}"` : ''} ${online ? `data-ig-online="${online}"` : ''} ${everywhere ? 'data-ig-offline-everywhere' : ''}>
             <template data-ig-toast>
                 <div class="toast ig-toast ig-toast-warning message-item" role="alert">
                     <div class="d-flex">
@@ -263,6 +263,38 @@ describe('watcher toast', () => {
         await vi.advanceTimersByTimeAsync(5_000);
 
         expect(notice()).toBeNull();
+    });
+
+    it('shows on a page without a watcher when the messages component asks for every page', async () => {
+        renderMessages({ offline: 'Offline page', online: 'Online page', everywhere: true });
+
+        window.dispatchEvent(new Event('offline'));
+        await vi.advanceTimersByTimeAsync(2_000);
+        expect(notice().textContent).toContain('Offline page');
+
+        window.dispatchEvent(new Event('online'));
+        expect(notice()).toBeNull();
+        expect(restored().textContent).toContain('Online page');
+    });
+
+    it('shows at once on a page asking for every page that loads offline', async () => {
+        renderMessages({ offline: 'Offline page', everywhere: true });
+        setProperty(navigator, 'onLine', false);
+
+        vi.resetModules();
+        await import('../../resources/js/watch-clock.js');
+
+        expect(notice().textContent).toContain('Offline page');
+    });
+
+    it('keeps the toast once no watcher runs on a page asking for every page', () => {
+        renderMessages({ offline: 'Offline page', everywhere: true });
+        setProperty(navigator, 'onLine', false);
+        const handle = clock.registerWatcher({ interval: 15, check: vi.fn(), messages: MESSAGES });
+
+        handle.unregister();
+
+        expect(notice().textContent).toContain('Offline');
     });
 
     it('shows at once when a watcher starts offline, and hides once none runs', () => {

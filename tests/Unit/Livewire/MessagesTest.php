@@ -20,6 +20,15 @@ class MessagesTest extends TestCase
             ->assertSee('Spojení bylo přerušeno.');
     }
 
+    public function test_it_announces_going_offline_on_every_page_only_when_asked()
+    {
+        Livewire::test(Messages::class)
+            ->assertDontSeeHtml('data-ig-offline-everywhere');
+
+        Livewire::test(Messages::class, ['offlineEverywhere' => true])
+            ->assertSeeHtml('data-ig-offline-everywhere');
+    }
+
     public function test_it_renders_the_templates_of_the_watcher_toasts()
     {
         Livewire::test(Messages::class)

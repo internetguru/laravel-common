@@ -252,9 +252,12 @@ function connectionRestored() {
     showRestored(connectionText('online'));
 }
 
-// Only a page that updates itself goes stale; a short drop says nothing
+// Only a page that updates itself goes stale, unless the messages component asks for every page
+const announcesOffline = () => watchers.size > 0 || document.querySelector('[data-ig-offline-everywhere]') !== null;
+
+// A short drop says nothing
 function onOffline() {
-    if (watchers.size === 0 || offlineTimer || connectionLost) {
+    if (!announcesOffline() || offlineTimer || connectionLost) {
         return;
     }
     offlineTimer = setTimeout(showConnectionLost, OFFLINE_DELAY_MS);
@@ -317,11 +320,12 @@ function start() {
     });
 }
 
-// No watcher left (e.g. wire:navigate to another page); a notice that must stay is kept
+// No watcher left (e.g. wire:navigate to another page); a notice that must stay is kept, and so is
+// the connection toast on a page that announces it everywhere
 function reset() {
     stopped = false;
     cancelOfflineDelay();
-    if (!permanentNotice) {
+    if (!permanentNotice && !(connectionLost && announcesOffline())) {
         connectionLost = false;
         hideToast();
     }
@@ -333,6 +337,18 @@ window.igWatchConnectivity?.abort();
 window.igWatchConnectivity = new AbortController();
 window.addEventListener('online', onOnline, { signal: window.igWatchConnectivity.signal });
 window.addEventListener('offline', onOffline, { signal: window.igWatchConnectivity.signal });
+
+// A page that announces it everywhere and loads offline says so at once
+function showIfLoadedOffline() {
+    if (!navigator.onLine && announcesOffline()) {
+        showConnectionLost();
+    }
+}
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', showIfLoadedOffline, { once: true });
+} else {
+    showIfLoadedOffline();
+}
 
 export function registerWatcher({ interval, check, messages: watcherMessages = {} }) {
     messages = { ...messages, ...watcherMessages };

@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Changed
 
-- The offline toast says just "Connection lost." and shows only on pages that update themselves, after 2 s offline or after three failed checks in a row when the server cannot be reached. When the connection is back, it hides and a "Connection restored." success toast closes on its own. Pages without a watcher no longer show it when the browser goes offline.
+- The offline toast says just "Connection lost." and shows only on pages that update themselves, after 2 s offline or after three failed checks in a row when the server cannot be reached. When the connection is back, it hides and a "Connection restored." success toast closes on its own. Pages without a watcher no longer show it when the browser goes offline, unless the layout opts in with `<livewire:ig-messages :offline-everywhere="true" />`.
 - A Livewire request that never reaches the server shows the "Connection lost." toast and keeps the page and its form input instead of reloading the page.
 - Every toast has the same dark gray background and white text, with rounded corners. Its type shows in a colored triangle in the bottom right corner: a white tick on green for success, a white cross on red for an error and a dark exclamation mark on yellow for a warning; an info toast has none. Screen readers announce the type before the message. A toast's type is now in its `ig-toast-{type}` class instead of `bg-{type}`.
 
