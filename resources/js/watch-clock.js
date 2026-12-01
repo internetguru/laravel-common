@@ -5,6 +5,9 @@ const RETRY_SECONDS = [15, 30, 60, 120, 300];
 const CHECK_ALL_DEBOUNCE_MS = 1000;
 const CHECK_TIMEOUT_MS = 30000;
 const IDLE_MS = 3000;
+const OFFLINE_DELAY_MS = 2000;
+const LOST_AFTER_FAILURES = 3;
+const RESTORED_MS = 8000;
 const STOP_REASONS = { 401: 'signedOut', 403: 'signedOut', 404: 'updated', 410: 'updated', 419: 'expired' };
 
 const watchMethods = new Set(['watchRefresh', 'watchCheck']);
@@ -18,6 +21,9 @@ let lastCheckAll = 0;
 let lastActivity = 0;
 let reloadAllowedUntil = 0;
 let toast = null;
+let restoredToast = null;
+let connectionLost = false;
+let offlineTimer = null;
 let trailingCheck = null;
 
 // Same intervals meet on the same seconds; the offset per page spreads browsers apart
@@ -50,19 +56,22 @@ async function run(watcher) {
         if (watcher.token === token) {
             watcher.token = null;
             watcher.busy = false;
-            watcher.failures++;
+            countFailure(watcher);
             schedule(watcher);
         }
     }, CHECK_TIMEOUT_MS);
     try {
         await watcher.check();
         watcher.failures = 0;
+        if (watcher.token === token) {
+            connectionRestored();
+        }
     } catch (error) {
         const reason = STOP_REASONS[error?.status];
         if (reason) {
             stop(reason);
         } else if (navigator.onLine) {
-            watcher.failures++;
+            countFailure(watcher);
         }
     } finally {
         clearTimeout(timeout);
@@ -75,6 +84,14 @@ async function run(watcher) {
             watcher.queued = false;
             run(watcher);
         }
+    }
+}
+
+// Checks failing while the browser says it is online mean the server cannot be reached
+function countFailure(watcher) {
+    watcher.failures++;
+    if (watcher.failures >= LOST_AFTER_FAILURES) {
+        showConnectionLost();
     }
 }
 
@@ -160,6 +177,34 @@ function closeToast() {
     permanentNotice = false;
 }
 
+// A success toast built from its own template, closing on its own like the server's success toasts
+function showRestored(text) {
+    hideRestored();
+    const container = document.querySelector('[data-ig-client-toasts]');
+    const template = document.querySelector('template[data-ig-toast-success]');
+    if (!text || !container || !template) {
+        return;
+    }
+    restoredToast = template.content.firstElementChild.cloneNode(true);
+    restoredToast.dataset.testid = 'watch-restored';
+    restoredToast.dataset.igInit = '1';
+    restoredToast.classList.add('show');
+    const label = document.createElement('span');
+    label.textContent = text;
+    restoredToast.querySelector('.toast-body')?.replaceChildren(label);
+    const close = restoredToast.querySelector('[data-bs-dismiss]');
+    close?.removeAttribute('data-bs-dismiss');
+    close?.addEventListener('click', hideRestored);
+    container.append(restoredToast);
+    const shown = restoredToast;
+    setTimeout(() => shown === restoredToast && hideRestored(), RESTORED_MS);
+}
+
+function hideRestored() {
+    restoredToast?.remove();
+    restoredToast = null;
+}
+
 // A notice that stays until the page reloads or it is closed; going offline never replaces it
 export function showNotice(text, onReload = () => window.location.reload()) {
     permanentNotice = true;
@@ -172,22 +217,54 @@ function stop(reason) {
     window.dispatchEvent(new Event('ig-watch:stopped'));
 }
 
-// A watched page says it is not being updated; any other page says what its messages component offers
-function offlineMessage() {
-    return watchers.size > 0 ? messages.offline : document.querySelector('[data-ig-offline]')?.dataset.igOffline;
+// A watcher's own message, or the one the messages component offers on a page without a watcher
+function connectionText(name) {
+    return messages[name] ?? document.querySelector(`[data-ig-${name}]`)?.getAttribute(`data-ig-${name}`);
 }
 
-function onOffline() {
-    const text = offlineMessage();
-    if (text && !permanentNotice) {
-        showToast(text);
+function cancelOfflineDelay() {
+    clearTimeout(offlineTimer);
+    offlineTimer = null;
+}
+
+// Also for a request that failed without reaching the server; going offline never replaces a notice that must stay
+export function showConnectionLost() {
+    cancelOfflineDelay();
+    hideRestored();
+    const text = connectionText('offline');
+    if (!text || permanentNotice) {
+        return;
     }
+    connectionLost = true;
+    showToast(text);
 }
 
-function onOnline() {
+// Hides the lost toast unless closed already, and says so only when it was shown
+function connectionRestored() {
+    cancelOfflineDelay();
+    if (!connectionLost) {
+        return;
+    }
+    connectionLost = false;
     if (!permanentNotice) {
         hideToast();
     }
+    showRestored(connectionText('online'));
+}
+
+// Only a page that updates itself goes stale, unless the messages component asks for every page
+const announcesOffline = () => watchers.size > 0 || document.querySelector('[data-ig-offline-everywhere]') !== null;
+
+// A short drop says nothing
+function onOffline() {
+    if (!announcesOffline() || offlineTimer || connectionLost) {
+        return;
+    }
+    offlineTimer = setTimeout(showConnectionLost, OFFLINE_DELAY_MS);
+}
+
+function onOnline() {
+    connectionRestored();
     checkAll();
 }
 
@@ -235,6 +312,7 @@ function start() {
     window.addEventListener('ig-watch:check', () => checkAll());
     document.addEventListener('livewire:navigated', () => {
         permanentNotice = false;
+        connectionLost = false;
         hideToast();
     });
     ['mousemove', 'mousedown', 'keydown', 'wheel', 'touchstart'].forEach((type) => {
@@ -242,29 +320,34 @@ function start() {
     });
 }
 
-// No watcher left (e.g. wire:navigate to another page); a notice that must stay is kept
+// No watcher left (e.g. wire:navigate to another page); a notice that must stay is kept, and so is
+// the connection toast on a page that announces it everywhere
 function reset() {
     stopped = false;
-    if (!permanentNotice) {
+    cancelOfflineDelay();
+    if (!permanentNotice && !(connectionLost && announcesOffline())) {
+        connectionLost = false;
         hideToast();
-        if (!navigator.onLine) {
-            onOffline();
-        }
     }
 }
 
-// Being offline breaks every link and form, so the toast shows on every page, not only where a watcher
-// runs; a copy loaded again (e.g. by a hot update) takes the listeners over
+// Listening on every page lets a failed request's toast say when the connection is back; a copy
+// loaded again (e.g. by a hot update) takes the listeners over
 window.igWatchConnectivity?.abort();
 window.igWatchConnectivity = new AbortController();
 window.addEventListener('online', onOnline, { signal: window.igWatchConnectivity.signal });
 window.addEventListener('offline', onOffline, { signal: window.igWatchConnectivity.signal });
-if (!navigator.onLine) {
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', onOffline, { once: true });
-    } else {
-        onOffline();
+
+// A page that announces it everywhere and loads offline says so at once
+function showIfLoadedOffline() {
+    if (!navigator.onLine && announcesOffline()) {
+        showConnectionLost();
     }
+}
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', showIfLoadedOffline, { once: true });
+} else {
+    showIfLoadedOffline();
 }
 
 export function registerWatcher({ interval, check, messages: watcherMessages = {} }) {
@@ -274,7 +357,7 @@ export function registerWatcher({ interval, check, messages: watcherMessages = {
     schedule(watcher);
     start();
     if (!navigator.onLine) {
-        onOffline();
+        showConnectionLost();
     }
     return {
         stop: () => watchers.delete(watcher),

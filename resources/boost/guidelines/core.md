@@ -42,6 +42,7 @@ Shared foundation of every Internet Guru application: Blade components, input sa
 ## Helpers
 
 - `Ulid32` trait on models: `ulidForHumans()`, `shortUlidForHumans()`, `ulidUrl()`, `ulidLink()`. Validate ULIDs with the `ulid32` rule or `new Ulid32`.
+- Phone numbers are stored in E.164: validate with `new Phone` (`Rules\Phone`), cast with `E164PhoneCast`, show with `<x-ig::phone :number="…" />` and fill edit fields with `Support\PhoneNumber::format()`. Input without a country code takes `IG_PHONE_DEFAULT_REGION`, else the region of `app.locale`.
 - Macros: `Str::ref()`, `Number::currencySymbol()`, `$date->dateForHumans()`, `dateTimeForHumans()`, `timeForHumans()`, `toDisplayTimezone()`. `Number` follows the app locale, so format money with `Number::currency($amount, precision: …)`.
 - Notifications extend `BaseNotification` (queued, retried) and build mail with `InternetGuru\LaravelCommon\Mail\MailMessage`. Sent mail is logged to `mail_logs`, whose rows the package prunes after `IG_MAIL_LOG_DAYS` (90) days through the scheduler.
 - `AssociationHistory` trait plus `$associationHistoryTracked` records field changes, shown by `<x-ig::association-history :model="…" />`.

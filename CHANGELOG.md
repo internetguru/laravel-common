@@ -4,6 +4,31 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [10.9.0] - 2026-11-30
+
+_Stable release based on [10.9.0-rc.1]._
+
+## [10.9.0-rc.1] - 2026-11-30
+
+### Added
+
+- Phone numbers in E.164: `Support\PhoneNumber` converts input with or without a country code (`toE164()`, `isValid()`) and formats a stored number for people (`format()`, e.g. `+420 777 123 456` or `+1 (201) 555-0123`). The new `Phone` validation rule, `E164PhoneCast` model cast and `<x-ig::phone :number="…" />` dial link build on it.
+- The `ig-common.phone.default_region` config key (`IG_PHONE_DEFAULT_REGION`) sets the country code added to numbers typed without one; it defaults to the region of the installation locale (`app.locale` at boot), never the visitor's language.
+
+### Changed
+
+- The offline toast says just "Connection lost." and shows only on pages that update themselves, after 2 s offline or after three failed checks in a row when the server cannot be reached. When the connection is back, it hides and a "Connection restored." success toast closes on its own. Pages without a watcher no longer show it when the browser goes offline, unless the layout opts in with `<livewire:ig-messages :offline-everywhere="true" />`.
+- A Livewire request that never reaches the server shows the "Connection lost." toast and keeps the page and its form input instead of reloading the page.
+- Every toast has the same dark gray background and white text, with rounded corners. Its type shows in a colored triangle in the bottom right corner: a white tick on green for success, a white cross on red for an error and a dark exclamation mark on yellow for a warning; an info toast has none. Screen readers announce the type before the message. A toast's type is now in its `ig-toast-{type}` class instead of `bg-{type}`.
+
+### Removed
+
+- The `ig-common::watch.offline-page` translation key; drop any override of it. The new `ig-common::watch.online` key holds the "Connection restored." text.
+
+### Fixed
+
+- The toast close button stays level with the first line of the message, however many lines it wraps to.
+
 ## [10.8.0] - 2026-11-27
 
 _Stable release based on [10.8.0-rc.1]._
@@ -2638,6 +2663,8 @@ _Stable release based on [0.1.0-rc.1]._
 
 ## [0.0.0] - 2024-09-12
 
+[10.9.0]: https://github.com/internetguru/laravel-common/compare/v10.8.0...v10.9.0
+[10.9.0-rc.1]: https://github.com/internetguru/laravel-common/releases/tag/v10.8.0
 [10.8.0]: https://github.com/internetguru/laravel-common/compare/v10.7.0...v10.8.0
 [10.8.0-rc.1]: https://github.com/internetguru/laravel-common/releases/tag/v10.7.0
 [10.7.0]: https://github.com/internetguru/laravel-common/compare/v10.6.0...v10.7.0

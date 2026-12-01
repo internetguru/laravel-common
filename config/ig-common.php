@@ -1,5 +1,6 @@
 <?php
 
+use InternetGuru\LaravelCommon\Rules\Phone;
 use InternetGuru\LaravelCommon\Rules\Ulid32;
 
 return [
@@ -72,6 +73,20 @@ return [
         // 'critical' and above.
         'levels' => explode(',', env('IG_LOG_DEDUPLICATION_LEVELS', 'error,debug')),
         'seconds' => env('IG_LOG_DEDUPLICATION_SECONDS', 60),
+    ],
+
+    // Phone numbers are stored in E.164. Input without a country code takes
+    // the default region's: IG_PHONE_DEFAULT_REGION, else the region of
+    // app.locale - its own suffix (en_US) or the map below.
+    'phone' => [
+        'default_region' => env('IG_PHONE_DEFAULT_REGION'),
+        'locale_regions' => [
+            'cs' => 'CZ',
+            'sk' => 'SK',
+            'da' => 'DK',
+            'de' => 'DE',
+            'pl' => 'PL',
+        ],
     ],
 
     // Normalize input before it is validated, driven by what a value is rather
@@ -283,6 +298,7 @@ return [
             'timezone' => 'datetime',
             'ulid32' => 'ulid32',
             Ulid32::class => 'ulid32',
+            Phone::class => 'phone',
         ],
 
         // What to do with a string input that matched nothing above. On debug,
