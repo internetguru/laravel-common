@@ -7,7 +7,7 @@
         <x-ig::message type="success" message="" class="message-item" />
     </template>
     <div>
-        <div class="toast-wrapper" style="z-index: 1050;">
+        <div class="toast-wrapper">
             <div class="toast-container">
                 <div wire:ignore data-ig-client-toasts></div>
                 @foreach ($messages as $index => $message)

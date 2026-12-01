@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Changed
 
+- The Sass variables `$ig-toast-border-colors` and `$ig-toast-border-tint` are renamed to `$ig-toast-colors` and `$ig-toast-tint`, since they also color a toast's close button and links; rename any override. `$ig-toast-border-color` is gone: a toast of a type outside `$ig-toast-colors` now looks like `$ig-toast-default-type` (info).
+- The message component no longer adds `m-3 border-0`; a toast's margins and border come from `.ig-toast` (`$ig-toast-margin-x`, `$ig-toast-gap`, `$ig-toast-border-width`) without `!important`.
+- Links in a toast are inline, so a long link wraps like the rest of the text, and a toast with a link is no taller than one without.
 - A toast's width bounds are in em instead of pixels, so they follow its text size: at least 18em (about 18% narrower than the previous 350 px) and at most 33em (about the previous 525 px).
 
 ### Fixed
