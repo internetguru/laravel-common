@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - A toast whose message wraps balances its lines and narrows to the longest of them, instead of leaving a gap at the right; `ig::common-js` fits each toast as it appears or its text changes.
 - Links and the Reload button in a toast keep the case of their text instead of being uppercase.
 - A toast's colored border is 30% transparent; set it with `$ig-toast-border-opacity`.
+- Stacked toasts are 30% closer together (0.7rem instead of 1rem); set the gap with `$ig-toast-gap`.
 
 ## [10.11.0] - 2026-11-30
 

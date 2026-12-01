@@ -7,6 +7,7 @@ $ig-toast-max-width: $toast-max-width * 1.5 !default;
 $ig-toast-border-color: #ffffff6e !default;
 $ig-toast-border-tint: 60% !default;
 $ig-toast-border-opacity: .7 !default;
+$ig-toast-gap: .7rem !default;
 
 /// Type: color of the border, close button and links, mixed with white by $ig-toast-border-tint; a type left out keeps $ig-toast-border-color
 $ig-toast-border-colors: (
@@ -124,7 +125,9 @@ $ig-toast-show-icons: false !default;
         }
     }
 
+    // Over the component's m-3; vertical margins collapse, so this is the gap between toasts
     .message-item {
+        margin-block: $ig-toast-gap !important;
         border: medium solid var(--ig-toast-border-color, #{$ig-toast-border-color}) !important;
     }
 
