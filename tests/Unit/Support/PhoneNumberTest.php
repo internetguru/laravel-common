@@ -155,6 +155,66 @@ class PhoneNumberTest extends TestCase
         $this->assertSame($expected, PhoneNumber::format($number));
     }
 
+    public function test_local_number_drops_the_country_code_on_a_page_in_the_region_language()
+    {
+        app()->setLocale('cs');
+
+        $this->assertSame('777 123 456', PhoneNumber::format('+420777123456'));
+        $this->assertSame('+1 (201) 555-0123', PhoneNumber::format('+12015550123'));
+        $this->assertSame('+49 30 123456', PhoneNumber::format('+4930123456'));
+        $this->assertStringStartsNotWith('+', PhoneNumber::example());
+    }
+
+    public function test_a_local_number_shown_without_the_country_code_converts_back()
+    {
+        app()->setLocale('cs');
+
+        $this->assertSame('+420777123456', PhoneNumber::toE164(PhoneNumber::format('+420777123456')));
+        $this->assertTrue(PhoneNumber::isValid(PhoneNumber::example()));
+    }
+
+    public function test_a_locale_with_the_region_suffix_counts_as_the_region_language()
+    {
+        app()->setLocale('cs_CZ');
+        $this->assertSame('777 123 456', PhoneNumber::format('+420777123456'));
+
+        config(['ig-common.phone.default_region' => 'US']);
+        app()->setLocale('en_US');
+        $this->assertSame('(201) 555-0123', PhoneNumber::format('+12015550123'));
+    }
+
+    public function test_a_local_number_keeps_the_trunk_prefix_of_its_region()
+    {
+        config(['ig-common.phone.default_region' => 'DE']);
+        app()->setLocale('de');
+
+        $this->assertSame('030 123456', PhoneNumber::format('+4930123456'));
+        $this->assertSame('+4930123456', PhoneNumber::toE164('030 123456'));
+    }
+
+    public function test_a_number_of_another_country_sharing_the_calling_code_keeps_it()
+    {
+        config(['ig-common.phone.default_region' => 'US']);
+        app()->setLocale('en_US');
+
+        $this->assertSame('+1 (416) 555-0123', PhoneNumber::format('+14165550123'));
+    }
+
+    public function test_local_number_keeps_the_country_code_on_a_page_in_another_language()
+    {
+        app()->setLocale('en');
+
+        $this->assertSame('+420 777 123 456', PhoneNumber::format('+420777123456'));
+    }
+
+    public function test_numbers_keep_the_country_code_without_a_default_region()
+    {
+        config(['ig-common.phone.default_region' => '']);
+        app()->setLocale('cs');
+
+        $this->assertSame('+420 777 123 456', PhoneNumber::format('+420777123456'));
+    }
+
     public function test_href_dials_the_e164_number()
     {
         $this->assertSame('tel:+420777123456', PhoneNumber::href('+420777123456'));
