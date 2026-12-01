@@ -136,7 +136,7 @@ They are HTTP tests and run with the application's `TestCase`.
 | language switch | Every language is offered and the current one highlighted; `?lang=` switches the page and the next one keeps it. |
 | error pages | The error index; 401, 403, 404, 500 and 503 with their status and `h1`; 404 for an unknown code or page. |
 | i18n pages | `/i18n` and its subpages render. |
-| toast page | `/toasts` shows a short and a long toast of each type. |
+| toast page | `/toasts` shows two toasts of each type. |
 | vite config | `vite.config.js` registers the dev watch plugin (see [Vite](#vite)); skipped without a `vite.config.js`. |
 | demo mode | The demo banner. |
 
@@ -685,7 +685,7 @@ $this->dispatch('ig-message', type: 'success', message: 'Item saved!');
 $this->dispatch('ig-message', type: 'danger', message: 'Something went wrong.');
 ```
 
-`/toasts` shows a short and a long toast of each type, as a quick look at how they render.
+`/toasts` shows two toasts of each type, with messages from short to long, as a quick look at how they render.
 
 **Known issue:** with Laravel Debugbar enabled in an application that starts the session in its global middleware, a message flashed before a Livewire redirect does not show on the next page. Debugbar fetches the data of the Livewire request (`_debugbar/open`) while the browser is still on its way to the next page, and that request uses up the flash. Production without Debugbar is not affected. Locally, set `DEBUGBAR_ENABLED=false` to see the messages.
 
