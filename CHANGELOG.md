@@ -10,6 +10,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 - A toast's width bounds are in em instead of pixels, so they follow its text size: at least 18em (about 18% narrower than the previous 350 px) and at most 33em (about the previous 525 px).
 
+### Fixed
+
+- A toast is never wider than the screen, margins included, and a long word such as a URL breaks instead of sticking out. The toast container now spans the screen from edge to edge (`left: 0; right: 0`), so an application's own `left` offset still applies, but toasts that took their position from the surrounding layout now start at the screen's left edge.
+
 ## [10.12.0] - 2026-11-30
 
 _Stable release based on [10.12.0-rc.1]._
