@@ -6,10 +6,16 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Optional type icons before a toast's message, in the toast's color: a check in a circle for success and an exclamation mark in a triangle for an error or warning, standing on the baseline like a letter. They are off by default; turn them on with `$ig-toast-show-icons: true`.
+
 ### Changed
 
 - An info toast has a light blue border and close button, like the colors of the other toast types, and the links and Reload button in every toast take the light color of its type.
+- A toast's text has the size of a paragraph instead of Bootstrap's smaller toast size.
 - The `/toasts` test page shows messages of eight lengths, from short to long, two per toast type.
+- A toast is as wide as its text, from Bootstrap's toast width (350 px) up to half as wide again (525 px), and never wider than the screen; set the bounds with `$ig-toast-min-width` and `$ig-toast-max-width`.
 
 ## [10.11.0] - 2026-11-30
 
