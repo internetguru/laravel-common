@@ -4,6 +4,28 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [10.13.0] - 2026-11-30
+
+_Stable release based on [10.13.0-rc.1]._
+
+## [10.13.0-rc.1] - 2026-11-30
+
+### Removed
+
+- The optional toast type icons, which were off by default, with their Sass variables `$ig-toast-show-icons`, `$ig-toast-icons`, `$ig-toast-icon-height`, `$ig-toast-icon-gap`, `$ig-toast-circle-check-icon` and `$ig-toast-triangle-exclamation-icon`; drop any override of them.
+
+### Changed
+
+- The Sass variables `$ig-toast-border-colors` and `$ig-toast-border-tint` are renamed to `$ig-toast-colors` and `$ig-toast-tint`, since they also color a toast's close button and links; rename any override. `$ig-toast-border-color` is gone: a toast of a type outside `$ig-toast-colors` now looks like `$ig-toast-default-type` (info).
+- The message component no longer adds `m-3 border-0`; a toast's margins and border come from `.ig-toast` (`$ig-toast-margin-x`, `$ig-toast-gap`, `$ig-toast-border-width`) without `!important`.
+- Links in a toast are inline, so a long link wraps like the rest of the text, and a toast with a link is no taller than one without.
+- A toast's width bounds are in em instead of pixels, so they follow its text size: at least 18em (about 18% narrower than the previous 350 px) and at most 33em (about the previous 525 px).
+
+### Fixed
+
+- A toast fits its balanced lines again when the window is resized or a font finishes loading, instead of keeping a gap at the right or wrapping more than needed.
+- A toast is never wider than the screen, margins included, and a long word such as a URL breaks instead of sticking out. The toast container now spans the screen from edge to edge (`left: 0; right: 0`), so an application's own `left` offset still applies, but toasts that took their position from the surrounding layout now start at the screen's left edge.
+
 ## [10.12.0] - 2026-11-30
 
 _Stable release based on [10.12.0-rc.1]._
@@ -2712,6 +2734,8 @@ _Stable release based on [0.1.0-rc.1]._
 
 ## [0.0.0] - 2024-09-12
 
+[10.13.0]: https://github.com/internetguru/laravel-common/compare/v10.12.0...v10.13.0
+[10.13.0-rc.1]: https://github.com/internetguru/laravel-common/releases/tag/v10.12.0
 [10.12.0]: https://github.com/internetguru/laravel-common/compare/v10.11.0...v10.12.0
 [10.12.0-rc.1]: https://github.com/internetguru/laravel-common/releases/tag/v10.11.0
 [10.11.0]: https://github.com/internetguru/laravel-common/compare/v10.10.0...v10.11.0
