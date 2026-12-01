@@ -33,6 +33,7 @@ use InternetGuru\LaravelCommon\Middleware\VerifyCsrfToken;
 use InternetGuru\LaravelCommon\Models\MailLog;
 use InternetGuru\LaravelCommon\Rules\Ulid32;
 use InternetGuru\LaravelCommon\Support\LabelGroups;
+use InternetGuru\LaravelCommon\Support\PhoneNumber;
 use InternetGuru\LaravelCommon\Support\Sanitizer;
 use InternetGuru\LaravelCommon\Support\WatchedPage;
 use InternetGuru\LaravelFeedback\FeedbackServiceProvider;
@@ -84,6 +85,7 @@ class CommonServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        PhoneNumber::pinDefaultRegion();
         $this->registerMiddleware();
         $this->registerRoutes();
         $this->registerViews();

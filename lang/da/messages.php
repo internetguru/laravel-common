@@ -15,6 +15,7 @@ return [
     'email.trouble' => 'Hvis du har problemer med at klikke på knappen, klik på URL\'en nedenfor, eller kopier den og indsæt den i din browser.',
 
     'validation.ulid32' => 'Ugyldigt kodeformat.',
+    'validation.phone' => 'Indtast et gyldigt telefonnummer, f.eks. :example.',
 
     'association_history.by' => 'af',
     'association_history.guest' => 'gæst',
@@ -26,5 +27,9 @@ return [
     'association_history.unchecked' => 'Afmarkeret <em>:column</em>.',
     'association_history.created' => 'Post oprettet',
     'association_history.empty' => 'Ingen redigeringshistorik.',
+
+    'toast.success' => 'Udført:',
+    'toast.danger' => 'Fejl:',
+    'toast.warning' => 'Advarsel:',
 
 ];

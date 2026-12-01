@@ -4,6 +4,7 @@ namespace InternetGuru\LaravelCommon\Livewire;
 
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\ViewErrorBag;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Renderless;
 use Livewire\Component;
@@ -12,6 +13,10 @@ class Messages extends Component
 {
     /** @var array<int, array{type: string, content: string}> */
     public $messages = [];
+
+    // Shows the connection toast on pages without a watcher too
+    #[Locked]
+    public bool $offlineEverywhere = false;
 
     /** @return void */
     public function mount()
