@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - A toast is as wide as its text, from Bootstrap's toast width (350 px) up to half as wide again (525 px), and never wider than the screen; set the bounds with `$ig-toast-min-width` and `$ig-toast-max-width`.
 - A toast whose message wraps balances its lines and narrows to the longest of them, instead of leaving a gap at the right; `ig::common-js` fits each toast as it appears or its text changes.
 - Links and the Reload button in a toast keep the case of their text instead of being uppercase.
+- A toast's colored border is 30% transparent; set it with `$ig-toast-border-opacity`.
 
 ## [10.11.0] - 2026-11-30
 

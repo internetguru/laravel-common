@@ -6,6 +6,7 @@ $ig-toast-min-width: $toast-max-width !default;
 $ig-toast-max-width: $toast-max-width * 1.5 !default;
 $ig-toast-border-color: #ffffff6e !default;
 $ig-toast-border-tint: 60% !default;
+$ig-toast-border-opacity: .7 !default;
 
 /// Type: color of the border, close button and links, mixed with white by $ig-toast-border-tint; a type left out keeps $ig-toast-border-color
 $ig-toast-border-colors: (
@@ -54,7 +55,7 @@ $ig-toast-show-icons: false !default;
         $tint: tint-color($color, $ig-toast-border-tint);
 
         &.ig-toast-#{$type} {
-            --ig-toast-border-color: #{$tint};
+            --ig-toast-border-color: #{rgba($tint, $ig-toast-border-opacity)};
 
             // Bootstrap's cross in the border color, without the filter that turns it white
             .toast-close {
