@@ -685,6 +685,8 @@ $this->dispatch('ig-message', type: 'success', message: 'Item saved!');
 $this->dispatch('ig-message', type: 'danger', message: 'Something went wrong.');
 ```
 
+A toast is as wide as its text, between `$ig-toast-min-width` and `$ig-toast-max-width`. A message that wraps has balanced lines (`text-wrap: balance`), and `ig::common-js` then narrows its toast to the longest line, also when a toast appears later or its text changes.
+
 `/toasts` shows two toasts of each type, with messages from short to long, as a quick look at how they render.
 
 **Known issue:** with Laravel Debugbar enabled in an application that starts the session in its global middleware, a message flashed before a Livewire redirect does not show on the next page. Debugbar fetches the data of the Livewire request (`_debugbar/open`) while the browser is still on its way to the next page, and that request uses up the flash. Production without Debugbar is not affected. Locally, set `DEBUGBAR_ENABLED=false` to see the messages.

@@ -42,6 +42,11 @@ $ig-toast-show-icons: false !default;
     width: max-content;
     min-width: min(#{$ig-toast-min-width}, 100%);
     max-width: min(#{$ig-toast-max-width}, 100%);
+
+    // Even lines, which fit-toasts.js then narrows the toast to
+    .toast-body {
+        text-wrap: balance;
+    }
     padding: .3em .8em;
     color: var(--#{$prefix}toast-color);
 
