@@ -38,6 +38,17 @@ class WatchesForChangesTest extends TestCase
         $this->assertArrayHasKey('html', $component->effects);
     }
 
+    public function test_it_tells_a_change_without_rendering_while_a_redraw_would_disturb()
+    {
+        $component = Livewire::test(WatchedCounter::class);
+        $component->call('watchHasChanged')->assertReturned(false);
+
+        WatchedCounter::$value = 2;
+
+        $component->call('watchHasChanged')->assertReturned(true)->assertSet('changedCalls', 0);
+        $this->assertArrayNotHasKey('html', $component->effects);
+    }
+
     public function test_the_render_stores_the_new_fingerprint_so_the_next_check_is_quiet_again()
     {
         $component = Livewire::test(WatchedCounter::class);

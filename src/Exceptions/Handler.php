@@ -72,9 +72,9 @@ class Handler extends ExceptionHandler
     {
         $this->renderable(function (Throwable $e, $request) {
 
-            // handle AuthenticationException
+            // a guest's background watch check gets a plain 401, not the login page: the browser then reloads
             if ($e instanceof AuthenticationException) {
-                return;
+                return $request->hasHeader('X-Livewire') && WatchRequest::is($request) ? response('', 401) : null;
             }
 
             // handle ValidationException

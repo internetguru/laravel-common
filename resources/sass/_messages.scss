@@ -9,6 +9,8 @@ $ig-toast-gap: .7rem !default;
 $ig-toast-border-width: medium !default;
 $ig-toast-border-opacity: .7 !default;
 $ig-toast-tint: 60% !default;
+// The cross about as tall as a capital letter, inside Bootstrap's 1em button
+$ig-toast-close-size: .7em !default;
 
 /// Type: its accent, mixed with white by $ig-toast-tint; a type left out looks like $ig-toast-default-type
 $ig-toast-colors: (
@@ -93,6 +95,7 @@ $ig-toast-default-type: info !default;
     flex-shrink: 0;
     margin: calc(var(--#{$prefix}toast-padding-x) + (var(--#{$prefix}body-line-height) - 1) * .5em) .5rem 0 0;
     padding: 0 $btn-close-padding-x;
+    background-size: $ig-toast-close-size auto;
 }
 
 .messages-wrapper {

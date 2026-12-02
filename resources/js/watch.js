@@ -1,16 +1,31 @@
-import { registerWatcher } from './watch-clock';
+import { registerWatcher, showStale, showUpdated, wouldDisturb } from './watch-clock';
 
-// Refreshes the surrounding Livewire component (WatchesForChanges) whenever its data changed
-export default ({ interval = 15, messages = {} } = {}) => ({
+// Redraws the surrounding WatchesForChanges component on a change, or only says so when that would disturb
+export default ({ interval = 15, messages = {}, updated = null, stale = null } = {}) => ({
     init() {
         this.watcher = registerWatcher({
             interval,
             messages,
-            check: () => this.$wire.watchRefresh(),
+            check: () => this.check(),
         });
     },
 
     destroy() {
         this.watcher?.unregister();
+    },
+
+    async check() {
+        if (wouldDisturb(this.$el.closest('[wire\\:id]') ?? document.body)) {
+            if (await this.$wire.watchHasChanged()) {
+                this.watcher.stop();
+                showStale(stale ?? undefined);
+            }
+            return;
+        }
+        const before = this.$wire.watchedFingerprint;
+        await this.$wire.watchRefresh();
+        if (this.$wire.watchedFingerprint !== before) {
+            showUpdated(updated);
+        }
     },
 });

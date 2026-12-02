@@ -7,10 +7,14 @@ const CHECK_TIMEOUT_MS = 30000;
 const IDLE_MS = 3000;
 const OFFLINE_DELAY_MS = 2000;
 const LOST_AFTER_FAILURES = 3;
-const RESTORED_MS = 8000;
-const STOP_REASONS = { 401: 'signedOut', 403: 'signedOut', 404: 'updated', 410: 'updated', 419: 'expired' };
+const AUTO_CLOSE_MS = 8000;
+// Signed out, no access, record gone, page expired: the reload lets the server show which
+const REFUSED = new Set([401, 403, 404, 410, 419]);
+const RELOADED_KEY = 'ig-watch-reloaded';
+const RESTORED = { template: 'success', testid: 'watch-restored' };
+const UPDATED = { template: 'info', testid: 'watch-updated' };
 
-const watchMethods = new Set(['watchRefresh', 'watchCheck']);
+const watchMethods = new Set(['watchRefresh', 'watchCheck', 'watchHasChanged']);
 
 const watchers = new Set();
 let messages = {};
@@ -21,8 +25,9 @@ let lastCheckAll = 0;
 let lastActivity = 0;
 let reloadAllowedUntil = 0;
 let toast = null;
-let restoredToast = null;
+const autoClosingToasts = {};
 let connectionLost = false;
+let reloadWhenOnline = false;
 let offlineTimer = null;
 let trailingCheck = null;
 
@@ -63,13 +68,14 @@ async function run(watcher) {
     try {
         await watcher.check();
         watcher.failures = 0;
+        watcher.succeeded = true;
+        clearReloadGuardOnceAllSucceeded();
         if (watcher.token === token) {
             connectionRestored();
         }
     } catch (error) {
-        const reason = STOP_REASONS[error?.status];
-        if (reason) {
-            stop(reason);
+        if (REFUSED.has(error?.status)) {
+            refuse();
         } else if (navigator.onLine) {
             countFailure(watcher);
         }
@@ -177,32 +183,40 @@ function closeToast() {
     permanentNotice = false;
 }
 
-// A success toast built from its own template, closing on its own like the server's success toasts
-function showRestored(text) {
-    hideRestored();
+// Closes on its own like the server's success toasts; a newer one of the same kind replaces it
+function showAutoClosing(kind, text) {
+    hideAutoClosing(kind);
     const container = document.querySelector('[data-ig-client-toasts]');
-    const template = document.querySelector('template[data-ig-toast-success]');
+    const template = document.querySelector(`template[data-ig-toast-${kind.template}]`);
     if (!text || !container || !template) {
         return;
     }
-    restoredToast = template.content.firstElementChild.cloneNode(true);
-    restoredToast.dataset.testid = 'watch-restored';
-    restoredToast.dataset.igInit = '1';
-    restoredToast.classList.add('show');
+    const shown = template.content.firstElementChild.cloneNode(true);
+    shown.dataset.testid = kind.testid;
+    shown.dataset.igInit = '1';
+    shown.classList.add('show');
     const label = document.createElement('span');
     label.textContent = text;
-    restoredToast.querySelector('.toast-body')?.replaceChildren(label);
-    const close = restoredToast.querySelector('[data-bs-dismiss]');
+    shown.querySelector('.toast-body')?.replaceChildren(label);
+    const close = shown.querySelector('[data-bs-dismiss]');
     close?.removeAttribute('data-bs-dismiss');
-    close?.addEventListener('click', hideRestored);
-    container.append(restoredToast);
-    const shown = restoredToast;
-    setTimeout(() => shown === restoredToast && hideRestored(), RESTORED_MS);
+    close?.addEventListener('click', () => hideAutoClosing(kind));
+    container.append(shown);
+    autoClosingToasts[kind.testid] = shown;
+    setTimeout(() => autoClosingToasts[kind.testid] === shown && hideAutoClosing(kind), AUTO_CLOSE_MS);
 }
 
-function hideRestored() {
-    restoredToast?.remove();
-    restoredToast = null;
+function hideAutoClosing(kind) {
+    autoClosingToasts[kind.testid]?.remove();
+    delete autoClosingToasts[kind.testid];
+}
+
+const showRestored = (text) => showAutoClosing(RESTORED, text);
+const hideRestored = () => hideAutoClosing(RESTORED);
+
+// A change shown in place: the watcher's own text, or none when it announces changes itself
+export function showUpdated(text) {
+    showAutoClosing(UPDATED, text);
 }
 
 // A notice that stays until the page reloads or it is closed; going offline never replaces it
@@ -211,10 +225,71 @@ export function showNotice(text, onReload = () => window.location.reload()) {
     showToast(text, onReload);
 }
 
-function stop(reason) {
+// The page changed and was not updated: only Reload updates it
+export function showStale(text = messages.stale, onReload) {
+    showNotice(text, onReload);
+}
+
+export const storage = {
+    get(key) {
+        try {
+            return sessionStorage.getItem(key);
+        } catch {
+            return null;
+        }
+    },
+    take(key) {
+        const value = storage.get(key);
+        storage.remove(key);
+        return value;
+    },
+    put(key, value) {
+        try {
+            sessionStorage.setItem(key, value);
+        } catch {
+            // without storage the loop guard is off, nothing else changes
+        }
+    },
+    remove(key) {
+        try {
+            sessionStorage.removeItem(key);
+        } catch {
+            // nothing stored to remove
+        }
+    },
+};
+
+// Refused again before every watcher succeeded since the reload it caused: reloading would loop
+const justReloaded = () => storage.get(RELOADED_KEY) === window.location.href;
+
+function clearReloadGuardOnceAllSucceeded() {
+    if (!stopped && [...watchers].every((watcher) => watcher.succeeded)) {
+        storage.remove(RELOADED_KEY);
+    }
+}
+
+function reload() {
+    if (!navigator.onLine) {
+        reloadWhenOnline = true;
+        return;
+    }
+    reloadWhenOnline = false;
+    storage.put(RELOADED_KEY, window.location.href);
+    window.location.reload();
+}
+
+// Reloads at once, even over an edit: the server then shows the login page, the error page or the fresh page
+function refuse() {
+    if (stopped) {
+        return;
+    }
     stopped = true;
-    showNotice(messages[reason]);
     window.dispatchEvent(new Event('ig-watch:stopped'));
+    if (justReloaded()) {
+        showStale();
+        return;
+    }
+    reload();
 }
 
 // A watcher's own message, or the one the messages component offers on a page without a watcher
@@ -265,6 +340,10 @@ function onOffline() {
 
 function onOnline() {
     connectionRestored();
+    if (reloadWhenOnline) {
+        reload();
+        return;
+    }
     checkAll();
 }
 
@@ -278,9 +357,8 @@ function onActivity() {
     lastActivity = Date.now();
 }
 
-// An HTTP redirect answering a background check (e.g. to the login page) must not take the page
-// away; a component's own redirect is followed
-function stopOnRedirect(Livewire) {
+// An HTTP redirect answering a background check is a refusal; a component's own redirect is followed
+function refuseOnRedirect(Livewire) {
     Livewire.interceptRequest(({ request, onResponse, onRedirect }) => {
         let redirected = false;
         onResponse(({ response }) => {
@@ -289,7 +367,7 @@ function stopOnRedirect(Livewire) {
         onRedirect(({ preventDefault }) => {
             if (redirected && isWatchRequest(request.options?.body)) {
                 preventDefault();
-                stop('signedOut');
+                refuse();
             }
         });
     });
@@ -300,7 +378,7 @@ let interceptorAdded = false;
 function start() {
     if (!interceptorAdded && window.Livewire?.interceptRequest) {
         interceptorAdded = true;
-        stopOnRedirect(window.Livewire);
+        refuseOnRedirect(window.Livewire);
     }
     if (timer) {
         return;
@@ -313,6 +391,7 @@ function start() {
     document.addEventListener('livewire:navigated', () => {
         permanentNotice = false;
         connectionLost = false;
+        reloadWhenOnline = false;
         hideToast();
     });
     ['mousemove', 'mousedown', 'keydown', 'wheel', 'touchstart'].forEach((type) => {
@@ -324,6 +403,7 @@ function start() {
 // the connection toast on a page that announces it everywhere
 function reset() {
     stopped = false;
+    reloadWhenOnline = false;
     cancelOfflineDelay();
     if (!permanentNotice && !(connectionLost && announcesOffline())) {
         connectionLost = false;
@@ -352,7 +432,7 @@ if (document.readyState === 'loading') {
 
 export function registerWatcher({ interval, check, messages: watcherMessages = {} }) {
     messages = { ...messages, ...watcherMessages };
-    const watcher = { interval: interval * 1000, check, busy: false, queued: false, failures: 0, nextAt: 0 };
+    const watcher = { interval: interval * 1000, check, busy: false, queued: false, failures: 0, nextAt: 0, succeeded: false };
     watchers.add(watcher);
     schedule(watcher);
     start();
@@ -457,6 +537,29 @@ export function isEditing() {
     }
     return [...document.querySelectorAll('input, textarea, select')]
         .filter((field) => !['hidden', 'submit', 'button', 'reset'].includes(field.type))
+        .some(isFieldDirty);
+}
+
+// The morph skips what wire:ignore covers, and the attributes (an open menu's .show) of wire:ignore.self
+const keptByMorph = (el) => el.closest('[wire\\:ignore]') !== null || el.hasAttribute('wire:ignore.self');
+
+// Typing Livewire does not hold (a wire:model value rides along), a menu the morph would close, or a selection
+export function wouldDisturb(root) {
+    if (root.contains(document.activeElement) && document.activeElement.isContentEditable) {
+        return true;
+    }
+    const openMenus = [...root.querySelectorAll('.modal.show, .dropdown-menu.show')]
+        .filter((el) => el.getClientRects().length > 0 && !keptByMorph(el));
+    if (openMenus.length > 0) {
+        return true;
+    }
+    const selection = window.getSelection?.();
+    if ((selection?.toString() ?? '') !== '' && selection.rangeCount > 0 && selection.getRangeAt(0).intersectsNode(root)) {
+        return true;
+    }
+    return [...root.querySelectorAll('input, textarea, select')]
+        .filter((field) => !['hidden', 'submit', 'button', 'reset'].includes(field.type))
+        .filter((field) => !isBound(field) && !keptByMorph(field))
         .some(isFieldDirty);
 }
 
