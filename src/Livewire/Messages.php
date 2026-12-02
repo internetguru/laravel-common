@@ -40,6 +40,7 @@ class Messages extends Component
         }
 
         $this->addSessionMessages('success');
+        $this->addSessionMessages('info');
         $this->addSessionMessages('warning');
     }
 

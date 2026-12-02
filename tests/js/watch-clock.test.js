@@ -2,16 +2,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // Aligned to every retry delay, so the expected check times are whole multiples
 const START = 1_800_000;
-const MESSAGES = { offline: 'Offline', online: 'Online', expired: 'Expired', signedOut: 'Signed out', updated: 'Updated', reload: 'Reload' };
+const MESSAGES = { offline: 'Offline', online: 'Online', stale: 'Stale', updated: 'Updated', reload: 'Reload' };
 
 let clock;
 let pageWatch;
+let componentWatch;
 const handles = [];
 
 const flush = () => vi.advanceTimersByTimeAsync(0);
 const seconds = (ms) => (ms - START) / 1000;
 const notice = () => document.querySelector('[data-testid=watch-notice]');
 const restored = () => document.querySelector('[data-testid=watch-restored]');
+const updated = () => document.querySelector('[data-testid=watch-updated]');
+// jsdom cannot navigate, so a reload shows as the loop guard it stores right before
+const reloaded = () => sessionStorage.getItem('ig-watch-reloaded') === window.location.href;
 
 // What <livewire:ig-messages /> renders around its toasts
 function renderMessages({ offline = null, online = null, everywhere = false } = {}) {
@@ -27,6 +31,14 @@ function renderMessages({ offline = null, online = null, everywhere = false } = 
             </template>
             <template data-ig-toast-success>
                 <div class="toast ig-toast ig-toast-success message-item" role="alert">
+                    <div class="d-flex">
+                        <div class="toast-body flex-grow-1"></div>
+                        <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+                    </div>
+                </div>
+            </template>
+            <template data-ig-toast-info>
+                <div class="toast ig-toast ig-toast-info message-item" role="alert">
                     <div class="d-flex">
                         <div class="toast-body flex-grow-1"></div>
                         <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
@@ -61,6 +73,9 @@ beforeEach(async () => {
     vi.resetModules();
     clock = await import('../../resources/js/watch-clock.js');
     pageWatch = (await import('../../resources/js/page-watch.js')).default;
+    componentWatch = (await import('../../resources/js/watch.js')).default;
+    // jsdom reports the reload it cannot do
+    vi.spyOn(console, 'error').mockImplementation(() => {});
 });
 
 afterEach(() => {
@@ -177,28 +192,128 @@ describe('checking now', () => {
     });
 });
 
-describe('stopping', () => {
-    it.each([
-        [401, 'Signed out'],
-        [403, 'Signed out'],
-        [404, 'Updated'],
-        [410, 'Updated'],
-        [419, 'Expired'],
-    ])('stops on %i with a notice that keeps the page', async (status, message) => {
+describe('refusing', () => {
+    const refusing = (status) => vi.fn(async () => Promise.reject({ status }));
+
+    it.each([401, 403, 404, 410, 419])('reloads at once on %i and stops watching', async (status) => {
         const stopped = vi.fn();
         window.addEventListener('ig-watch:stopped', stopped);
-        const check = watch({ check: vi.fn(async () => Promise.reject({ status })) });
+        const check = watch({ check: refusing(status) });
 
         clock.checkAll();
         await flush();
 
-        expect(notice().textContent).toContain(message);
+        expect(reloaded()).toBe(true);
+        expect(notice()).toBeNull();
         expect(stopped).toHaveBeenCalledTimes(1);
         await vi.advanceTimersByTimeAsync(600_000);
         window.dispatchEvent(new Event('ig-watch:check'));
         await flush();
         expect(check).toHaveBeenCalledTimes(1);
         window.removeEventListener('ig-watch:stopped', stopped);
+    });
+
+    it('reloads over an edit and in a hidden tab', async () => {
+        setProperty(document, 'hidden', true);
+        document.body.append(Object.assign(document.createElement('input'), { defaultValue: 'a', value: 'b' }));
+        watch({ check: refusing(401) });
+
+        clock.checkAll();
+        await flush();
+
+        expect(reloaded()).toBe(true);
+    });
+
+    it('reacts once when watchers sharing a request are all refused', async () => {
+        const stopped = vi.fn();
+        window.addEventListener('ig-watch:stopped', stopped);
+        watch({ check: refusing(403) });
+        watch({ check: refusing(403) });
+
+        clock.checkAll();
+        await flush();
+
+        expect(stopped).toHaveBeenCalledTimes(1);
+        window.removeEventListener('ig-watch:stopped', stopped);
+    });
+
+    it('shows the changed notice instead of reloading again right after its own reload', async () => {
+        sessionStorage.setItem('ig-watch-reloaded', window.location.href);
+        watch({ check: refusing(403) });
+
+        clock.checkAll();
+        await flush();
+
+        expect(notice().textContent).toContain('Stale');
+        expect(notice().querySelector('.toast-body button').textContent).toBe('Reload');
+    });
+
+    it('shows the changed notice however late the first check after its own reload comes, as in a hidden tab', async () => {
+        sessionStorage.setItem('ig-watch-reloaded', window.location.href);
+        setProperty(document, 'hidden', true);
+        watch({ check: refusing(419) });
+
+        await vi.advanceTimersByTimeAsync(300_000);
+
+        expect(notice().textContent).toContain('Stale');
+    });
+
+    it('keeps the guard until every watcher succeeded since its own reload', async () => {
+        sessionStorage.setItem('ig-watch-reloaded', window.location.href);
+        watch();
+        watch({ interval: 30, check: refusing(403) });
+
+        await vi.advanceTimersByTimeAsync(30_000);
+
+        expect(notice().textContent).toContain('Stale');
+    });
+
+    it('treats a redirect answering a background check as a refusal', async () => {
+        let intercept;
+        window.Livewire = { interceptRequest: (handler) => (intercept = handler) };
+        watch();
+        let onResponse;
+        let onRedirect;
+        const body = JSON.stringify({ components: [{ calls: [{ method: 'watchCheck' }] }] });
+        intercept({ request: { options: { body } }, onResponse: (cb) => (onResponse = cb), onRedirect: (cb) => (onRedirect = cb) });
+
+        const preventDefault = vi.fn();
+        onResponse({ response: { redirected: true } });
+        onRedirect({ preventDefault });
+
+        expect(preventDefault).toHaveBeenCalled();
+        expect(reloaded()).toBe(true);
+        delete window.Livewire;
+    });
+
+    it('reloads again once a check after its own reload succeeded', async () => {
+        sessionStorage.setItem('ig-watch-reloaded', window.location.href);
+        let refused = false;
+        watch({ check: vi.fn(async () => refused ? Promise.reject({ status: 401 }) : undefined) });
+
+        clock.checkAll();
+        await flush();
+        expect(sessionStorage.getItem('ig-watch-reloaded')).toBeNull();
+
+        refused = true;
+        await vi.advanceTimersByTimeAsync(15_000);
+        expect(reloaded()).toBe(true);
+        expect(notice()).toBeNull();
+    });
+
+    it('waits for the connection before reloading', async () => {
+        watch({ check: vi.fn(async () => {
+            setProperty(navigator, 'onLine', false);
+            return Promise.reject({ status: 401 });
+        }) });
+
+        clock.checkAll();
+        await flush();
+        expect(reloaded()).toBe(false);
+
+        setProperty(navigator, 'onLine', true);
+        window.dispatchEvent(new Event('online'));
+        expect(reloaded()).toBe(true);
     });
 });
 
@@ -361,6 +476,7 @@ describe('watcher toast', () => {
     });
 
     it('stays closed once closed, while going offline shows it again', async () => {
+        sessionStorage.setItem('ig-watch-reloaded', window.location.href);
         const check = watch({ check: vi.fn(async () => Promise.reject({ status: 419 })) });
         clock.checkAll();
         await flush();
@@ -541,6 +657,18 @@ describe('page watch', () => {
         expect(wire.watchReload).toHaveBeenCalledTimes(1);
     });
 
+    it('shows the default changed text when the page has no message of its own', async () => {
+        const component = pageWatch({ interval: 15, messages: MESSAGES });
+        component.$wire = { watchCheck: vi.fn(async () => ({ changed: true, message: null })), watchReload: vi.fn() };
+        component.init();
+        handles.push(component.watcher);
+        window.dispatchEvent(new Event('mousemove'));
+
+        await checkNow();
+
+        expect(notice().textContent).toContain('Stale');
+    });
+
     it('shows a notice rather than reload again right after its own reload', async () => {
         sessionStorage.setItem('ig-page-watch-reloaded', window.location.href);
         const wire = watchPage();
@@ -549,5 +677,165 @@ describe('page watch', () => {
 
         expect(wire.watchReload).not.toHaveBeenCalled();
         expect(notice().textContent).toContain('Changed');
+    });
+});
+
+describe('component watch', () => {
+    function watchComponent({ fingerprints = ['a', 'b'], changed = true, updatedText = 'Updated', staleText = null } = {}) {
+        document.body.insertAdjacentHTML('beforeend', '<div wire:id="c1" data-testid="component"><span hidden></span></div>');
+        const root = document.querySelector('[data-testid=component]');
+        const component = componentWatch({ interval: 15, messages: MESSAGES, updated: updatedText, stale: staleText });
+        let rendered = 0;
+        component.$el = root.querySelector('span');
+        component.$wire = {
+            watchedFingerprint: fingerprints[0],
+            watchRefresh: vi.fn(async () => {
+                rendered++;
+                component.$wire.watchedFingerprint = fingerprints[Math.min(rendered, fingerprints.length - 1)];
+            }),
+            watchHasChanged: vi.fn(async () => changed),
+        };
+        component.init();
+        handles.push(component.watcher);
+        return { root, wire: component.$wire };
+    }
+
+    async function checkNow() {
+        clock.checkAll();
+        await flush();
+    }
+
+    it('updates in place and says so, every time it changes', async () => {
+        const { wire } = watchComponent({ fingerprints: ['a', 'b', 'c'] });
+
+        await checkNow();
+        expect(updated().textContent).toContain('Updated');
+        expect(updated().classList).toContain('ig-toast-info');
+
+        await vi.advanceTimersByTimeAsync(15_000);
+        expect(wire.watchRefresh).toHaveBeenCalledTimes(2);
+        expect(document.querySelectorAll('[data-testid=watch-updated]')).toHaveLength(1);
+        expect(notice()).toBeNull();
+    });
+
+    it('says nothing when nothing changed', async () => {
+        watchComponent({ fingerprints: ['a'] });
+
+        await checkNow();
+
+        expect(updated()).toBeNull();
+    });
+
+    it('says nothing after an update of a component that announces changes itself', async () => {
+        watchComponent({ updatedText: null });
+
+        await checkNow();
+
+        expect(updated()).toBeNull();
+    });
+
+    it('updates while the user types into a wire:model field, which rides along', async () => {
+        const { root, wire } = watchComponent();
+        const field = document.createElement('input');
+        field.setAttribute('wire:model', 'note');
+        root.append(field);
+        document.dispatchEvent(new Event('livewire:initialized'));
+        await vi.advanceTimersByTimeAsync(20);
+        field.value = 'typing';
+
+        await checkNow();
+
+        expect(wire.watchRefresh).toHaveBeenCalled();
+        expect(updated()).not.toBeNull();
+    });
+
+    it.each([
+        ['typing Livewire does not hold', (root) => root.append(Object.assign(document.createElement('input'), { defaultValue: 'a', value: 'b' }))],
+        ['an open dropdown the redraw would close', (root) => {
+            const menu = document.createElement('ul');
+            menu.className = 'dropdown-menu show';
+            menu.getClientRects = () => [{}];
+            root.append(menu);
+        }],
+    ])('only says the page changed when redrawing would disturb %s, and stops', async (_, disturb) => {
+        const { root, wire } = watchComponent();
+        disturb(root);
+
+        await checkNow();
+        await vi.advanceTimersByTimeAsync(60_000);
+
+        expect(wire.watchRefresh).not.toHaveBeenCalled();
+        expect(wire.watchHasChanged).toHaveBeenCalledTimes(1);
+        expect(notice().textContent).toContain('Stale');
+        expect(updated()).toBeNull();
+    });
+
+    it('keeps watching quietly while disturbing and unchanged', async () => {
+        const { root, wire } = watchComponent({ changed: false });
+        root.append(Object.assign(document.createElement('input'), { defaultValue: 'a', value: 'b' }));
+
+        await checkNow();
+        await vi.advanceTimersByTimeAsync(15_000);
+
+        expect(wire.watchHasChanged).toHaveBeenCalledTimes(2);
+        expect(notice()).toBeNull();
+    });
+
+    it('leaves alone a menu the morph keeps open', async () => {
+        const { root, wire } = watchComponent();
+        const menu = document.createElement('ul');
+        menu.className = 'dropdown-menu show';
+        menu.setAttribute('wire:ignore.self', '');
+        menu.getClientRects = () => [{}];
+        root.append(menu);
+
+        await checkNow();
+
+        expect(wire.watchRefresh).toHaveBeenCalled();
+    });
+
+    it('only says the page changed when redrawing would lose a selection inside it', async () => {
+        const { root, wire } = watchComponent();
+        root.append(Object.assign(document.createElement('p'), { textContent: 'Selected text' }));
+        const range = document.createRange();
+        range.selectNodeContents(root.querySelector('p'));
+        window.getSelection().addRange(range);
+
+        await checkNow();
+
+        expect(wire.watchRefresh).not.toHaveBeenCalled();
+        expect(notice().textContent).toContain('Stale');
+        window.getSelection().removeAllRanges();
+    });
+
+    it('updates over typing the morph leaves alone under wire:ignore', async () => {
+        const { root, wire } = watchComponent();
+        const ignored = document.createElement('div');
+        ignored.setAttribute('wire:ignore', '');
+        ignored.append(Object.assign(document.createElement('input'), { defaultValue: 'a', value: 'b' }));
+        root.append(ignored);
+
+        await checkNow();
+
+        expect(wire.watchRefresh).toHaveBeenCalled();
+    });
+
+    it('still says the page changed, in the default text, for a component without a toast after updates', async () => {
+        const { root } = watchComponent({ updatedText: null });
+        root.append(Object.assign(document.createElement('input'), { defaultValue: 'a', value: 'b' }));
+
+        await checkNow();
+
+        expect(notice().textContent).toContain('Stale');
+        expect(notice().querySelector('.toast-body button').textContent).toBe('Reload');
+    });
+
+    it('uses its own text for the changed notice', async () => {
+        const { root } = watchComponent({ staleText: 'Order changed' });
+        root.append(Object.assign(document.createElement('input'), { defaultValue: 'a', value: 'b' }));
+
+        await checkNow();
+
+        expect(notice().textContent).toContain('Order changed');
     });
 });

@@ -3,8 +3,7 @@
 return [
     'offline' => 'Connection lost.',
     'online' => 'Connection restored.',
-    'expired' => 'This page has expired.',
-    'signed-out' => 'You have been signed out.',
-    'updated' => 'This page has been updated.',
+    'stale' => 'This page changed in the background.',
+    'updated' => 'This page was updated.',
     'reload' => 'Reload',
 ];

@@ -6,6 +6,7 @@ use Carbon\Carbon;
 use GuzzleHttp\Exception\ConnectException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\View;
@@ -185,6 +186,28 @@ class HandlerTest extends TestCase
         $this->assertSame([404, ''], [$notFound->getStatusCode(), $notFound->getContent()]);
         $this->assertSame([503, ''], [$readOnly->getStatusCode(), $readOnly->getContent()]);
         $this->assertFalse(session()->has('errors'));
+    }
+
+    public function test_a_guests_background_check_gets_a_plain_401_rather_than_the_login_page()
+    {
+        $this->request->headers->set('X-Livewire', 'true');
+        $this->request->merge(['components' => [['calls' => [['method' => 'watchHasChanged']]]]]);
+
+        $response = $this->handler->render($this->request, new AuthenticationException);
+
+        $this->assertSame([401, ''], [$response->getStatusCode(), $response->getContent()]);
+    }
+
+    public function test_a_guests_own_livewire_action_still_goes_to_the_login_page()
+    {
+        $this->request->headers->set('X-Livewire', 'true');
+        $this->request->merge(['components' => [['calls' => [['method' => 'save']]]]]);
+        $this->app['router']->get('/login', fn () => '')->name('login');
+        $this->app['router']->getRoutes()->refreshNameLookups();
+
+        $response = $this->handler->render($this->request, new AuthenticationException);
+
+        $this->assertInstanceOf(RedirectResponse::class, $response);
     }
 
     public function test_other_exceptions_are_left_to_laravel_while_testing()

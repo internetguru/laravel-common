@@ -3,8 +3,7 @@
 return [
     'offline' => 'Spojení bylo přerušeno.',
     'online' => 'Spojení bylo obnoveno.',
-    'expired' => 'Platnost stránky vypršela.',
-    'signed-out' => 'Byli jste odhlášeni.',
-    'updated' => 'Stránka byla aktualizována.',
+    'stale' => 'Tato stránka se změnila na pozadí.',
+    'updated' => 'Tato stránka byla aktualizována.',
     'reload' => 'Načíst znovu',
 ];

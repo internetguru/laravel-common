@@ -53,13 +53,13 @@ class PageWatch extends Component
 
         return [
             'changed' => $changed,
-            'message' => $changed ? WatchedPage::resolveMessage($this->message) : null,
+            'message' => $changed && $this->message !== null ? WatchedPage::resolveMessage($this->message) : null,
         ];
     }
 
     public function watchReload(): void
     {
-        session()->flash('success', WatchedPage::resolveMessage($this->message));
+        session()->flash('info', WatchedPage::resolveMessage($this->message));
         $this->redirect($this->url);
     }
 

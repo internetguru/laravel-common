@@ -63,7 +63,7 @@ class PageWatchTest extends TestCase
         $this->travel(1)->minute();
         $order->update(['status' => 'paid']);
 
-        $component->call('watchCheck')->assertReturned(fn (array $result) => $result['changed'] === true);
+        $component->call('watchCheck')->assertReturned(fn (array $result) => $result['changed'] === true && $result['message'] === null);
     }
 
     public function test_a_change_made_after_the_page_rendered_but_before_the_watcher_mounted_counts()
@@ -149,7 +149,7 @@ class PageWatchTest extends TestCase
         $component->call('watchReload')->assertRedirect($url);
 
         $this->assertStringEndsWith('?tab=orders', $url);
-        $this->assertSame('Payment received', session('success'));
+        $this->assertSame('Payment received', session('info'));
     }
 
     public function test_the_watched_sources_cannot_be_changed_from_the_browser()
