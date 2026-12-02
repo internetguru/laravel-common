@@ -15,7 +15,7 @@
     role="alert"
     aria-live="assertive"
     aria-atomic="true"
-    data-bs-autohide="{{ $type == 'success' ? 'true' : 'false' }}"
+    data-bs-autohide="{{ in_array($type, ['success', 'info']) ? 'true' : 'false' }}"
     data-bs-delay="8000">
     @if (trans()->has($label))
         <span class="visually-hidden">{{ __($label) }}</span>

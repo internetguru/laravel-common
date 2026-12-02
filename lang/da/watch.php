@@ -3,8 +3,7 @@
 return [
     'offline' => 'Forbindelsen blev afbrudt.',
     'online' => 'Forbindelsen er genoprettet.',
-    'expired' => 'Siden er udløbet.',
-    'signed-out' => 'Du er blevet logget ud.',
-    'updated' => 'Siden er blevet opdateret.',
+    'stale' => 'Siden blev ændret i baggrunden.',
+    'updated' => 'Siden blev opdateret.',
     'reload' => 'Genindlæs',
 ];

@@ -1296,10 +1296,11 @@ One clock serves every watcher on the page. Watchers with the same interval chec
 | --- | --- |
 | offline | no checks; after 2 s offline a toast says the connection is lost, and once the browser is back online it hides, a success toast says the connection is restored, and the watchers check at once |
 | network error, timeout, 5xx, 429 | retried after 15 s, 30 s, 1 min, 2 min and then every 5 min, back to the normal interval after the first success; from the third failure in a row the connection-lost toast shows, and the first success says the connection is restored |
-| 419, 401, 403, or a redirect | the session expired or the user was signed out; all watchers stop and a toast with a Reload button stays |
-| 404, 410 | what the page shows is gone; all watchers stop and the "updated" toast with a Reload button stays |
+| 401, 403, 404, 410, 419, or a redirect | the check was refused: signed out, access taken away, the record gone or the page expired. All watchers stop and the page reloads at once, even over an edit or in a background tab, so the server shows the login page (with laravel-user's sign-out notice where it applies), the error page or the fresh page; offline, it reloads once the connection is back. Refused again after that reload, before every watcher on the page has succeeded once, it shows the "changed" toast with a Reload button instead of reloading again |
 
-These messages are warning toasts that look like every other toast; "Connection restored" is a success toast that closes on its own after 8 s. The browser builds them from templates in `<livewire:ig-messages />`, since they report the very moments a request fails, so a page without that component shows none. Only one warning shows at a time, and the newer state replaces the older, except that a lost connection never replaces a toast with Reload. Each closes with its ×; a closed Reload toast stays closed, and the connection-lost one comes back on the next disconnect. A page without a watcher shows nothing when the browser goes offline, unless its layout asks for the toast on every page with `<livewire:ig-messages :offline-everywhere="true" />`. On any page, a Livewire request that never reaches the server keeps the page and what was typed into it, and shows the connection-lost toast instead of reloading.
+A guest's watch check gets a plain 401 from the package's exception handler rather than a redirect to the login page.
+
+These messages are warning toasts that look like every other toast; "Connection restored" is a success toast and "This page was updated." an info toast, both closing on their own after 8 s, a newer one replacing the previous one. The browser builds them from templates in `<livewire:ig-messages />`, since they report the very moments a request fails, so a page without that component shows none. Only one warning shows at a time, and the newer state replaces the older, except that a lost connection never replaces a toast with Reload. Each closes with its ×; a closed Reload toast stays closed, and the connection-lost one comes back on the next disconnect. A page without a watcher shows nothing when the browser goes offline, unless its layout asks for the toast on every page with `<livewire:ig-messages :offline-everywhere="true" />`. On any page, a Livewire request that never reaches the server keeps the page and what was typed into it, and shows the connection-lost toast instead of reloading.
 
 The package's Livewire error handler leaves failed watch checks alone. An application with a Livewire `request` hook of its own skips them the same way:
 
@@ -1314,7 +1315,7 @@ Livewire.hook('request', ({ payload, fail }) => {
 });
 ```
 
-A push or any other script can ask every watcher to check at once with `window.dispatchEvent(new Event('ig-watch:check'))`. When the watching stops (a found page change or a notice), `ig-watch:stopped` is dispatched on `window`, so an application's own background timer can stop too.
+A push or any other script can ask every watcher to check at once with `window.dispatchEvent(new Event('ig-watch:check'))`. When the watching stops (a found page change or a refused check), `ig-watch:stopped` is dispatched on `window`, so an application's own background timer can stop too.
 
 When the user asked for fresh data, e.g. with a refresh button, call `window.igWatch.allowReload(20)`: for that many seconds a change the page watcher finds reloads the page even while the user moves or has scrolled, as long as nothing is being edited.
 
@@ -1324,7 +1325,9 @@ A watched page whose sources cannot be rebuilt the same way in a later request (
 
 ### WatchesForChanges Trait
 
-For a Livewire component that draws everything that can change. It refreshes in place, in one request: an unchanged fingerprint skips the render, so no markup is sent; a changed one renders the component as usual.
+For a Livewire component that draws everything that can change. It refreshes in place, in one request: an unchanged fingerprint skips the render, so no markup is sent; a changed one renders the component as usual and shows "This page was updated.".
+
+A value typed into a `wire:model` field rides along with the check and comes back, so the component refreshes even while the user types. Only when redrawing would disturb the user (a changed field without `wire:model`, an open modal or dropdown the morph would close, i.e. not under `wire:ignore` or `wire:ignore.self`, or a selection inside the component) does it ask the renderless `watchHasChanged()` instead; on a change it shows "This page changed in the background." with a Reload button and stops, and only Reload updates the page.
 
 ```php
 use InternetGuru\LaravelCommon\Traits\WatchesForChanges;
@@ -1350,6 +1353,7 @@ class PendingReservations extends Component
 - The fingerprint must cover everything the view shows, including what changes with time alone, such as a status that turns expired. It is read once per request and stored on every render.
 - Override `watchChanged()` to update state before the render a found change causes.
 - Place `x-ig::watch` inside the component's root element. The default interval is 15 seconds.
+- `message="…"` gives both toasts a text of its own; `:message="false"` shows no toast after an update, for a component that announces changes itself (a notification badge, its own message).
 
 ### Page Watch
 
@@ -1373,7 +1377,7 @@ It renders nothing on a page that registered nothing.
 
 - A source must be rebuildable in a later request, so a model (by class, key and `updated_at`) or a static `[Class::class, 'method', [scalar arguments]]` callable. A closure is refused, and a deleted model counts as a change.
 - A model implementing `InternetGuru\LaravelCommon\Contracts\HasPageFingerprint` adds `pageFingerprint()`, for a state that changes with time alone and leaves `updated_at` as it is.
-- On a change, the page reloads only if nothing is being edited (no unsaved field, open modal or dropdown, selected text, or pending Livewire change), the page is scrolled to the top and there was no mouse or key activity for 3 seconds. Otherwise a toast with a Reload button stays and watching stops. After a reload, the message (or the default "This page has been updated.") is flashed.
+- On a change, the page reloads only if nothing is being edited (no unsaved field, open modal or dropdown, selected text, or pending Livewire change), the page is scrolled to the top and there was no mouse or key activity for 3 seconds. After the reload, the message (or the default "This page was updated.") is flashed as an info toast. Otherwise the message (or the default "This page changed in the background.") stays with a Reload button and watching stops; only Reload updates the page.
 
 ### Unchanged Icons
 

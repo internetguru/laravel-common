@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
  */
 class WatchRequest
 {
-    public const METHODS = ['watchRefresh', 'watchCheck'];
+    public const METHODS = ['watchRefresh', 'watchCheck', 'watchHasChanged'];
 
     public static function is(Request $request): bool
     {

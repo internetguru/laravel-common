@@ -1,10 +1,13 @@
 <div class="messages-wrapper" data-ig-offline="{{ __('ig-common::watch.offline') }}" data-ig-online="{{ __('ig-common::watch.online') }}" @if ($offlineEverywhere) data-ig-offline-everywhere @endif>
-    {{-- The watcher's toasts (connection lost and restored, page updated) are built in the browser from these templates --}}
+    {{-- The watcher's toasts (connection lost and restored, page changed or updated) are built in the browser from these templates --}}
     <template data-ig-toast>
         <x-ig::message type="warning" message="" class="message-item" />
     </template>
     <template data-ig-toast-success>
         <x-ig::message type="success" message="" class="message-item" />
+    </template>
+    <template data-ig-toast-info>
+        <x-ig::message type="info" message="" class="message-item" />
     </template>
     <div>
         <div class="toast-wrapper">
@@ -48,7 +51,7 @@
 
             new Toast(toast).show();
 
-            if (toast.classList.contains('ig-toast-success')) {
+            if (toast.classList.contains('ig-toast-success') || toast.classList.contains('ig-toast-info')) {
                 const component = igMessagesComponent(toast);
                 const index = toast.parentNode.getAttribute('data-index');
                 component?.removeMessageQuietly(parseInt(index));

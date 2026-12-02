@@ -34,6 +34,7 @@ class MessagesTest extends TestCase
         Livewire::test(Messages::class)
             ->assertSeeHtml('<template data-ig-toast>')
             ->assertSeeHtml('<template data-ig-toast-success>')
+            ->assertSeeHtml('<template data-ig-toast-info>')
             ->assertSeeHtml('data-ig-client-toasts')
             ->assertSeeHtml('ig-toast-warning')
             ->assertSeeHtml('ig-toast-success');
@@ -53,14 +54,16 @@ class MessagesTest extends TestCase
             ]);
     }
 
-    public function test_it_shows_session_success_and_warning_messages()
+    public function test_it_shows_session_success_info_and_warning_messages()
     {
         session()->flash('success', 'Saved');
+        session()->flash('info', 'This page was updated.');
         session()->flash('warning', ['First warning', 'Second warning']);
 
         Livewire::test(Messages::class)
             ->assertSet('messages', [
                 ['type' => 'success', 'content' => 'Saved'],
+                ['type' => 'info', 'content' => 'This page was updated.'],
                 ['type' => 'warning', 'content' => 'First warning'],
                 ['type' => 'warning', 'content' => 'Second warning'],
             ]);

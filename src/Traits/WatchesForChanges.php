@@ -3,6 +3,7 @@
 namespace InternetGuru\LaravelCommon\Traits;
 
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\Renderless;
 
 use function Livewire\store;
 
@@ -32,6 +33,13 @@ trait WatchesForChanges // @phpstan-ignore trait.unused (used by the application
             $this->skipRender();
             $this->watchSkippedRender = true;
         }
+    }
+
+    // Asked instead of watchRefresh() when redrawing would disturb the user
+    #[Renderless]
+    public function watchHasChanged(): bool
+    {
+        return $this->currentWatchFingerprint() !== $this->watchedFingerprint;
     }
 
     public function updatingWatchesForChanges(): void

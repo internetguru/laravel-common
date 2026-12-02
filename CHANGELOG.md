@@ -4,6 +4,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `<x-ig::watch>` takes `message`: a text of its own for both of its toasts, or `false` for no toast after an update, for a component that announces its changes itself.
+- A session `info` flash shows as an info toast.
+
+### Changed
+
+- The toast close cross is smaller, about as tall as the toast's text. An application can change its size with `$ig-toast-close-size`.
+- A refused background check (401, 403, 404, 410, 419 or a redirect) reloads the page at once, even over an edit or in a background tab, so the server shows the login page, the error page or the fresh page; refused again right after that reload, it shows "This page changed in the background." with Reload instead. A guest's check gets a plain 401 rather than the login page.
+- A component watcher says "This page was updated." in an info toast after every update in place. When redrawing would disturb the user (typing Livewire does not hold, an open menu the update would close, a selection), it only says "This page changed in the background." with Reload.
+- The page watcher flashes its message after a reload as an info toast, and its notice defaults to "This page changed in the background.".
+- Every info toast closes on its own after 8 s like a success toast, also one an application adds itself.
+
+### Removed
+
+- The "You have been signed out." and "This page has expired." notices, with their `ig-common::watch.signed-out` and `ig-common::watch.expired` translations.
+
 ## [10.14.0] - 2026-12-01
 
 _Stable release based on [10.14.0-rc.1]._
@@ -2748,6 +2767,7 @@ _Stable release based on [0.1.0-rc.1]._
 
 ## [0.0.0] - 2024-09-12
 
+[Unreleased]: https://github.com/internetguru/laravel-common/compare/staging...dev
 [10.14.0]: https://github.com/internetguru/laravel-common/compare/v10.13.0...v10.14.0
 [10.14.0-rc.1]: https://github.com/internetguru/laravel-common/releases/tag/v10.13.0
 [10.13.0]: https://github.com/internetguru/laravel-common/compare/v10.12.0...v10.13.0
