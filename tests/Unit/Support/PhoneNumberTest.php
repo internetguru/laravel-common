@@ -14,6 +14,12 @@ class PhoneNumberTest extends TestCase
         config(['ig-common.phone.default_region' => 'CZ']);
     }
 
+    protected function tearDown(): void
+    {
+        PhoneNumber::resolveDefaultRegionUsing(null);
+        parent::tearDown();
+    }
+
     /**
      * @return array<string, array{string, string}>
      */
@@ -113,21 +119,79 @@ class PhoneNumberTest extends TestCase
 
     public function test_default_region_falls_back_to_the_locale_map()
     {
-        config(['ig-common.phone.default_region' => null, 'app.locale' => 'cs']);
+        config(['ig-common.phone.default_region' => null, 'ig-common.phone.locale_region' => null, 'app.locale' => 'cs']);
 
         $this->assertSame('CZ', PhoneNumber::defaultRegion());
     }
 
     public function test_default_region_falls_back_to_the_locale_suffix()
     {
-        config(['ig-common.phone.default_region' => null, 'app.locale' => 'en_US']);
+        config(['ig-common.phone.default_region' => null, 'ig-common.phone.locale_region' => null, 'app.locale' => 'en_US']);
 
         $this->assertSame('US', PhoneNumber::defaultRegion());
     }
 
-    public function test_default_region_is_null_for_a_language_without_a_country()
+    public function test_resolved_region_is_used_without_a_configured_one()
     {
         config(['ig-common.phone.default_region' => null, 'app.locale' => 'en']);
+        PhoneNumber::pinDefaultRegion();
+        PhoneNumber::resolveDefaultRegionUsing(fn () => 'dk');
+
+        $this->assertSame('DK', PhoneNumber::defaultRegion());
+        $this->assertSame('+4520123456', PhoneNumber::toE164('20 12 34 56'));
+    }
+
+    public function test_configured_region_wins_over_the_resolved_one()
+    {
+        config(['ig-common.phone.default_region' => 'sk']);
+        PhoneNumber::resolveDefaultRegionUsing(fn () => 'DK');
+
+        $this->assertSame('SK', PhoneNumber::defaultRegion());
+    }
+
+    public function test_resolved_region_wins_over_the_installation_locale()
+    {
+        config(['ig-common.phone.default_region' => null, 'app.locale' => 'cs']);
+        PhoneNumber::pinDefaultRegion();
+        PhoneNumber::resolveDefaultRegionUsing(fn () => 'DK');
+
+        $this->assertSame('DK', PhoneNumber::defaultRegion());
+    }
+
+    public function test_an_unresolved_region_falls_back_to_the_installation_locale()
+    {
+        config(['ig-common.phone.default_region' => null, 'app.locale' => 'cs']);
+        PhoneNumber::pinDefaultRegion();
+        PhoneNumber::resolveDefaultRegionUsing(fn () => null);
+
+        $this->assertSame('CZ', PhoneNumber::defaultRegion());
+    }
+
+    /**
+     * @return array<string, array{string|null, string|null}>
+     */
+    public static function timezones(): array
+    {
+        return [
+            'czech' => ['Europe/Prague', 'CZ'],
+            'danish' => ['Europe/Copenhagen', 'DK'],
+            'american' => ['America/New_York', 'US'],
+            'utc' => ['UTC', null],
+            'unknown' => ['Nowhere/City', null],
+            'empty' => ['', null],
+            'missing' => [null, null],
+        ];
+    }
+
+    #[DataProvider('timezones')]
+    public function test_region_of_a_timezone(?string $timezone, ?string $region)
+    {
+        $this->assertSame($region, PhoneNumber::regionForTimezone($timezone));
+    }
+
+    public function test_default_region_is_null_for_a_language_without_a_country()
+    {
+        config(['ig-common.phone.default_region' => null, 'ig-common.phone.locale_region' => null, 'app.locale' => 'en']);
 
         $this->assertNull(PhoneNumber::defaultRegion());
     }
