@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- The toast close cross is smaller, about as tall as the toast's text. An application can change its size with `$ig-toast-close-size`.
+
 ## [10.14.0] - 2026-12-01
 
 _Stable release based on [10.14.0-rc.1]._
