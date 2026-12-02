@@ -2,6 +2,9 @@
 
 namespace InternetGuru\LaravelCommon\Support;
 
+use Closure;
+use DateTimeZone;
+use Exception;
 use libphonenumber\NumberParseException;
 use libphonenumber\PhoneNumber as ParsedNumber;
 use libphonenumber\PhoneNumberFormat;
@@ -35,6 +38,8 @@ class PhoneNumber
     ];
 
     private const NANP_COUNTRY_CODE = 1;
+
+    private static ?Closure $regionResolver = null;
 
     public static function toE164(?string $input, ?string $region = null): ?string
     {
@@ -87,13 +92,24 @@ class PhoneNumber
     }
 
     /**
-     * Resolves the region from the installation locale before any middleware
+     * Lets an application name its country, e.g. from a setting, when IG_PHONE_DEFAULT_REGION
+     * is not set; returning null falls back to the installation locale. Null removes it.
+     *
+     * @param  (Closure(): ?string)|null  $resolver
+     */
+    public static function resolveDefaultRegionUsing(?Closure $resolver): void
+    {
+        self::$regionResolver = $resolver;
+    }
+
+    /**
+     * Resolves the region of the installation locale before any middleware
      * sets the visitor's locale, which overwrites app.locale.
      */
     public static function pinDefaultRegion(): void
     {
         // An empty string marks the region as resolved, so app.locale is not read again
-        config(['ig-common.phone.default_region' => self::defaultRegion() ?? '']);
+        config(['ig-common.phone.locale_region' => self::regionForLocale((string) config('app.locale')) ?? '']);
     }
 
     public static function defaultRegion(): ?string
@@ -103,7 +119,37 @@ class PhoneNumber
             return filled($configured) ? strtoupper($configured) : null;
         }
 
+        $resolved = self::$regionResolver ? (self::$regionResolver)() : null;
+        if (filled($resolved)) {
+            return strtoupper($resolved);
+        }
+
+        $pinned = config('ig-common.phone.locale_region');
+        if ($pinned !== null) {
+            return filled($pinned) ? strtoupper($pinned) : null;
+        }
+
         return self::regionForLocale((string) config('app.locale'));
+    }
+
+    /**
+     * The country of a time zone, e.g. CZ for Europe/Prague; null for UTC or an unknown zone.
+     */
+    public static function regionForTimezone(?string $timezone): ?string
+    {
+        if (blank($timezone)) {
+            return null;
+        }
+
+        try {
+            $location = (new DateTimeZone($timezone))->getLocation();
+        } catch (Exception) {
+            return null;
+        }
+
+        $country = $location ? $location['country_code'] : null;
+
+        return is_string($country) && preg_match('/^[A-Z]{2}$/', $country) ? $country : null;
     }
 
     private static function regionForLocale(string $locale): ?string

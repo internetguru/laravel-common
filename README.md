@@ -1253,7 +1253,15 @@ protected $casts = [
 
 Phone numbers are stored in E.164 and shown the way people write them. Input may come with a country code (`+420 777 123 456`, `00420777123456`) or without one (`777 123 456`, `777-123-456`), in which case the default region's code is added. Letters, extensions and numbers whose length does not fit their country are refused.
 
-The default region is `ig-common.phone.default_region` (`IG_PHONE_DEFAULT_REGION`, e.g. `CZ`). When it is unset, it comes from the installation locale, `app.locale` at boot: its own suffix (`en_US` → `US`) or the `ig-common.phone.locale_regions` map (`cs` → `CZ`). It is never the visitor's language, so an English-speaking guest of a Czech business still gets `+420`. Without a region, only numbers with a country code are accepted.
+The default region is `ig-common.phone.default_region` (`IG_PHONE_DEFAULT_REGION`, e.g. `CZ`). When it is unset, an application that knows its country can name it, e.g. from a setting:
+
+```php
+PhoneNumber::resolveDefaultRegionUsing(fn () => PhoneNumber::regionForTimezone(settings('common.timezone')));
+```
+
+The resolver is called whenever the region is needed, so a changed setting applies at once; returning null falls back further. Register it in a service provider's `boot()`. `PhoneNumber::regionForTimezone()` gives a time zone's country (`Europe/Prague` → `CZ`, `UTC` → null), which suits an installation that stores its time zone but not its country.
+
+Without either, the region comes from the installation locale, `app.locale` at boot: its own suffix (`en_US` → `US`) or the `ig-common.phone.locale_regions` map (`cs` → `CZ`). It is never the visitor's language, so an English-speaking guest of a Czech business still gets `+420`. Without a region, only numbers with a country code are accepted.
 
 | Method | Description |
 | --- | --- |

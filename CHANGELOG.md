@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- An application can name the default phone region itself with `PhoneNumber::resolveDefaultRegionUsing()`, for example from a setting, when `IG_PHONE_DEFAULT_REGION` is not set. `PhoneNumber::regionForTimezone()` gives a time zone's country (`Europe/Prague` → `CZ`) for an installation that stores its time zone but not its country.
+
+### Fixed
+
+- The toast close button stays inside its toast when an application positions `.btn-close` absolutely.
+
 ## [10.13.0] - 2026-11-30
 
 _Stable release based on [10.13.0-rc.1]._
@@ -2734,6 +2744,7 @@ _Stable release based on [0.1.0-rc.1]._
 
 ## [0.0.0] - 2024-09-12
 
+[Unreleased]: https://github.com/internetguru/laravel-common/compare/staging...dev
 [10.13.0]: https://github.com/internetguru/laravel-common/compare/v10.12.0...v10.13.0
 [10.13.0-rc.1]: https://github.com/internetguru/laravel-common/releases/tag/v10.12.0
 [10.12.0]: https://github.com/internetguru/laravel-common/compare/v10.11.0...v10.12.0

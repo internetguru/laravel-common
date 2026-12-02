@@ -86,12 +86,13 @@ $ig-toast-default-type: info !default;
     }
 }
 
-// Centered on the first line by its margin, not its padding, which applications tend to reset
-.toast-close {
+// Centered on the first line by its margin; specific enough to beat an application's own `.btn-close` layout
+.ig-toast .toast-close {
+    position: static;
     align-self: flex-start;
     flex-shrink: 0;
     margin: calc(var(--#{$prefix}toast-padding-x) + (var(--#{$prefix}body-line-height) - 1) * .5em) .5rem 0 0;
-    padding-block: 0;
+    padding: 0 $btn-close-padding-x;
 }
 
 .messages-wrapper {

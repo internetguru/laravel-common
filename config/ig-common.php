@@ -76,7 +76,8 @@ return [
     ],
 
     // Phone numbers are stored in E.164. Input without a country code takes
-    // the default region's: IG_PHONE_DEFAULT_REGION, else the region of
+    // the default region's: IG_PHONE_DEFAULT_REGION, else the application's
+    // own (PhoneNumber::resolveDefaultRegionUsing()), else the region of
     // app.locale - its own suffix (en_US) or the map below.
     'phone' => [
         'default_region' => env('IG_PHONE_DEFAULT_REGION'),
