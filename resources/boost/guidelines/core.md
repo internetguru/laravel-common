@@ -1,6 +1,6 @@
 # Laravel Common (internetguru/laravel-common)
 
-Shared foundation of every Internet Guru application: Blade components, input sanitization, middleware, macros, labels, ULIDs, notifications and error pages. The full reference is `vendor/internetguru/laravel-common/README.md`; read the relevant section before using a feature for the first time.
+Shared foundation of every Internet Guru application: Blade components, input sanitization, middleware, macros, labels, Base32 codes (`Uuid32`), notifications and error pages. The full reference is `vendor/internetguru/laravel-common/README.md`; read the relevant section before using a feature for the first time.
 
 ## Components (`x-ig::`)
 
@@ -41,7 +41,7 @@ Shared foundation of every Internet Guru application: Blade components, input sa
 
 ## Helpers
 
-- `Ulid32` trait on models: `ulidForHumans()`, `shortUlidForHumans()`, `ulidUrl()`, `ulidLink()`. Validate ULIDs with the `ulid32` rule or `new Ulid32`.
+- 26-character Base32 codes: the `Uuid32` trait on models (`uuid32()`, `uuidForHumans()`, `shortUuidForHumans()`, `uuidUrl()`, `uuidLink()`, read from the route key column), `Support\Uuid32` without a model (`generate()`, `isValid()`, `normalize()`, `forHumans()`, `shortForHumans()`, `toUuid()`, `fromUuid()`), validated with the `uuid32` rule or `new Uuid32`.
 - Phone numbers are stored in E.164: validate with `new Phone` (`Rules\Phone`), cast with `E164PhoneCast`, show with `<x-ig::phone :number="…" />` and fill edit fields with `Support\PhoneNumber::format()`, which drops the country code of a local number on a page in the region's language. Input without a country code takes `IG_PHONE_DEFAULT_REGION`, else the region of `app.locale`.
 - Macros: `Str::ref()`, `Number::currencySymbol()`, `$date->dateForHumans()`, `dateTimeForHumans()`, `timeForHumans()`, `toDisplayTimezone()`. `Number` follows the app locale, so format money with `Number::currency($amount, precision: …)`.
 - Notifications extend `BaseNotification` (queued, retried) and build mail with `InternetGuru\LaravelCommon\Mail\MailMessage`. Sent mail is logged to `mail_logs`, whose rows the package prunes after `IG_MAIL_LOG_DAYS` (90) days through the scheduler.

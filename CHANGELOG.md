@@ -6,6 +6,24 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `Support\Uuid32` formats, normalizes and validates a code without a model.
+- `Support\Uuid32::toUuid()` and `fromUuid()` convert a code made by `generate()` to its UUID and back.
+- The `Uuid32` trait's `uuid32()` returns the stored code.
+
+### Changed
+
+- **Breaking:** `Ulid32` is `Uuid32`, since its codes are UUIDs: rename the trait, the rule, the `uuid32` string rule and sanitizer pipeline, the `validation.uuid32` translation, the `uuid-link` view and the trait's `ulid*()` methods to `uuid*()`.
+- **Breaking:** The `Uuid32` trait reads the code from the route key column instead of `ulid`; override `uuid32Column()` for another one.
+- **Breaking:** `uuidUrl()` puts the code in the route's first parameter without a URL default, whatever its name.
+- **Breaking:** `generateBase32Uuid()` is `Support\Uuid32::generate()`; codes made before stay valid and unchanged.
+- **Breaking:** `Ulid32::isValid()` is `Support\Uuid32::isValid()`, which returns false for a value that is not a string.
+
+### Fixed
+
+- The `uuid32` rule's message is in the language of the request, not the one the application booted with.
+
 ## [10.15.0] - 2026-12-01
 
 _Stable release based on [10.15.0-rc.1]._

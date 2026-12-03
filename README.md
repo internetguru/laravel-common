@@ -62,9 +62,10 @@
   - [Unchanged Icons](#unchanged-icons)
   - [Missing Icons](#missing-icons)
 - [Traits](#traits)
-  - [Ulid32 Trait](#ulid32-trait)
+  - [Uuid32 Trait](#uuid32-trait)
+  - [Uuid32 Support Class](#uuid32-support-class)
 - [Rules](#rules)
-  - [Ulid32 Validation Rule](#ulid32-validation-rule)
+  - [Uuid32 Validation Rule](#uuid32-validation-rule)
   - [Phone Validation Rule](#phone-validation-rule)
 - [Services](#services)
   - [GeolocationService](#geolocationservice)
@@ -150,7 +151,7 @@ Auto-registered via package discovery. It provides:
 - Loading of package routes, views (`ig-common` namespace), translations, and Blade components (`ig` namespace).
 - Registration of the [Livewire Messages](#system-messages-livewire-component) component.
 - Listener for [mail logging](#mail-logging) (`NotificationSent` event).
-- Registration of the [`ulid32` validation rule](#ulid32-validation-rule).
+- Registration of the [`uuid32` validation rule](#uuid32-validation-rule).
 - Registration of all [helper macros](#helper-macros) (String, Number, Carbon).
 - Automatic registration of all [middleware](#middleware) into the `web` middleware group.
 - Queue connection safety check — throws an exception at boot if the queue connection is set to `sync` (except during unit tests).
@@ -350,7 +351,7 @@ $this->email;               // "foo@example.com"
 Configuration lives in `config/ig-common.php` under `sanitize`, in two maps:
 
 - **`pipelines`** names sequences of operations. A bare pipeline name used inside another pipeline expands in place, so `base` composes into the rest.
-- **`types`** says what a value is. A key is either a **field name** (exact or a glob such as `*_email`) or a **validation rule name / rule class FQN** (`numeric`, `Ulid32::class`). Its value is always a pipeline name.
+- **`types`** says what a value is. A key is either a **field name** (exact or a glob such as `*_email`) or a **validation rule name / rule class FQN** (`numeric`, `Uuid32::class`). Its value is always a pipeline name.
 
 Resolution order for each string value, first match wins:
 
@@ -392,7 +393,7 @@ Anything else in a pipeline is treated as a callable or an invokable class resol
 
 Two rules the built-in pipelines follow, worth keeping when adding your own:
 
-- **Normalize, do not strip character sets.** Stripping characters can turn invalid input into valid input and quietly defeat the rule that follows. `strip:\s`, `lower`/`upper` and `ascii` are safe under that test; `keep:` is not, so only `ulid32` and `subdomain` use it - values transcribed by hand, where dropping what the user typed around them is the point.
+- **Normalize, do not strip character sets.** Stripping characters can turn invalid input into valid input and quietly defeat the rule that follows. `strip:\s`, `lower`/`upper` and `ascii` are safe under that test; `keep:` is not, so only `uuid32` and `subdomain` use it - values transcribed by hand, where dropping what the user typed around them is the point.
 - **Collapse horizontal whitespace, not line breaks.** `base` deliberately leaves newlines alone so a textarea keeps its paragraphs. Pipelines for values known to be single-line add `squish` themselves.
 
 ### Adding your own type
@@ -1401,48 +1402,64 @@ Font Awesome draws an icon that was never added to its library as a pulsing plac
 
 ## Traits
 
-### Ulid32 Trait
+### Uuid32 Trait
 
-> Provides ULID (Crockford Base32) utility methods for Eloquent models. Generates 26-character Base32-encoded UUIDs and adds human-readable formatting, URL generation, and link rendering.
+> Formats, links and URLs for a model keyed by a 26-character Crockford Base32 code, such as one printed on a gift card.
 
 ```php
-use InternetGuru\LaravelCommon\Traits\Ulid32;
+use InternetGuru\LaravelCommon\Traits\Uuid32;
 
 class Order extends Model
 {
-    use Ulid32;
+    use Uuid32;
 }
 ```
 
-Available methods:
+The code is read from the model's route key column (`getRouteKeyName()`). Override `uuid32Column()` when it lives in another column. Call `uuid32()` as a method: as a property, Eloquent would take it for a relation.
 
 | Method | Description |
 | --- | --- |
-| `$model->ulidForHumans()` | Formats the ULID with dashes (e.g. `01JM-ABCDEF-GHIJKL-MNOPQR-STUV`). |
-| `$model->shortUlidForHumans()` | Returns the last 7 characters of the formatted ULID. |
-| `$model->ulidUrl($usp)` | Generates a URL to the model's `show` route. |
-| `$model->ulidLink($content)` | Renders an HTML link to the model. |
-| `Model::generateBase32Uuid()` | Generates a new Crockford Base32-encoded UUID (26 characters). |
+| `$model->uuid32()` | The stored code (e.g. `01jmabcdefghjkmnpqrstvwxyz`). |
+| `$model->uuidForHumans()` | The code with dashes, uppercase (e.g. `01JM-ABCDEF-GHJKMN-PQRSTV-WXYZ`). |
+| `$model->shortUuidForHumans()` | The last 7 characters of the dashed code, e.g. `TV-WXYZ`. |
+| `$model->uuidUrl($usp)` | A URL to the model's `show` route, with the code as its first parameter without a URL default. |
+| `$model->uuidLink($content)` | An HTML link to the model. |
+| `$model->uuid32Column()` | The column the code is read from. |
+
+### Uuid32 Support Class
+
+> `InternetGuru\LaravelCommon\Support\Uuid32` works with a code without a model.
+
+| Method | Description |
+| --- | --- |
+| `Uuid32::generate()` | A new code: a random UUID in Crockford Base32, lowercase. |
+| `Uuid32::isValid($value)` | Whether the value is a code: 26 characters of `0-9` and `a-z` without `i`, `l`, `o` and `u`. A ULID as `HasUlids` stores it, lowercase, passes too. |
+| `Uuid32::normalize($value)` | A code typed by hand in its stored form: dashes, spaces and case dropped. |
+| `Uuid32::forHumans($value)`, `Uuid32::shortForHumans($value)` | The same as the trait's methods. |
+| `Uuid32::toUuid($value)` | The RFC 4122 UUID a code made by `generate()` encodes, or `null`. |
+| `Uuid32::fromUuid($uuid)` | The code of a version 4 UUID, or `null`. |
+
+`toUuid()` and `fromUuid()` convert only codes made by `generate()`: a Laravel ULID has the same format but its bits in other places, so `toUuid()` returns `null` for nearly all of them, and a wrong UUID for about one in 256. Convert a ULID with `Symfony\Component\Uid\Ulid::fromString($value)->toRfc4122()`.
 
 ## Rules
 
-### Ulid32 Validation Rule
+### Uuid32 Validation Rule
 
-> Validates that a value is a valid 26-character Crockford Base32 ULID (no `I`, `L`, `O`, `U` characters).
+> Validates a 26-character Crockford Base32 code (no `I`, `L`, `O`, `U` characters), lowercase.
 
-Can be used as a class-based rule or via the globally registered `ulid32` rule:
+Can be used as a class-based rule or via the globally registered `uuid32` rule:
 
 ```php
 // Class-based
-use InternetGuru\LaravelCommon\Rules\Ulid32;
+use InternetGuru\LaravelCommon\Rules\Uuid32;
 
 $request->validate([
-    'code' => ['required', new Ulid32],
+    'code' => ['required', new Uuid32],
 ]);
 
 // String-based (registered globally by CommonServiceProvider)
 $request->validate([
-    'code' => 'required|ulid32',
+    'code' => 'required|uuid32',
 ]);
 ```
 

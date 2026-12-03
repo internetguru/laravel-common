@@ -1,7 +1,7 @@
 <?php
 
 use InternetGuru\LaravelCommon\Rules\Phone;
-use InternetGuru\LaravelCommon\Rules\Ulid32;
+use InternetGuru\LaravelCommon\Rules\Uuid32;
 
 return [
     'meta_robots' => env('META_ROBOTS', null),
@@ -146,7 +146,7 @@ return [
             'digits' => ['base', 'digits'],
             'code' => ['base', 'strip:\\s'],
             'ulid' => ['base', 'strip:\\s', 'upper'],
-            'ulid32' => ['base', 'ascii', 'lower', 'keep:a-z0-9'],
+            'uuid32' => ['base', 'ascii', 'lower', 'keep:a-z0-9'],
             'flag' => ['base', 'strip:\\s', 'lower'],
             'locale' => ['base', 'strip:\\s', 'lower'],
             'datetime' => ['base', 'squish'],
@@ -277,7 +277,7 @@ return [
 
             // Validation rules. These reach fields the names above did not
             // claim - a field called 'value' validated as 'numeric', an
-            // 'identifier' validated with Ulid32::class. Entries that repeat a
+            // 'identifier' validated with Uuid32::class. Entries that repeat a
             // field name above ('email', 'url', 'digits') are harmless: both
             // spellings of the same concept want the same pipeline.
             'active_url' => 'url',
@@ -297,8 +297,8 @@ return [
             'date' => 'datetime',
             'date_format' => 'datetime',
             'timezone' => 'datetime',
-            'ulid32' => 'ulid32',
-            Ulid32::class => 'ulid32',
+            'uuid32' => 'uuid32',
+            Uuid32::class => 'uuid32',
             Phone::class => 'phone',
         ],
 
