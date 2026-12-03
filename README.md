@@ -1422,7 +1422,8 @@ The code is read from the model's route key column (`getRouteKeyName()`). Overri
 | `$model->uuid32()` | The stored code (e.g. `01jmabcdefghjkmnpqrstvwxyz`). |
 | `$model->uuidForHumans()` | The code with dashes, uppercase (e.g. `01JM-ABCDEF-GHJKMN-PQRSTV-WXYZ`). |
 | `$model->shortUuidForHumans()` | The last 7 characters of the dashed code, e.g. `TV-WXYZ`. |
-| `$model->uuidUrl($usp)` | A URL to the model's `show` route, with the code as its first parameter without a URL default. |
+| `$model->uuidUrl($usp)` | A URL to the model's `uuidRouteName()` route, with the code as its first parameter without a URL default. |
+| `$model->uuidRouteName()` | The route `uuidUrl()` links to: the class name in kebab-case plural, e.g. `gift-cards.show` for `GiftCard`. Override it for another. |
 | `$model->uuidLink($content)` | An HTML link to the model. |
 | `$model->uuid32Column()` | The column the code is read from. |
 

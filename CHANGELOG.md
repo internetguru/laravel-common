@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 - **Breaking:** `Ulid32` is `Uuid32`, since its codes are UUIDs: rename the trait, the rule, the `uuid32` string rule and sanitizer pipeline, the `validation.uuid32` translation, the `uuid-link` view and the trait's `ulid*()` methods to `uuid*()`.
 - **Breaking:** The `Uuid32` trait reads the code from the route key column instead of `ulid`; override `uuid32Column()` for another one.
+- **Breaking:** `uuidUrl()` links to the plural route, e.g. `gift-cards.show` for `GiftCard`, instead of `giftcard.show`; override `uuidRouteName()` for another.
 - **Breaking:** `uuidUrl()` puts the code in the route's first parameter without a URL default, whatever its name.
 - **Breaking:** `generateBase32Uuid()` is `Support\Uuid32::generate()`; codes made before stay valid and unchanged.
 - **Breaking:** `Ulid32::isValid()` is `Support\Uuid32::isValid()`, which returns false for a value that is not a string.

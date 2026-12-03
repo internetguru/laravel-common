@@ -18,9 +18,19 @@ class Order extends Model
     }
 }
 
+class GiftCard extends Model
+{
+    use Uuid32;
+}
+
 class Voucher extends Model
 {
     use Uuid32;
+
+    public function uuidRouteName(): string
+    {
+        return 'voucher.detail';
+    }
 
     public function uuid32Column(): string
     {
@@ -35,8 +45,8 @@ class Uuid32Test extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        Route::get('/orders/{whatever}', fn () => '')->name('order.show');
-        Route::get('/shops/{shop}/vouchers/{voucher}', fn () => '')->name('voucher.show');
+        Route::get('/orders/{whatever}', fn () => '')->name('orders.show');
+        Route::get('/shops/{shop}/vouchers/{voucher}', fn () => '')->name('voucher.detail');
         Route::getRoutes()->refreshNameLookups();
     }
 
@@ -54,6 +64,12 @@ class Uuid32Test extends TestCase
         $voucher = (new Voucher)->forceFill(['legacy' => self::CODE, 'id' => 5]);
 
         $this->assertSame(self::CODE, $voucher->uuid32());
+    }
+
+    public function test_names_the_route_in_the_plural_by_default()
+    {
+        $this->assertSame('orders.show', (new Order)->uuidRouteName());
+        $this->assertSame('gift-cards.show', (new GiftCard)->uuidRouteName());
     }
 
     public function test_fills_the_first_route_parameter_without_a_url_default()

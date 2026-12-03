@@ -3,6 +3,7 @@
 namespace InternetGuru\LaravelCommon\Traits;
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 use InternetGuru\LaravelCommon\Support\Uuid32 as Uuid32Format;
 
 trait Uuid32 // @phpstan-ignore trait.unused (used by the applications)
@@ -10,6 +11,11 @@ trait Uuid32 // @phpstan-ignore trait.unused (used by the applications)
     public function uuid32Column(): string
     {
         return $this->getRouteKeyName();
+    }
+
+    public function uuidRouteName(): string
+    {
+        return Str::plural(Str::kebab(class_basename($this))) . '.show';
     }
 
     public function uuid32(): string
@@ -29,10 +35,9 @@ trait Uuid32 // @phpstan-ignore trait.unused (used by the applications)
 
     public function uuidUrl(?string $usp = null, ?string $subdomain = null): string
     {
-        $route = strtolower(class_basename($this)) . '.show';
         $usp = $usp ?? Route::currentRouteName();
         // Positional, so the route may name its parameter as it likes
-        $url = route($route, [$this->uuid32(), 'usp' => $usp]);
+        $url = route($this->uuidRouteName(), [$this->uuid32(), 'usp' => $usp]);
 
         if ($subdomain !== null) {
             $parsed = parse_url($url);
