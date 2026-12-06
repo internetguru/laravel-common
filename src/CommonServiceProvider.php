@@ -31,10 +31,10 @@ use InternetGuru\LaravelCommon\Logging\DeduplicateRepeatedRecords;
 use InternetGuru\LaravelCommon\Middleware\TimezoneMiddleware;
 use InternetGuru\LaravelCommon\Middleware\VerifyCsrfToken;
 use InternetGuru\LaravelCommon\Models\MailLog;
-use InternetGuru\LaravelCommon\Rules\Ulid32;
 use InternetGuru\LaravelCommon\Support\LabelGroups;
 use InternetGuru\LaravelCommon\Support\PhoneNumber;
 use InternetGuru\LaravelCommon\Support\Sanitizer;
+use InternetGuru\LaravelCommon\Support\Uuid32;
 use InternetGuru\LaravelCommon\Support\WatchedPage;
 use InternetGuru\LaravelFeedback\FeedbackServiceProvider;
 use Livewire\Attributes\Locked;
@@ -317,7 +317,11 @@ class CommonServiceProvider extends ServiceProvider
 
     private function registerValidationRules(): void
     {
-        Validator::extend('ulid32', fn ($a, $v) => Ulid32::isValid($v), __('ig-common::messages.validation.ulid32'));
+        Validator::extend('uuid32', fn ($a, $v) => Uuid32::isValid($v));
+        // Translated on failure, so in the locale of the request
+        Validator::replacer('uuid32', fn (string $message) => $message === 'validation.uuid32'
+            ? __('ig-common::messages.validation.uuid32')
+            : $message);
     }
 
     /**

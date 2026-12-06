@@ -2,7 +2,7 @@
 
 namespace Tests\Unit\Support;
 
-use InternetGuru\LaravelCommon\Rules\Ulid32;
+use InternetGuru\LaravelCommon\Rules\Uuid32;
 use InternetGuru\LaravelCommon\Support\Sanitizer;
 use InvalidArgumentException;
 use Tests\TestCase;
@@ -134,8 +134,8 @@ class SanitizerTest extends TestCase
 
     public function test_a_rule_object_and_a_rule_class_string_both_resolve()
     {
-        $fromObject = $this->sanitize(['identifier' => ' AB-CD 12 '], ['identifier' => [new Ulid32]]);
-        $fromClass = $this->sanitize(['identifier' => ' AB-CD 12 '], ['identifier' => [Ulid32::class]]);
+        $fromObject = $this->sanitize(['identifier' => ' AB-CD 12 '], ['identifier' => [new Uuid32]]);
+        $fromClass = $this->sanitize(['identifier' => ' AB-CD 12 '], ['identifier' => [Uuid32::class]]);
 
         $this->assertSame('abcd12', $fromObject['identifier']);
         $this->assertSame('abcd12', $fromClass['identifier']);
