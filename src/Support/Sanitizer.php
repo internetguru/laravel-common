@@ -601,7 +601,7 @@ class Sanitizer
     /**
      * Match the first of a field's rules that names a pipeline. String rules
      * are keyed by the name before their parameters; rule objects and class
-     * strings by their class name, so `new Ulid32` and Ulid32::class agree.
+     * strings by their class name, so `new Uuid32` and Uuid32::class agree.
      *
      * @param  array<string, string>  $map
      * @param  array<int, mixed>  $fieldRules
