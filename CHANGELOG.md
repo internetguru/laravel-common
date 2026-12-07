@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- The page watcher reloads a changed page whenever nothing is being edited and the page is scrolled to the top, also while the mouse moves or right after returning to the window, instead of showing the notice with Reload. Right after `allowReload()` it reloads a scrolled page too. A page it reloads on its own no longer gets `ig-watch:stopped` first, so the page changes once instead of twice.
+
+### Fixed
+
+- The page watcher no longer takes Laravel Debugbar's own fields (its settings and the requests panel) for edited ones, which kept every watched page from reloading on its own wherever Debugbar runs.
+
 ## [11.0.0] - 2026-12-06
 
 _Stable release based on [11.0.0-rc.1]._
@@ -2796,6 +2806,7 @@ _Stable release based on [0.1.0-rc.1]._
 
 ## [0.0.0] - 2024-09-12
 
+[Unreleased]: https://github.com/internetguru/laravel-common/compare/staging...dev
 [11.0.0]: https://github.com/internetguru/laravel-common/compare/v10.15.0...v11.0.0
 [11.0.0-rc.1]: https://github.com/internetguru/laravel-common/releases/tag/v10.15.0
 [10.15.0]: https://github.com/internetguru/laravel-common/compare/v10.14.0...v10.15.0

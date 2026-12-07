@@ -4,7 +4,6 @@ const HIDDEN_FACTOR = 10;
 const RETRY_SECONDS = [15, 30, 60, 120, 300];
 const CHECK_ALL_DEBOUNCE_MS = 1000;
 const CHECK_TIMEOUT_MS = 30000;
-const IDLE_MS = 3000;
 const OFFLINE_DELAY_MS = 2000;
 const LOST_AFTER_FAILURES = 3;
 const AUTO_CLOSE_MS = 8000;
@@ -22,7 +21,6 @@ let timer = null;
 let stopped = false;
 let permanentNotice = false;
 let lastCheckAll = 0;
-let lastActivity = 0;
 let reloadAllowedUntil = 0;
 let toast = null;
 const autoClosingToasts = {};
@@ -353,10 +351,6 @@ function onVisibilityChange() {
     }
 }
 
-function onActivity() {
-    lastActivity = Date.now();
-}
-
 // An HTTP redirect answering a background check is a refusal; a component's own redirect is followed
 function refuseOnRedirect(Livewire) {
     Livewire.interceptRequest(({ request, onResponse, onRedirect }) => {
@@ -393,9 +387,6 @@ function start() {
         connectionLost = false;
         reloadWhenOnline = false;
         hideToast();
-    });
-    ['mousemove', 'mousedown', 'keydown', 'wheel', 'touchstart'].forEach((type) => {
-        window.addEventListener(type, onActivity, { passive: true, capture: true });
     });
 }
 
@@ -486,6 +477,11 @@ const fieldState = (field) => {
     return field.value;
 };
 
+// Fields a user could have typed into; Laravel Debugbar fills its own settings from a script
+const userFields = (root) => [...root.querySelectorAll('input, textarea, select')]
+    .filter((field) => !['hidden', 'submit', 'button', 'reset'].includes(field.type))
+    .filter((field) => field.closest('.phpdebugbar, .phpdebugbar-openhandler, .phpdebugbar-widgets-datasets-panel') === null);
+
 const recordBaselines = (root) => root.querySelectorAll('input, textarea, select').forEach((field) => {
     if (!baselines.has(field) && isBound(field)) {
         baselines.set(field, fieldState(field));
@@ -535,9 +531,7 @@ export function isEditing() {
     if (hasPendingLivewireChanges()) {
         return true;
     }
-    return [...document.querySelectorAll('input, textarea, select')]
-        .filter((field) => !['hidden', 'submit', 'button', 'reset'].includes(field.type))
-        .some(isFieldDirty);
+    return userFields(document).some(isFieldDirty);
 }
 
 // The morph skips what wire:ignore covers, and the attributes (an open menu's .show) of wire:ignore.self
@@ -557,21 +551,20 @@ export function wouldDisturb(root) {
     if ((selection?.toString() ?? '') !== '' && selection.rangeCount > 0 && selection.getRangeAt(0).intersectsNode(root)) {
         return true;
     }
-    return [...root.querySelectorAll('input, textarea, select')]
-        .filter((field) => !['hidden', 'submit', 'button', 'reset'].includes(field.type))
+    return userFields(root)
         .filter((field) => !isBound(field) && !keptByMorph(field))
         .some(isFieldDirty);
 }
 
-// Safe to reload on its own: nobody editing, the view at the top, nobody moving for a while
+// Safe to reload on its own: nobody editing, and the view at the top
 export function canReloadUnnoticed() {
     if (isEditing()) {
         return false;
     }
-    return Date.now() < reloadAllowedUntil || (window.scrollY === 0 && Date.now() - lastActivity >= IDLE_MS);
+    return Date.now() < reloadAllowedUntil || window.scrollY === 0;
 }
 
-// The user asked for fresh data (e.g. a refresh button): a change found soon after may reload even while they move
+// The user asked for fresh data (e.g. a refresh button): a change found soon after may reload even while they read further down
 export function allowReload(seconds) {
     reloadAllowedUntil = Date.now() + seconds * 1000;
 }
