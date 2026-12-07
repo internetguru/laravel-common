@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Changed
 
-- The page watcher reloads a changed page whenever nothing is being edited and the page is scrolled to the top, also while the mouse moves or right after returning to the window, instead of showing the notice with Reload. Right after `allowReload()` it reloads a scrolled page too.
+- The page watcher reloads a changed page whenever nothing is being edited and the page is scrolled to the top, also while the mouse moves or right after returning to the window, instead of showing the notice with Reload. Right after `allowReload()` it reloads a scrolled page too. A page it reloads on its own no longer gets `ig-watch:stopped` first, so the page changes once instead of twice.
 
 ### Fixed
 

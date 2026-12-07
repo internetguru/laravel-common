@@ -634,7 +634,7 @@ describe('page watch', () => {
         expect(notice()).toBeNull();
     });
 
-    it('reloads a changed page nobody would notice, and stops watching', async () => {
+    it('reloads a changed page nobody would notice and stops watching, without announcing the stop', async () => {
         const stopped = vi.fn();
         window.addEventListener('ig-watch:stopped', stopped);
         const wire = watchPage();
@@ -644,17 +644,21 @@ describe('page watch', () => {
 
         expect(wire.watchReload).toHaveBeenCalledTimes(1);
         expect(wire.watchCheck).toHaveBeenCalledTimes(1);
-        expect(stopped).toHaveBeenCalledTimes(1);
+        expect(stopped).not.toHaveBeenCalled();
         expect(notice()).toBeNull();
         window.removeEventListener('ig-watch:stopped', stopped);
     });
 
-    it('shows a notice with Reload instead while the user reads further down', async () => {
+    it('shows a notice with Reload instead while the user reads further down, and announces the stop', async () => {
+        const stopped = vi.fn();
+        window.addEventListener('ig-watch:stopped', stopped);
         const wire = watchPage();
         setProperty(window, 'scrollY', 200);
 
         await checkNow();
 
+        expect(stopped).toHaveBeenCalledTimes(1);
+        window.removeEventListener('ig-watch:stopped', stopped);
         expect(wire.watchReload).not.toHaveBeenCalled();
         expect(notice().textContent).toContain('Changed');
         notice().querySelector('.toast-body button').click();

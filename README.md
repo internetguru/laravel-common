@@ -1316,9 +1316,9 @@ Livewire.hook('request', ({ payload, fail }) => {
 });
 ```
 
-A push or any other script can ask every watcher to check at once with `window.dispatchEvent(new Event('ig-watch:check'))`. When the watching stops (a found page change or a refused check), `ig-watch:stopped` is dispatched on `window`, so an application's own background timer can stop too.
+A push or any other script can ask every watcher to check at once with `window.dispatchEvent(new Event('ig-watch:check'))`. When the watching stops, `ig-watch:stopped` is dispatched on `window`, so an application's own background timer can stop too: on a found page change shown with Reload, and on a refused check. A found change the watcher reloads on its own dispatches nothing, so the page changes only once; the reload ends the timers.
 
-When the user asked for fresh data, e.g. with a refresh button, call `window.igWatch.allowReload(20)`: for that many seconds a change the page watcher finds reloads the page even while the user moves or has scrolled, as long as nothing is being edited.
+When the user asked for fresh data, e.g. with a refresh button, call `window.igWatch.allowReload(20)`: for that many seconds a change the page watcher finds reloads the page even when it is scrolled, as long as nothing is being edited.
 
 An application's own background calls (e.g. a sync status) can fail as quietly: register their method names with `window.igWatch.addWatchMethods('syncStatus')`. Use names distinctive enough not to match a user action, since the rule holds for every component on the page. A typed value that rides along with a check, also of another component, counts with it, so its failure is quiet and retried.
 
