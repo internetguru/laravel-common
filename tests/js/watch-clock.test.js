@@ -545,7 +545,10 @@ describe('reloading unnoticed', () => {
         theme.append(new Option('Auto', 'auto'), new Option('Light', 'light'));
         theme.value = 'light';
         debugbar.append(theme, Object.assign(document.createElement('input'), { type: 'checkbox', checked: true }));
-        document.body.append(debugbar);
+        const requests = document.createElement('div');
+        requests.className = 'phpdebugbar-widgets-datasets-panel';
+        requests.append(Object.assign(document.createElement('input'), { type: 'checkbox', checked: true }));
+        document.body.append(debugbar, requests);
 
         expect(clock.isEditing()).toBe(false);
         expect(clock.wouldDisturb(document.body)).toBe(false);

@@ -480,7 +480,7 @@ const fieldState = (field) => {
 // Fields a user could have typed into; Laravel Debugbar fills its own settings from a script
 const userFields = (root) => [...root.querySelectorAll('input, textarea, select')]
     .filter((field) => !['hidden', 'submit', 'button', 'reset'].includes(field.type))
-    .filter((field) => field.closest('.phpdebugbar, .phpdebugbar-openhandler') === null);
+    .filter((field) => field.closest('.phpdebugbar, .phpdebugbar-openhandler, .phpdebugbar-widgets-datasets-panel') === null);
 
 const recordBaselines = (root) => root.querySelectorAll('input, textarea, select').forEach((field) => {
     if (!baselines.has(field) && isBound(field)) {

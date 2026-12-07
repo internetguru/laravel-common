@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Fixed
 
-- The page watcher no longer takes Laravel Debugbar's settings for edited fields, which kept every watched page from reloading on its own wherever Debugbar runs.
+- The page watcher no longer takes Laravel Debugbar's own fields (its settings and the requests panel) for edited ones, which kept every watched page from reloading on its own wherever Debugbar runs.
 
 ## [11.0.0] - 2026-12-06
 
