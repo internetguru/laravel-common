@@ -505,14 +505,11 @@ describe('watcher toast', () => {
 });
 
 describe('reloading unnoticed', () => {
-    it('waits until nobody has moved for 3 s', async () => {
+    it('reloads at the top of the page even while the user moves', () => {
         watch();
-        expect(clock.canReloadUnnoticed()).toBe(true);
-
         window.dispatchEvent(new Event('mousemove'));
-        expect(clock.canReloadUnnoticed()).toBe(false);
+        window.dispatchEvent(new Event('focus'));
 
-        await vi.advanceTimersByTimeAsync(3_000);
         expect(clock.canReloadUnnoticed()).toBe(true);
     });
 
@@ -540,6 +537,24 @@ describe('reloading unnoticed', () => {
         expect(clock.canReloadUnnoticed()).toBe(false);
     });
 
+    it('ignores the settings Laravel Debugbar fills in from its script', () => {
+        watch();
+        const debugbar = document.createElement('div');
+        debugbar.className = 'phpdebugbar';
+        const theme = document.createElement('select');
+        theme.append(new Option('Auto', 'auto'), new Option('Light', 'light'));
+        theme.value = 'light';
+        debugbar.append(theme, Object.assign(document.createElement('input'), { type: 'checkbox', checked: true }));
+        const requests = document.createElement('div');
+        requests.className = 'phpdebugbar-widgets-datasets-panel';
+        requests.append(Object.assign(document.createElement('input'), { type: 'checkbox', checked: true }));
+        document.body.append(debugbar, requests);
+
+        expect(clock.isEditing()).toBe(false);
+        expect(clock.wouldDisturb(document.body)).toBe(false);
+        expect(clock.canReloadUnnoticed()).toBe(true);
+    });
+
     it('takes a field prefilled through wire:model for untouched until its value changes', async () => {
         watch();
         const field = document.createElement('input');
@@ -556,10 +571,9 @@ describe('reloading unnoticed', () => {
         expect(clock.isEditing()).toBe(true);
     });
 
-    it('may reload at once for a while after the user asked for fresh data, but never over an edit', async () => {
+    it('may reload a scrolled page for a while after the user asked for fresh data, but never over an edit', async () => {
         watch();
         setProperty(window, 'scrollY', 200);
-        window.dispatchEvent(new Event('mousemove'));
 
         clock.allowReload(20);
         expect(clock.canReloadUnnoticed()).toBe(true);
@@ -620,7 +634,7 @@ describe('page watch', () => {
         expect(notice()).toBeNull();
     });
 
-    it('reloads a changed page nobody would notice, and stops watching', async () => {
+    it('reloads a changed page nobody would notice and stops watching, without announcing the stop', async () => {
         const stopped = vi.fn();
         window.addEventListener('ig-watch:stopped', stopped);
         const wire = watchPage();
@@ -630,26 +644,30 @@ describe('page watch', () => {
 
         expect(wire.watchReload).toHaveBeenCalledTimes(1);
         expect(wire.watchCheck).toHaveBeenCalledTimes(1);
-        expect(stopped).toHaveBeenCalledTimes(1);
+        expect(stopped).not.toHaveBeenCalled();
         expect(notice()).toBeNull();
         window.removeEventListener('ig-watch:stopped', stopped);
     });
 
-    it('shows a notice with Reload instead while the user moves', async () => {
+    it('shows a notice with Reload instead while the user reads further down, and announces the stop', async () => {
+        const stopped = vi.fn();
+        window.addEventListener('ig-watch:stopped', stopped);
         const wire = watchPage();
-        window.dispatchEvent(new Event('mousemove'));
+        setProperty(window, 'scrollY', 200);
 
         await checkNow();
 
+        expect(stopped).toHaveBeenCalledTimes(1);
+        window.removeEventListener('ig-watch:stopped', stopped);
         expect(wire.watchReload).not.toHaveBeenCalled();
         expect(notice().textContent).toContain('Changed');
         notice().querySelector('.toast-body button').click();
         expect(wire.watchReload).toHaveBeenCalledTimes(1);
     });
 
-    it('reloads while the user moves right after they asked for fresh data', async () => {
+    it('reloads a scrolled page right after the user asked for fresh data', async () => {
         const wire = watchPage();
-        window.dispatchEvent(new Event('mousemove'));
+        setProperty(window, 'scrollY', 200);
         clock.allowReload(20);
 
         await checkNow();
@@ -662,7 +680,7 @@ describe('page watch', () => {
         component.$wire = { watchCheck: vi.fn(async () => ({ changed: true, message: null })), watchReload: vi.fn() };
         component.init();
         handles.push(component.watcher);
-        window.dispatchEvent(new Event('mousemove'));
+        setProperty(window, 'scrollY', 200);
 
         await checkNow();
 

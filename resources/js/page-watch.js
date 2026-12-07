@@ -26,12 +26,13 @@ export default ({ interval = 15, messages = {} } = {}) => ({
             return;
         }
         this.watcher.stop();
-        window.dispatchEvent(new Event('ig-watch:stopped'));
+        // The reload ends the page's own timers; announcing the stop first would change the page twice
         if (!justReloaded && canReloadUnnoticed()) {
             storage.put(RELOADED_KEY, window.location.href);
             this.$wire.watchReload();
             return;
         }
+        window.dispatchEvent(new Event('ig-watch:stopped'));
         showStale(message ?? undefined, () => this.$wire.watchReload());
     },
 });
