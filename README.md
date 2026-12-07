@@ -1378,7 +1378,7 @@ It renders nothing on a page that registered nothing.
 
 - A source must be rebuildable in a later request, so a model (by class, key and `updated_at`) or a static `[Class::class, 'method', [scalar arguments]]` callable. A closure is refused, and a deleted model counts as a change.
 - A model implementing `InternetGuru\LaravelCommon\Contracts\HasPageFingerprint` adds `pageFingerprint()`, for a state that changes with time alone and leaves `updated_at` as it is.
-- On a change, the page reloads only if nothing is being edited (no unsaved field, open modal or dropdown, selected text, or pending Livewire change), the page is scrolled to the top and there was no mouse or key activity for 3 seconds. After the reload, the message (or the default "This page was updated.") is flashed as an info toast. Otherwise the message (or the default "This page changed in the background.") stays with a Reload button and watching stops; only Reload updates the page.
+- On a change, the page reloads only if nothing is being edited (no unsaved field, open modal or dropdown, selected text, or pending Livewire change), and the page is scrolled to the top; for a while after the user asked for fresh data (`window.igWatch.allowReload(seconds)`, e.g. from a refresh button), it reloads even when scrolled. After the reload, the message (or the default "This page was updated.") is flashed as an info toast. Otherwise the message (or the default "This page changed in the background.") stays with a Reload button and watching stops; only Reload updates the page.
 
 ### Unchanged Icons
 

@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- The page watcher reloads a changed page whenever nothing is being edited and the page is scrolled to the top, also while the mouse moves or right after returning to the window, instead of showing the notice with Reload. Right after `allowReload()` it reloads a scrolled page too.
+
 ## [11.0.0] - 2026-12-06
 
 _Stable release based on [11.0.0-rc.1]._
