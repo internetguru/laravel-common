@@ -537,6 +537,21 @@ describe('reloading unnoticed', () => {
         expect(clock.canReloadUnnoticed()).toBe(false);
     });
 
+    it('ignores the settings Laravel Debugbar fills in from its script', () => {
+        watch();
+        const debugbar = document.createElement('div');
+        debugbar.className = 'phpdebugbar';
+        const theme = document.createElement('select');
+        theme.append(new Option('Auto', 'auto'), new Option('Light', 'light'));
+        theme.value = 'light';
+        debugbar.append(theme, Object.assign(document.createElement('input'), { type: 'checkbox', checked: true }));
+        document.body.append(debugbar);
+
+        expect(clock.isEditing()).toBe(false);
+        expect(clock.wouldDisturb(document.body)).toBe(false);
+        expect(clock.canReloadUnnoticed()).toBe(true);
+    });
+
     it('takes a field prefilled through wire:model for untouched until its value changes', async () => {
         watch();
         const field = document.createElement('input');

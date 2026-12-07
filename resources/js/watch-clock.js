@@ -477,6 +477,11 @@ const fieldState = (field) => {
     return field.value;
 };
 
+// Fields a user could have typed into; Laravel Debugbar fills its own settings from a script
+const userFields = (root) => [...root.querySelectorAll('input, textarea, select')]
+    .filter((field) => !['hidden', 'submit', 'button', 'reset'].includes(field.type))
+    .filter((field) => field.closest('.phpdebugbar, .phpdebugbar-openhandler') === null);
+
 const recordBaselines = (root) => root.querySelectorAll('input, textarea, select').forEach((field) => {
     if (!baselines.has(field) && isBound(field)) {
         baselines.set(field, fieldState(field));
@@ -526,9 +531,7 @@ export function isEditing() {
     if (hasPendingLivewireChanges()) {
         return true;
     }
-    return [...document.querySelectorAll('input, textarea, select')]
-        .filter((field) => !['hidden', 'submit', 'button', 'reset'].includes(field.type))
-        .some(isFieldDirty);
+    return userFields(document).some(isFieldDirty);
 }
 
 // The morph skips what wire:ignore covers, and the attributes (an open menu's .show) of wire:ignore.self
@@ -548,8 +551,7 @@ export function wouldDisturb(root) {
     if ((selection?.toString() ?? '') !== '' && selection.rangeCount > 0 && selection.getRangeAt(0).intersectsNode(root)) {
         return true;
     }
-    return [...root.querySelectorAll('input, textarea, select')]
-        .filter((field) => !['hidden', 'submit', 'button', 'reset'].includes(field.type))
+    return userFields(root)
         .filter((field) => !isBound(field) && !keptByMorph(field))
         .some(isFieldDirty);
 }

@@ -10,6 +10,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 - The page watcher reloads a changed page whenever nothing is being edited and the page is scrolled to the top, also while the mouse moves or right after returning to the window, instead of showing the notice with Reload. Right after `allowReload()` it reloads a scrolled page too.
 
+### Fixed
+
+- The page watcher no longer takes Laravel Debugbar's settings for edited fields, which kept every watched page from reloading on its own wherever Debugbar runs.
+
 ## [11.0.0] - 2026-12-06
 
 _Stable release based on [11.0.0-rc.1]._
