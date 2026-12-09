@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- `prevPage` keeps the last page the user navigated to; a file the browser fetched in the background, such as the web app manifest, no longer replaces it, so signing in or a failed form no longer lands there.
+
 ## [11.1.0] - 2026-12-06
 
 _Stable release based on [11.1.0-rc.1]._
