@@ -29,6 +29,16 @@ class SetPrevPage
             return $next($request);
         }
 
+        // A background fetch such as the web app manifest is no page to return to
+        if ($request->hasHeader('Sec-Fetch-Mode') && $request->header('Sec-Fetch-Mode') !== 'navigate') {
+            return $next($request);
+        }
+
+        // Nor is a file, for a browser that does not send Sec-Fetch-Mode
+        if (preg_match('/\.(?!html?$)[a-z0-9]+$/i', $request->path())) {
+            return $next($request);
+        }
+
         // save current and previous page to session
         if ($request->route() !== null) {
             $currentUrl = $request->url();
