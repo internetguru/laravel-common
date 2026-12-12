@@ -309,20 +309,17 @@ When a duplicate submission is detected, the user is redirected back with input 
 
 ### `SetAppLocale` Middleware
 
-> Picks the locale for each request and serves languages on domains of their own. Unlike the middleware above, it is not registered automatically: add it where the locale must be known, e.g. globally so error pages are translated too.
+> Picks the locale for each request and serves languages on domains of their own. Unlike the middleware above, it is not registered automatically; an application with laravel-user registers laravel-user's subclass instead.
 
 ```php
 ->withMiddleware(function (Middleware $middleware) {
-    $middleware->prepend([
-        \Illuminate\Cookie\Middleware\EncryptCookies::class,
-        \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
-        \Illuminate\Session\Middleware\StartSession::class,
-        \InternetGuru\LaravelCommon\Http\Middleware\SetAppLocale::class,
-    ]);
+    $middleware->web(append: [\InternetGuru\LaravelCommon\Http\Middleware\SetAppLocale::class]);
 })
 ```
 
-The languages offered are the keys of `config('languages')`. The locale comes from, in this order:
+It needs the session. To translate pages outside the `web` group too, such as error pages, prepend it globally together with the session middleware it needs, and take those out of the `web` group so they do not run twice.
+
+The languages offered are the keys of `config('languages')`, which the application provides in `config/languages.php` (`'cs' => 'Česky'`, …). The locale comes from, in this order:
 
 1. The `?lang=` query parameter, which is then kept in the session and dropped from the URL.
 2. A preferred locale of a subclass, see below.

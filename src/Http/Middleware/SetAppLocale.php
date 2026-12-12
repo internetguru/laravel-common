@@ -5,11 +5,7 @@ namespace InternetGuru\LaravelCommon\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 
-/**
- * Picks the locale from ?lang=, a preferred locale (see preferredLocale()), the session,
- * Accept-Language and app.locale. A language mapped to a domain in ig-common.lang_domains
- * is served on that domain; the others are served on app.www.
- */
+// Picks the locale per request and serves languages on domains of their own, see the README
 class SetAppLocale
 {
     public function handle(Request $request, Closure $next): mixed
@@ -67,7 +63,7 @@ class SetAppLocale
         $explicitLocale = $this->getExplicitLocale($languages);
 
         if ($explicitLocale) {
-            $this->setLang($explicitLocale, remember: false);
+            $this->setLang($explicitLocale, false);
 
             if (! empty($langDomains) && isset($langDomains[$explicitLocale])) {
                 $uri = $request->getRequestUri();

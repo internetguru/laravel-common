@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Added
 
-- The `SetAppLocale` middleware picks the locale from `?lang=`, the session, `Accept-Language` and `app.locale`, and serves languages on domains of their own from `LANG_DOMAINS` (`ig-common.lang_domains`). Moved here from laravel-user; register it in the application.
+- The `SetAppLocale` middleware picks the locale from `?lang=`, the session, `Accept-Language` and `app.locale`, and serves languages on domains of their own from `LANG_DOMAINS` (`ig-common.lang_domains`). Extracted from laravel-user, whose middleware extends it; an application without laravel-user registers this one.
 - `PhoneNumber::regionForHost()` gives the country of a host's top-level domain from `ig-common.phone.locale_regions`, for a region resolver of an application served on several country domains.
 
 ## [11.1.1] - 2026-12-09
