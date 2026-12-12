@@ -75,11 +75,10 @@ class IconTest extends TestCase
 
     public function test_a_title_makes_it_an_image_too()
     {
-        $html = (string) $this->blade('<x-ig::icon name="fa-phone" title="Phone" />');
+        $html = (string) $this->blade('<x-ig::icon name="fa-phone" :title="$title" />', ['title' => 'Cost $1 & \\0']);
 
         $this->assertStringContainsString('role="img"', $html);
-        $this->assertStringContainsString('<title', $html);
-        $this->assertStringContainsString('Phone</title>', $html);
+        $this->assertStringContainsString('<title>Cost $1 &amp; \\0</title>', $html);
         $this->assertStringNotContainsString('aria-hidden', $html);
     }
 
