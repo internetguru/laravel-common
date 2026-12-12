@@ -153,13 +153,10 @@ class PhoneNumber
         return is_string($country) && preg_match('/^[A-Z]{2}$/', $country) ? $country : null;
     }
 
-    /**
-     * The country of a host's top-level domain when it is one of the ig-common.phone.locale_regions,
-     * e.g. CZ for www.example.cz; null for a generic domain such as .io or for localhost.
-     */
+    // The country of a host's top-level domain from ig-common.phone.locale_regions, e.g. CZ for www.example.cz
     public static function regionForHost(?string $host): ?string
     {
-        $tld = strtoupper(Str::afterLast((string) $host, '.'));
+        $tld = strtoupper(Str::afterLast(rtrim((string) $host, '.'), '.'));
         $regions = array_map(strtoupper(...), array_filter(config('ig-common.phone.locale_regions', []), filled(...)));
 
         return in_array($tld, $regions, true) ? $tld : null;

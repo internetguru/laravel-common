@@ -175,6 +175,8 @@ class PhoneNumberTest extends TestCase
         return [
             'country domain' => ['www.example.cz', 'CZ'],
             'subdomain of a country domain' => ['shop.example.dk', 'DK'],
+            'upper-case host' => ['WWW.EXAMPLE.CZ', 'CZ'],
+            'fully qualified with a trailing dot' => ['www.example.cz.', 'CZ'],
             'country outside the locale map' => ['www.example.fr', null],
             'generic domain' => ['www.example.io', null],
             'localhost' => ['localhost', null],
