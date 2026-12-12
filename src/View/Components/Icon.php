@@ -48,11 +48,16 @@ class Icon extends Component
                 ? ['role' => 'img', 'height' => '1em']
                 : ['aria-hidden' => 'true', 'focusable' => 'false', 'height' => '1em'];
 
-            return new HtmlString(app(Factory::class)->svg(
-                "{$set}-{$icon}",
-                '',
-                self::escape(['class' => implode(' ', $classes), ...$defaults, ...$attributes]),
-            )->toHtml());
+            $attributes = self::escape(['class' => implode(' ', $classes), ...$defaults, ...$attributes]);
+            $title = $attributes['title'] ?? null;
+            unset($attributes['title']);
+            $svg = app(Factory::class)->svg("{$set}-{$icon}", '', $attributes)->toHtml();
+
+            if (is_string($title)) {
+                $svg = preg_replace_callback('/<svg[^>]*>/', fn (array $tag) => $tag[0] . "<title>{$title}</title>", $svg, 1) ?? $svg;
+            }
+
+            return new HtmlString($svg);
         } catch (SvgNotFound|InvalidArgumentException $e) {
             if (! app()->isProduction()) {
                 throw $e;
