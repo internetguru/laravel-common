@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- `x-ig::admin-button-text` shows its slot for a signed-in user whose model has no `isAdmin()`, such as in an application without laravel-user, instead of failing the page.
+
 ## [11.2.0] - 2026-12-12
 
 _Stable release based on [11.2.0-rc.1]._
