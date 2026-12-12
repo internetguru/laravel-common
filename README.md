@@ -22,6 +22,7 @@
   - [InjectUmamiScript](#injectumamiscript-middleware)
   - [PreventDuplicateSubmissions](#preventduplicatesubmissions-middleware)
   - [ReportImageProblems](#reportimageproblems-middleware)
+  - [SetAppLocale](#setapplocale-middleware)
   - [SetPrevPage](#setprevpage-middleware)
   - [TimezoneMiddleware](#timezonemiddleware)
   - [VerifyCsrfToken](#verifycsrftoken)
@@ -305,6 +306,40 @@ When a duplicate submission is detected, the user is redirected back with input 
 - The critical check runs only where laravel-images is installed. It covers photos bundled by Vite (`Vite::asset()`) too, and skips SVGs, other hosts and `data:` URIs.
 - `/image-check` shows one image of each kind, as a quick look at the outlines.
 - Turn it off with `IG_IMAGE_WARNINGS=false`.
+
+### `SetAppLocale` Middleware
+
+> Picks the locale for each request and serves languages on domains of their own. Unlike the middleware above, it is not registered automatically: add it where the locale must be known, e.g. globally so error pages are translated too.
+
+```php
+->withMiddleware(function (Middleware $middleware) {
+    $middleware->prepend([
+        \Illuminate\Cookie\Middleware\EncryptCookies::class,
+        \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
+        \Illuminate\Session\Middleware\StartSession::class,
+        \InternetGuru\LaravelCommon\Http\Middleware\SetAppLocale::class,
+    ]);
+})
+```
+
+The languages offered are the keys of `config('languages')`. The locale comes from, in this order:
+
+1. The `?lang=` query parameter, which is then kept in the session and dropped from the URL.
+2. A preferred locale of a subclass, see below.
+3. The session.
+4. The browser's `Accept-Language`; Slovak falls back to Czech when only Czech is offered.
+5. `app.locale`.
+
+Map languages to domains of their own with `LANG_DOMAINS` (`ig-common.lang_domains`):
+
+```env
+LANG_DOMAINS=cs:example.cz,da:example.dk
+```
+
+- A request on a language domain always gets that domain's language.
+- Choosing a language with a domain of its own redirects there; choosing one without a domain while on a language domain redirects to `app.www`.
+
+A subclass can put a locale ahead of the session by overriding `preferredLocale()`, and keep a chosen one beyond it by overriding `rememberLocale($lang)`; laravel-user does both with the signed-in user's `lang` column.
 
 ### `SetPrevPage` Middleware
 
