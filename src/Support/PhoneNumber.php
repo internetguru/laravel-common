@@ -5,6 +5,7 @@ namespace InternetGuru\LaravelCommon\Support;
 use Closure;
 use DateTimeZone;
 use Exception;
+use Illuminate\Support\Str;
 use libphonenumber\NumberParseException;
 use libphonenumber\PhoneNumber as ParsedNumber;
 use libphonenumber\PhoneNumberFormat;
@@ -150,6 +151,18 @@ class PhoneNumber
         $country = $location ? $location['country_code'] : null;
 
         return is_string($country) && preg_match('/^[A-Z]{2}$/', $country) ? $country : null;
+    }
+
+    /**
+     * The country of a host's top-level domain when it is one of the ig-common.phone.locale_regions,
+     * e.g. CZ for www.example.cz; null for a generic domain such as .io or for localhost.
+     */
+    public static function regionForHost(?string $host): ?string
+    {
+        $tld = strtoupper(Str::afterLast((string) $host, '.'));
+        $regions = array_map(strtoupper(...), array_filter(config('ig-common.phone.locale_regions', []), filled(...)));
+
+        return in_array($tld, $regions, true) ? $tld : null;
     }
 
     private static function regionForLocale(string $locale): ?string

@@ -1260,7 +1260,7 @@ The default region is `ig-common.phone.default_region` (`IG_PHONE_DEFAULT_REGION
 PhoneNumber::resolveDefaultRegionUsing(fn () => PhoneNumber::regionForTimezone(settings('common.timezone')));
 ```
 
-The resolver is called whenever the region is needed, so a changed setting applies at once; returning null falls back further. Register it in a service provider's `boot()`. `PhoneNumber::regionForTimezone()` gives a time zone's country (`Europe/Prague` → `CZ`, `UTC` → null), which suits an installation that stores its time zone but not its country.
+The resolver is called whenever the region is needed, so a changed setting applies at once; returning null falls back further. Register it in a service provider's `boot()`. `PhoneNumber::regionForTimezone()` gives a time zone's country (`Europe/Prague` → `CZ`, `UTC` → null), which suits an installation that stores its time zone but not its country. `PhoneNumber::regionForHost()` gives the country of a host's top-level domain when it is in `ig-common.phone.locale_regions` (`www.example.cz` → `CZ`, `.io` → null), so an application served on several country domains can read national numbers in each: `PhoneNumber::resolveDefaultRegionUsing(fn () => PhoneNumber::regionForHost(request()->getHost()))`.
 
 Without either, the region comes from the installation locale, `app.locale` at boot: its own suffix (`en_US` → `US`) or the `ig-common.phone.locale_regions` map (`cs` → `CZ`). It is never the visitor's language, so an English-speaking guest of a Czech business still gets `+420`. Without a region, only numbers with a country code are accepted.
 

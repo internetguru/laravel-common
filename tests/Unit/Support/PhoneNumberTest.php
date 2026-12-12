@@ -170,6 +170,27 @@ class PhoneNumberTest extends TestCase
     /**
      * @return array<string, array{string|null, string|null}>
      */
+    public static function hosts(): array
+    {
+        return [
+            'country domain' => ['www.example.cz', 'CZ'],
+            'subdomain of a country domain' => ['shop.example.dk', 'DK'],
+            'country outside the locale map' => ['www.example.fr', null],
+            'generic domain' => ['www.example.io', null],
+            'localhost' => ['localhost', null],
+            'no host' => [null, null],
+        ];
+    }
+
+    #[DataProvider('hosts')]
+    public function test_region_of_a_host(?string $host, ?string $region)
+    {
+        $this->assertSame($region, PhoneNumber::regionForHost($host));
+    }
+
+    /**
+     * @return array<string, array{string|null, string|null}>
+     */
     public static function timezones(): array
     {
         return [

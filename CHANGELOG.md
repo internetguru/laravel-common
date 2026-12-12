@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `PhoneNumber::regionForHost()` gives the country of a host's top-level domain from `ig-common.phone.locale_regions`, for a region resolver of an application served on several country domains.
+
 ## [11.1.1] - 2026-12-09
 
 ### Fixed
