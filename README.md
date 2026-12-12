@@ -51,7 +51,6 @@
   - [Notice Styles](#notice-styles)
   - [Email Feedback](#email-feedback-blade-component)
   - [Editable](#editable-blade-component)
-  - [Admin Button Text (deprecated)](#admin-button-text-blade-component)
   - [Association History](#association-history-blade-component)
   - [Component Signatures](#component-signatures-blade-component)
 - [Casts](#casts)
@@ -61,8 +60,6 @@
 - [Keeping Pages Current](#keeping-pages-current)
   - [WatchesForChanges Trait](#watchesforchanges-trait)
   - [Page Watch](#page-watch)
-  - [Unchanged Icons](#unchanged-icons)
-  - [Missing Icons](#missing-icons)
 - [Traits](#traits)
   - [Uuid32 Trait](#uuid32-trait)
   - [Uuid32 Support Class](#uuid32-support-class)
@@ -1207,18 +1204,6 @@ The types `info`, `success`, `warning` and `danger` each get an icon (circle-inf
 <x-ig::editable />
 ```
 
-### Admin Button Text Blade Component
-
-**Deprecated**, to be removed in 12.0. laravel-feedback labels its own submit button for admins; an application that needs such a label writes the condition in its own view.
-
-> Renders a slot for button text that is replaced with a configurable admin label when the authenticated user is an admin.
-
-```html
-<x-ig::admin-button-text>Save</x-ig::admin-button-text>
-```
-
-When `auth()->user()->isAdmin()` is `true`, the slot content is replaced with the `ig-common::layouts.submit-admin` translation string. A guest, or a user model without `isAdmin()` as in an application without laravel-user, gets the slot.
-
 ### Association History Blade Component
 
 > Renders a chronological edit history for a model, grouped by author and 10-minute time windows. Requires the `AssociationHistory` trait on the model.
@@ -1343,7 +1328,7 @@ The region is pinned when the application boots, before middleware sets the visi
 
 ## Keeping Pages Current
 
-A page often shows data that others change while it is open. Polling with `wire:poll` re-renders and morphs the component on every tick even when nothing changed, which costs a render and swaps every Font Awesome icon in it, so the icons flicker. The watcher asks instead: a cheap fingerprint of what is shown is compared on a shared clock, and only a change does anything on the page.
+A page often shows data that others change while it is open. Polling with `wire:poll` re-renders and morphs the component on every tick even when nothing changed, which costs a render each time. The watcher asks instead: a cheap fingerprint of what is shown is compared on a shared clock, and only a change does anything on the page.
 
 One clock serves every watcher on the page. Watchers with the same interval check on the same wall-clock seconds, so Livewire bundles their calls into one request. A tab that is hidden checks ten times less often and catches up when it is shown, when the window gets focus, and when the page returns from the back/forward cache. A failed check never replaces the page:
 
@@ -1433,30 +1418,6 @@ It renders nothing on a page that registered nothing.
 - A source must be rebuildable in a later request, so a model (by class, key and `updated_at`) or a static `[Class::class, 'method', [scalar arguments]]` callable. A closure is refused, and a deleted model counts as a change.
 - A model implementing `InternetGuru\LaravelCommon\Contracts\HasPageFingerprint` adds `pageFingerprint()`, for a state that changes with time alone and leaves `updated_at` as it is.
 - On a change, the page reloads only if nothing is being edited (no unsaved field, open modal or dropdown, selected text, or pending Livewire change), and the page is scrolled to the top; for a while after the user asked for fresh data (`window.igWatch.allowReload(seconds)`, e.g. from a refresh button), it reloads even when scrolled. After the reload, the message (or the default "This page was updated.") is flashed as an info toast. Otherwise the message (or the default "This page changed in the background.") stays with a Reload button and watching stops; only Reload updates the page.
-
-### Unchanged Icons
-
-**Deprecated**, to be removed in 12.0 together with Font Awesome's script: render icons with [`x-ig::icon`](#icon-blade-component), which a morph does not swap.
-
-Font Awesome replaces each `<i>` with an `<svg>`, so every morph swaps every icon. `keepUnchangedIcons()` switches Font Awesome to its `nest` mode, where the `<i>` stays and holds the `<svg>`, and lets the morph skip each icon whose markup did not change; a changed one is reset and converted again.
-
-```js
-import { config, dom, library } from '@fortawesome/fontawesome-svg-core';
-import keepUnchangedIcons from 'ig::common-js/keep-unchanged-icons';
-
-library.add(/* … */);
-keepUnchangedIcons({ config, dom });
-dom.i2svg();
-dom.watch();
-```
-
-Call it before `dom.i2svg()` and `dom.watch()`, and import it from its own file, not from `ig::common-js`. In `nest` mode the `fa-*` classes and `svg-inline--fa` move to the `<svg>` while other classes stay on the `<i>`, so styles that select `svg` directly under an element, or `i.fa-…`, need adjusting.
-
-### Missing Icons
-
-**Deprecated**, to be removed in 12.0: [`x-ig::icon`](#icon-blade-component) fails the render on an unknown icon instead.
-
-Font Awesome draws an icon that was never added to its library as a pulsing placeholder and logs nothing. `ig::common-js` watches the page for such placeholders and logs each one once as a console error that names what to register, e.g. `add faEllipsisVertical from @fortawesome/free-solid-svg-icons to library.add()`. Browser tests that end with `assertNoJavascriptErrors()` therefore fail on a page that shows a missing icon, including one inside a package component. An icon shown only in a state no test reaches, such as the drag handle of an overflowing carousel, still needs a look in the browser.
 
 ## Traits
 
@@ -1697,7 +1658,6 @@ Changes worth considering that were not carried out yet: what to do and why.
 - **Security: keep SQL values out of logged query errors.** A `QueryException` message includes the SQL with its bindings filled in, so a failed query can log an e-mail address, a PIN or a token. `RedactingJsonFormatter` masks only secret URL query parameters; also mask the bindings of a `QueryException` in the log, for example by logging its SQL with `?` placeholders.
 - **Generalize the share button.** `share-page` always opens the same modal: a QR code and the page URL to copy. Turn it into a share menu that projects and individual pages add their own items to, through a slot, a stack or a registry, so laravel-model-browser can offer its exports (CSV download, copying the current page) there instead of in buttons of its own. Allow placing it anywhere, as a full button or as an icon only, for example next to the hamburger menu icon, and keep the footer link as it is when nothing is added.
 - **Remember a guest's language.** laravel-user's `SetAppLocale` keeps a guest's chosen language only in the session, so it is lost when the session expires or the browser closes, and the guest gets the browser-detected language again. Also store it in a long-lived cookie (for example five years, renewed on each switch), read it after the session and before browser detection, and keep it out of cookie encryption if it should be readable without the app key. Signed-in users already keep theirs in `users.lang` and are not affected.
-- **Remove the browser-rendered icons and the admin label in 12.0.** `x-ig::icon` renders icons on the server and the package's own components use it. Once laravel-model-browser, laravel-user, giftcarder and steakgrill render their `<i>` icons with it and stop loading Font Awesome's script, remove `keepUnchangedIcons()`, `report-missing-icons` and the deprecated `x-ig::admin-button-text` with its `submit-admin` text (steakgrill's publish button uses it), release 12.0, and widen laravel-feedback, laravel-model-browser and laravel-user to `^12`. Change the laravel-scripts guidance ("register every Font Awesome icon in `fontawesome-init.js`", `ig-frontend`) to `x-ig::icon` along with the applications. When giftcarder and steakgrill update to 11.3, their tests that match a package component's `<i>` icon (giftcarder's `ValueLabelTest` and `SettingsHintTest`, steakgrill's `HelpersTest`) need the `<svg>` markup.
 - **MCP server for customers' AI assistants.** Let a customer's AI assistant use an application the way the customer would in the browser, for example to book a table or buy a gift card. Each application registers its customer actions as MCP tools that reuse the existing validation, permissions and checkout. The assistant signs in as the customer (for example through OAuth), and payments and other binding steps still need the customer's confirmation. Remove any application endpoints built only for AI or chatbot access once it is in place.
 - **JS API to embed the frontend on third-party websites.** Provide a small JS loader and API so a third-party website can show a tailored part of an application, such as a widget, form or listing, with its own configuration, sign-in and styling. Settle CORS and CSRF on foreign domains, and consider sharing action definitions with the MCP server so each customer flow is described once. Replace any iframe or copy-paste embeds in applications once it is in place; laravel-scripts may take the bundle's build step.
 - **Modal: let a pop-up attached to `<body>` keep the focus.** The modal keeps Tab inside the topmost open modal, so a date picker, Tom Select or Popper dropdown that a widget inside a modal renders at the end of `<body>` has its focus pulled back to the modal's first control. Nothing in the packages does this yet. When an application needs such a widget, add an opt-out the Tab handler in `modal-script.blade.php` respects, such as a `data-ig-modal-focus` attribute on the pop-up, document it in the modal section, and drop any workaround the application added.

@@ -98,6 +98,4 @@ return [
     'complaints.please_select' => 'Prosím vyberte',
     'complaints.occurred_at' => 'Datum a čas',
 
-    'submit-admin' => 'Odeslat administrátorům',
-
 ];

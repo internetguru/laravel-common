@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Removed
+
+- **Breaking:** `x-ig::admin-button-text` and its `ig-common::layouts.submit-admin` text; write the condition in the application's view, as laravel-feedback does for its own button.
+- **Breaking:** `keepUnchangedIcons()` (`ig::common-js/keep-unchanged-icons`) and the console error for an unregistered Font Awesome icon; render icons with `x-ig::icon`, which a morph does not swap and which fails the render on an unknown icon.
+
 ## [11.3.0] - 2026-12-12
 
 _Stable release based on [11.3.0-rc.1]._
