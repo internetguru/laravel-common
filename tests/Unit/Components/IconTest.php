@@ -78,6 +78,8 @@ class IconTest extends TestCase
         $html = (string) $this->blade('<x-ig::icon name="fa-phone" title="Phone" />');
 
         $this->assertStringContainsString('role="img"', $html);
+        $this->assertStringContainsString('<title', $html);
+        $this->assertStringContainsString('Phone</title>', $html);
         $this->assertStringNotContainsString('aria-hidden', $html);
     }
 
