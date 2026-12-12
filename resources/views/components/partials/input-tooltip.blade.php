@@ -1,6 +1,4 @@
-{{-- The tooltip hangs on the span rather than on the icon: Font Awesome swaps the <i> for an <svg>
-     of its own, which would strand a tooltip bound to it. A click is kept from the label around it,
-     which would otherwise move focus to the field instead of showing the tooltip. --}}
+{{-- A click is kept from the label around the tooltip, which would otherwise move focus to the field instead of showing it. --}}
 <span
     class="input-tooltip"
     tabindex="0"

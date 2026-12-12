@@ -66,6 +66,36 @@ class IconTest extends TestCase
         $this->assertSame('', trim((string) $this->blade('<x-ig::icon name="fa-no-such-icon" />')));
     }
 
+    public function test_a_bound_attribute_is_escaped_once()
+    {
+        $html = (string) $this->blade('<x-ig::icon name="fa-phone" :aria-label="$label" />', ['label' => 'Tom & "Jerry"']);
+
+        $this->assertStringContainsString('aria-label="Tom &amp; &quot;Jerry&quot;"', $html);
+    }
+
+    public function test_a_title_makes_it_an_image_too()
+    {
+        $html = (string) $this->blade('<x-ig::icon name="fa-phone" title="Phone" />');
+
+        $this->assertStringContainsString('role="img"', $html);
+        $this->assertStringNotContainsString('aria-hidden', $html);
+    }
+
+    public function test_an_empty_name_renders_nothing()
+    {
+        $this->assertSame('', trim((string) $this->blade('<x-ig::icon name=" " />')));
+        $this->blade('<x-ig::print-button icon="" />')->assertDontSee('<svg', false);
+        $this->blade('<x-ig::label text="Paid" icon="" />')->assertSee('Paid')->assertDontSee('<svg', false);
+    }
+
+    public function test_a_malformed_name_renders_nothing_in_production()
+    {
+        $this->app['env'] = 'production';
+
+        $this->assertSame('', trim((string) $this->blade('<x-ig::icon name="fa-light fa-phone" />')));
+        $this->assertSame('', trim((string) $this->blade('<x-ig::icon name="bi bi-phone" />')));
+    }
+
     /**
      * @param  class-string<\Throwable>  $expected
      */

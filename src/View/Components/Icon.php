@@ -21,7 +21,7 @@ class Icon extends Component
         'fa-brands' => 'fab',
     ];
 
-    private const MODIFIER = '/^fa-(fw|width-auto|width-fixed|2xs|xs|sm|lg|xl|2xl|[1-9]x|10x|spin|spin-pulse|spin-reverse|pulse|beat|beat-fade|bounce|fade|shake|flip|flip-horizontal|flip-vertical|flip-both|rotate-(90|180|270|by)|border|inverse|pull-(left|right|start|end)|li|stack-1x|stack-2x|swap-opacity)$/';
+    private const MODIFIER = '/^fa-(fw|width-auto|width-fixed|2xs|xs|sm|lg|xl|2xl|[1-9]x|10x|spin|spin-pulse|spin-reverse|pulse|beat|beat-fade|bounce|fade|shake|flip|flip-horizontal|flip-vertical|flip-both|flip-360|buzz|float|jello|swing|wag|spin-snap|spin-snap-4|spin-snap-8|canvas-square|canvas-roomy|sr-only|rotate-(90|180|270|by)|border|inverse|pull-(left|right|start|end)|li|stack-1x|stack-2x|swap-opacity)$/';
 
     public function __construct(public string $name) {}
 
@@ -31,27 +31,29 @@ class Icon extends Component
     }
 
     /**
-     * The icon as an inline SVG, from Font Awesome classes such as "fa-solid fa-fw fa-phone".
-     *
      * @param  array<string, mixed>  $attributes
      */
     public static function html(string $name, array $attributes = []): HtmlString
     {
-        [$set, $icon, $classes] = self::parse($name);
-        $classes = ['svg-inline--fa', ...$classes, ...self::tokens((string) ($attributes['class'] ?? ''))];
-        unset($attributes['class']);
-
-        $defaults = isset($attributes['aria-label'])
-            ? ['role' => 'img', 'height' => '1em']
-            : ['aria-hidden' => 'true', 'focusable' => 'false', 'height' => '1em'];
+        if (trim($name) === '') {
+            return new HtmlString('');
+        }
 
         try {
+            [$set, $icon, $classes] = self::parse($name);
+            $classes = ['svg-inline--fa', ...$classes, ...self::tokens((string) ($attributes['class'] ?? ''))];
+            unset($attributes['class']);
+
+            $defaults = isset($attributes['aria-label']) || isset($attributes['title'])
+                ? ['role' => 'img', 'height' => '1em']
+                : ['aria-hidden' => 'true', 'focusable' => 'false', 'height' => '1em'];
+
             return new HtmlString(app(Factory::class)->svg(
                 "{$set}-{$icon}",
                 '',
                 self::escape(['class' => implode(' ', $classes), ...$defaults, ...$attributes]),
             )->toHtml());
-        } catch (SvgNotFound $e) {
+        } catch (SvgNotFound|InvalidArgumentException $e) {
             if (! app()->isProduction()) {
                 throw $e;
             }
@@ -99,7 +101,7 @@ class Icon extends Component
     }
 
     /**
-     * Blade Icons prints attribute values as they are and a list item as a bare attribute name.
+     * Blade Icons prints attribute values as they are and a list item as a bare attribute name; Blade may have escaped a value already.
      *
      * @param  array<string, mixed>  $attributes
      * @return array<int|string, string>
@@ -111,7 +113,7 @@ class Icon extends Component
             if ($value === true) {
                 $escaped[] = e($name);
             } elseif ($value !== false && $value !== null) {
-                $escaped[e($name)] = e((string) $value);
+                $escaped[e($name)] = e((string) $value, false);
             }
         }
 

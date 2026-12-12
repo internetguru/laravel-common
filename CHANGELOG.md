@@ -12,12 +12,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Changed
 
-- The package's components render their icons with `x-ig::icon`, so an application no longer registers in Font Awesome the icons they show, their own or ones passed to them.
+- The package's components render their icons as an `<svg>` through `x-ig::icon` instead of an `<i>` tag, so the application no longer registers them in Font Awesome; an icon passed to a component must be a Font Awesome Free icon, and CSS or tests that match the `<i>` need updating.
 
 ### Deprecated
 
-- `x-ig::admin-button-text` and its `submit-admin` text; laravel-feedback labels its own button.
-- `keepUnchangedIcons()` and the console error for an unregistered icon, together with `<i>` icons converted by Font Awesome's script; use `x-ig::icon`.
+- `x-ig::admin-button-text` and its `submit-admin` text, to be removed in 12.0; laravel-feedback labels its own button.
+- `keepUnchangedIcons()` and the console error for an unregistered icon, together with `<i>` icons converted by Font Awesome's script, to be removed in 12.0; use `x-ig::icon`.
 
 ### Fixed
 
