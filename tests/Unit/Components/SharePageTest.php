@@ -71,7 +71,7 @@ class SharePageTest extends TestCase
         $html = $this->blade('<x-ig::share-page />');
 
         $html->assertSee('class="link-ico"', false);
-        $html->assertSee('<i class="fa-solid fa-fw fa-share-nodes"></i>', false);
+        $html->assertSee('<svg class="svg-inline--fa fa-fw fa-share-nodes"', false);
         $html->assertSee('class="modal-title"', false);
     }
 

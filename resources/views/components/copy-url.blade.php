@@ -22,4 +22,4 @@
     }"
     x-on:click.prevent="copy()"
     {{ $attributes }}
->@if ($icon)<i class="{{ $icon }}" x-show="! copied"></i><i class="{{ $copiedIcon }}" x-show="copied" x-cloak></i> @endif{{ $slot->isNotEmpty() ? $slot : __('ig-common::layouts.copy_url.link') }}</a>
+>@if ($icon)<x-ig::icon :name="$icon" x-show="! copied" /><x-ig::icon :name="$copiedIcon" x-show="copied" x-cloak /> @endif{{ $slot->isNotEmpty() ? $slot : __('ig-common::layouts.copy_url.link') }}</a>

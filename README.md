@@ -30,6 +30,7 @@
 - [Helper Methods](#helper-methods)
 - [Helper Macros](#helper-macros)
 - [Blade Components](#blade-components)
+  - [Icon](#icon-blade-component)
   - [Breadcrumb](#breadcrumb-blade-component)
   - [System Messages (Livewire)](#system-messages-livewire-component)
   - [Form & Inputs](#form-blade-components)
@@ -50,7 +51,7 @@
   - [Notice Styles](#notice-styles)
   - [Email Feedback](#email-feedback-blade-component)
   - [Editable](#editable-blade-component)
-  - [Admin Button Text](#admin-button-text-blade-component)
+  - [Admin Button Text (deprecated)](#admin-button-text-blade-component)
   - [Association History](#association-history-blade-component)
   - [Component Signatures](#component-signatures-blade-component)
 - [Casts](#casts)
@@ -619,6 +620,24 @@ echo $dateTime->dateTimeForHumans();
 
 All Blade components are registered under the `ig` namespace and can be used with `<x-ig::component-name />`.
 
+### Icon Blade Component
+
+> Renders a Font Awesome Free icon as an inline SVG on the server, so it needs no registration in `fontawesome-init.js`, shows without a flash on page load and stays put through Livewire morphs.
+
+```html
+<x-ig::icon name="fa-solid fa-fw fa-phone" class="me-1" />
+```
+
+- `name` takes the classes an `<i>` tag would have: a style (`fa-solid`, `fa-regular`, `fa-brands`, or `fas`, `far`, `fab`; solid when left out), exactly one icon and any modifiers such as `fa-fw`, `fa-spin` or `fa-2x`. An icon kept in data or passed to a component as classes works unchanged.
+- Other attributes, such as `class`, `x-show` or `x-cloak`, go on the `<svg>`. The icon is hidden from assistive technology unless it has an `aria-label`, which makes it an image.
+- The `<svg>` carries `svg-inline--fa`, the icon's own `fa-*` class and the modifiers, but not the style class, so Font Awesome's script leaves it alone where an application still runs it.
+- Import `ig::common/icon` in `app.scss` for the sizes, `fa-fw` and `fa-spin`. Font Awesome's script adds the same styles while an application still loads it; without either, an icon is still one line high.
+- An unknown icon fails the render outside production; in production it is reported and left out.
+- PHP that builds markup calls `Icon::html('fa-solid fa-check', ['class' => 'me-1'])`.
+- The icons come from `owenvoke/blade-fontawesome`: Font Awesome 7 on Laravel 12 and later, Font Awesome 6 before.
+
+Every icon of the package's own components is rendered this way.
+
 ### Breadcrumb Blade Component
 
 > Renders breadcrumb navigation based on routes matching the current URL segments. Supports translations with short and long labels, custom divider, and segment skipping. On a narrow screen the levels fold into a menu behind the first one.
@@ -658,7 +677,7 @@ Usage:
 <x-ig::breadcrumb :mark="asset('logo-small.svg')" />
 ```
 
-Styles come from `ig::common/breadcrumb`: the mark and the menu's line and stops. The size of the mark and the colours of the line and of the current stop are set by the `$breadcrumb-*` variables, which have to be given before the stylesheet is imported. The arrow of the toggle is the solid `faAngleDown`, which the application registers in Font Awesome. A mark given as a URL in Sass would be inlined by Vite and lose the custom property, which is why the component hands it over as `--breadcrumb-home-mark`.
+Styles come from `ig::common/breadcrumb`: the mark and the menu's line and stops. The size of the mark and the colours of the line and of the current stop are set by the `$breadcrumb-*` variables, which have to be given before the stylesheet is imported. The arrow of the toggle is rendered by `x-ig::icon`. A mark given as a URL in Sass would be inlined by Vite and lose the custom property, which is why the component hands it over as `--breadcrumb-home-mark`.
 
 Example:
 
@@ -731,7 +750,7 @@ A toast is as wide as its text, between `$ig-toast-min-width` and `$ig-toast-max
 Notes:
 
 - The [Google reCAPTCHA V3](https://developers.google.com/recaptcha/docs/v3) service is enabled by default. To disable it, set the `recaptcha` attribute to `false`.
-- `tooltip="…"` on `x-ig::input` puts an info icon after the label, which shows the text in a tooltip on hover, focus or tap. The icon is an outlined question mark: the application initialises Bootstrap tooltips on `[data-bs-toggle="tooltip"]` and registers `faCircleQuestion` from `@fortawesome/free-regular-svg-icons`.
+- `tooltip="…"` on `x-ig::input` puts an info icon after the label, which shows the text in a tooltip on hover, focus or tap. The icon is an outlined question mark rendered by `x-ig::icon`; the application initialises Bootstrap tooltips on `[data-bs-toggle="tooltip"]`.
 - `:defaultToday="true"` on an empty `type="date"` input of `x-ig::input` shows today's date (in the display timezone). It has no effect with `wire:model`, where Livewire sets the value; fill the property instead.
 
 Complete example:
@@ -959,7 +978,7 @@ Two content classes are styled for use inside the slot: `card-image` for a full-
 | `tinted` | `false` | Tints each card with a colour derived from the label. |
 | `centered` | `false` | Centres the cards instead of pinning them to the left edge. |
 
-Styles come from `ig::common/card-row`; the carousel needs the `cardRow` Alpine.js component, which `ig::common-js` registers. Each card is a direct child of the row, or sits in an element of the application's own that is, such as an item drawing a timeline above its card; the application sizes such an item as the row sizes a card, and the keys, drag handles and snapping work by the items either way. When the carousel overflows, a handle (the solid `faEllipsisVertical` icon, which the application registers) sits between neighbouring cards for a mouse to drag the row by; touch devices swipe instead and do not show it. The left and right keys step focus card by card through the carousel holding focus, or else the one on screen whose middle is nearest the middle of the screen, paging the row when the next card is out of view; the focused card rises onto a deeper shadow (`$card-row-card-lift`, `$card-row-card-lift-shadow`) and Enter follows its link. The keys are left alone in form fields, with a modifier held and while a modal is open. The row's gap, the widths its cards settle at and the look of the paging buttons are set by the `$card-row-*` variables, which have to be given before the stylesheet is imported. A carousel scrolls sideways, so its track clips downwards too — `$card-row-bleed` is the room the cards' shadows get inside it, and a card with a deeper shadow than the default needs it raised.
+Styles come from `ig::common/card-row`; the carousel needs the `cardRow` Alpine.js component, which `ig::common-js` registers. Each card is a direct child of the row, or sits in an element of the application's own that is, such as an item drawing a timeline above its card; the application sizes such an item as the row sizes a card, and the keys, drag handles and snapping work by the items either way. When the carousel overflows, a handle (the solid ellipsis-vertical icon) sits between neighbouring cards for a mouse to drag the row by; touch devices swipe instead and do not show it. The left and right keys step focus card by card through the carousel holding focus, or else the one on screen whose middle is nearest the middle of the screen, paging the row when the next card is out of view; the focused card rises onto a deeper shadow (`$card-row-card-lift`, `$card-row-card-lift-shadow`) and Enter follows its link. The keys are left alone in form fields, with a modifier held and while a modal is open. The row's gap, the widths its cards settle at and the look of the paging buttons are set by the `$card-row-*` variables, which have to be given before the stylesheet is imported. A carousel scrolls sideways, so its track clips downwards too — `$card-row-bleed` is the room the cards' shadows get inside it, and a card with a deeper shadow than the default needs it raised.
 
 The tints are derived from the label, so a row keeps the same palette across requests while different rows get different colours. The palette repeats every eight cards, and neighbouring cards - including the wrap from the eighth back to the first - always sit about 135 degrees apart on the colour wheel.
 
@@ -1189,6 +1208,8 @@ The types `info`, `success`, `warning` and `danger` each get an icon (circle-inf
 
 ### Admin Button Text Blade Component
 
+**Deprecated**, to be removed in 12.0. laravel-feedback labels its own submit button for admins; an application that needs such a label writes the condition in its own view.
+
 > Renders a slot for button text that is replaced with a configurable admin label when the authenticated user is an admin.
 
 ```html
@@ -1414,6 +1435,8 @@ It renders nothing on a page that registered nothing.
 
 ### Unchanged Icons
 
+**Deprecated**, to be removed in 12.0 together with Font Awesome's script: render icons with [`x-ig::icon`](#icon-blade-component), which a morph does not swap.
+
 Font Awesome replaces each `<i>` with an `<svg>`, so every morph swaps every icon. `keepUnchangedIcons()` switches Font Awesome to its `nest` mode, where the `<i>` stays and holds the `<svg>`, and lets the morph skip each icon whose markup did not change; a changed one is reset and converted again.
 
 ```js
@@ -1429,6 +1452,8 @@ dom.watch();
 Call it before `dom.i2svg()` and `dom.watch()`, and import it from its own file, not from `ig::common-js`. In `nest` mode the `fa-*` classes and `svg-inline--fa` move to the `<svg>` while other classes stay on the `<i>`, so styles that select `svg` directly under an element, or `i.fa-…`, need adjusting.
 
 ### Missing Icons
+
+**Deprecated**, to be removed in 12.0: [`x-ig::icon`](#icon-blade-component) fails the render on an unknown icon instead.
 
 Font Awesome draws an icon that was never added to its library as a pulsing placeholder and logs nothing. `ig::common-js` watches the page for such placeholders and logs each one once as a console error that names what to register, e.g. `add faEllipsisVertical from @fortawesome/free-solid-svg-icons to library.add()`. Browser tests that end with `assertNoJavascriptErrors()` therefore fail on a page that shows a missing icon, including one inside a package component. An icon shown only in a state no test reaches, such as the drag handle of an overflowing carousel, still needs a look in the browser.
 
@@ -1671,7 +1696,7 @@ Changes worth considering that were not carried out yet: what to do and why.
 - **Security: keep SQL values out of logged query errors.** A `QueryException` message includes the SQL with its bindings filled in, so a failed query can log an e-mail address, a PIN or a token. `RedactingJsonFormatter` masks only secret URL query parameters; also mask the bindings of a `QueryException` in the log, for example by logging its SQL with `?` placeholders.
 - **Generalize the share button.** `share-page` always opens the same modal: a QR code and the page URL to copy. Turn it into a share menu that projects and individual pages add their own items to, through a slot, a stack or a registry, so laravel-model-browser can offer its exports (CSV download, copying the current page) there instead of in buttons of its own. Allow placing it anywhere, as a full button or as an icon only, for example next to the hamburger menu icon, and keep the footer link as it is when nothing is added.
 - **Remember a guest's language.** laravel-user's `SetAppLocale` keeps a guest's chosen language only in the session, so it is lost when the session expires or the browser closes, and the guest gets the browser-detected language again. Also store it in a long-lived cookie (for example five years, renewed on each switch), read it after the session and before browser detection, and keep it out of cookie encryption if it should be readable without the app key. Signed-in users already keep theirs in `users.lang` and are not affected.
-- **Render Font Awesome icons on the server.** Icons are `<i>` tags that Font Awesome's script turns into SVG in the browser, which causes the icon flash on page load and needs `keepUnchangedIcons()` and every application's icon registration list in `fontawesome-init.js`. Render the SVG on the server instead (a Blade component or directive), then migrate the package components and every application's views and drop those workarounds.
+- **Remove the browser-rendered icons and the admin label in 12.0.** `x-ig::icon` renders icons on the server and the package's own components use it. Once laravel-model-browser, laravel-user, giftcarder and steakgrill render their `<i>` icons with it and stop loading Font Awesome's script, remove `keepUnchangedIcons()`, `report-missing-icons` and the deprecated `x-ig::admin-button-text` with its `submit-admin` text (steakgrill's publish button uses it), release 12.0, and widen laravel-feedback, laravel-model-browser and laravel-user to `^12`.
 - **MCP server for customers' AI assistants.** Let a customer's AI assistant use an application the way the customer would in the browser, for example to book a table or buy a gift card. Each application registers its customer actions as MCP tools that reuse the existing validation, permissions and checkout. The assistant signs in as the customer (for example through OAuth), and payments and other binding steps still need the customer's confirmation. Remove any application endpoints built only for AI or chatbot access once it is in place.
 - **JS API to embed the frontend on third-party websites.** Provide a small JS loader and API so a third-party website can show a tailored part of an application, such as a widget, form or listing, with its own configuration, sign-in and styling. Settle CORS and CSRF on foreign domains, and consider sharing action definitions with the MCP server so each customer flow is described once. Replace any iframe or copy-paste embeds in applications once it is in place; laravel-scripts may take the bundle's build step.
 - **Modal: let a pop-up attached to `<body>` keep the focus.** The modal keeps Tab inside the topmost open modal, so a date picker, Tom Select or Popper dropdown that a widget inside a modal renders at the end of `<body>` has its focus pulled back to the modal's first control. Nothing in the packages does this yet. When an application needs such a widget, add an opt-out the Tab handler in `modal-script.blade.php` respects, such as a `data-ig-modal-focus` attribute on the pop-up, document it in the modal section, and drop any workaround the application added.

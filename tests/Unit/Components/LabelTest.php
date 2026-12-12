@@ -138,7 +138,7 @@ class LabelTest extends TestCase
         $html = $this->blade('<x-ig::label text="Admin" variant="danger" icon="fa-solid fa-user-gear" />');
 
         $html->assertSee('ig-label-icon', false);
-        $html->assertSee('<i class="fa-solid fa-user-gear" aria-hidden="true">', false);
+        $html->assertSee('<svg class="svg-inline--fa fa-user-gear" aria-hidden="true"', false);
     }
 
     public function test_a_slim_label_is_marked_as_one()

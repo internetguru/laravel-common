@@ -1,0 +1,120 @@
+<?php
+
+namespace InternetGuru\LaravelCommon\View\Components;
+
+use BladeUI\Icons\Exceptions\SvgNotFound;
+use BladeUI\Icons\Factory;
+use Illuminate\Support\HtmlString;
+use Illuminate\View\Component;
+use Illuminate\View\View;
+use InvalidArgumentException;
+
+class Icon extends Component
+{
+    private const SETS = [
+        'fa' => 'fas',
+        'fas' => 'fas',
+        'fa-solid' => 'fas',
+        'far' => 'far',
+        'fa-regular' => 'far',
+        'fab' => 'fab',
+        'fa-brands' => 'fab',
+    ];
+
+    private const MODIFIER = '/^fa-(fw|width-auto|width-fixed|2xs|xs|sm|lg|xl|2xl|[1-9]x|10x|spin|spin-pulse|spin-reverse|pulse|beat|beat-fade|bounce|fade|shake|flip|flip-horizontal|flip-vertical|flip-both|rotate-(90|180|270|by)|border|inverse|pull-(left|right|start|end)|li|stack-1x|stack-2x|swap-opacity)$/';
+
+    public function __construct(public string $name) {}
+
+    public function render(): View
+    {
+        return view('ig-common::components.icon');
+    }
+
+    /**
+     * The icon as an inline SVG, from Font Awesome classes such as "fa-solid fa-fw fa-phone".
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function html(string $name, array $attributes = []): HtmlString
+    {
+        [$set, $icon, $classes] = self::parse($name);
+        $classes = ['svg-inline--fa', ...$classes, ...self::tokens((string) ($attributes['class'] ?? ''))];
+        unset($attributes['class']);
+
+        $defaults = isset($attributes['aria-label'])
+            ? ['role' => 'img', 'height' => '1em']
+            : ['aria-hidden' => 'true', 'focusable' => 'false', 'height' => '1em'];
+
+        try {
+            return new HtmlString(app(Factory::class)->svg(
+                "{$set}-{$icon}",
+                '',
+                self::escape(['class' => implode(' ', $classes), ...$defaults, ...$attributes]),
+            )->toHtml());
+        } catch (SvgNotFound $e) {
+            if (! app()->isProduction()) {
+                throw $e;
+            }
+            report($e);
+
+            return new HtmlString('');
+        }
+    }
+
+    /**
+     * @return array{string, string, list<string>}
+     */
+    private static function parse(string $name): array
+    {
+        $set = 'fas';
+        $icon = null;
+        $classes = [];
+        foreach (self::tokens($name) as $token) {
+            if (isset(self::SETS[$token])) {
+                $set = self::SETS[$token];
+
+                continue;
+            }
+            if (str_starts_with($token, 'fa-') && ! preg_match(self::MODIFIER, $token)) {
+                if ($icon !== null) {
+                    throw new InvalidArgumentException("More than one Font Awesome icon in \"{$name}\".");
+                }
+                $icon = substr($token, 3);
+            }
+            $classes[] = $token;
+        }
+        if ($icon === null) {
+            throw new InvalidArgumentException("No Font Awesome icon in \"{$name}\".");
+        }
+
+        return [$set, $icon, $classes];
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function tokens(string $classes): array
+    {
+        return preg_split('/\s+/', trim($classes), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+    }
+
+    /**
+     * Blade Icons prints attribute values as they are and a list item as a bare attribute name.
+     *
+     * @param  array<string, mixed>  $attributes
+     * @return array<int|string, string>
+     */
+    private static function escape(array $attributes): array
+    {
+        $escaped = [];
+        foreach ($attributes as $name => $value) {
+            if ($value === true) {
+                $escaped[] = e($name);
+            } elseif ($value !== false && $value !== null) {
+                $escaped[e($name)] = e((string) $value);
+            }
+        }
+
+        return $escaped;
+    }
+}

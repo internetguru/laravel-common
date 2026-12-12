@@ -28,15 +28,14 @@ class CopyUrlTest extends TestCase
     {
         $html = $this->blade('<x-ig::copy-url />');
 
-        $html->assertSee('fa-copy" x-show="! copied"', false);
-        $html->assertSee('fa-check" x-show="copied"', false);
+        $html->assertSeeInOrder(['<svg class="svg-inline--fa fa-fw fa-copy"', 'x-show="! copied"', '<svg class="svg-inline--fa fa-fw fa-check"', 'x-show="copied"', 'x-cloak'], false);
     }
 
     public function test_icons_can_be_omitted()
     {
         $html = $this->blade('<x-ig::copy-url icon="" />');
 
-        $html->assertDontSee('<i class=', false);
+        $html->assertDontSee('<svg', false);
     }
 
     public function test_slot_overrides_the_link_text()
@@ -44,6 +43,6 @@ class CopyUrlTest extends TestCase
         $html = $this->blade('<x-ig::copy-url>Duplicate the link</x-ig::copy-url>');
 
         $html->assertSee('Duplicate the link');
-        $html->assertDontSee(__('ig-common::layouts.copy_url.link'));
+        $html->assertDontSeeText(__('ig-common::layouts.copy_url.link'));
     }
 }

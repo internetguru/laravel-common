@@ -29,7 +29,7 @@
 
         {{-- Covers the whole card, so a click anywhere but on a nested link follows it. --}}
         <a class="card-action" href="{{ $link }}" aria-label="{{ $linkLabel }}">
-            <i class="{{ $icon }}" aria-hidden="true"></i>
+            <x-ig::icon :name="$icon" />
         </a>
     @endif
 </div>

@@ -8,7 +8,7 @@
             @else
                 {!! $items[0]['translation'] ?? '' !!}
             @endif
-            <i class="fa-solid fa-fw fa-angle-down" aria-hidden="true"></i>
+            <x-ig::icon name="fa-solid fa-fw fa-angle-down" />
         </a>
         <ul class="dropdown-menu" aria-labelledby="breadcrumbMenu">
             @foreach ($items as $item)

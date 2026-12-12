@@ -1,0 +1,58 @@
+/// Icons rendered by `x-ig::icon`, sized as Font Awesome sizes its own SVGs.
+.svg-inline--fa {
+    box-sizing: content-box;
+    display: var(--fa-display, inline-block);
+    height: 1em;
+    overflow: visible;
+    vertical-align: -.125em;
+    width: var(--fa-width, 1.25em);
+}
+
+.fa-width-auto {
+    --fa-width: auto;
+}
+
+.fa-fw,
+.fa-width-fixed {
+    --fa-width: 1.25em;
+}
+
+@for $i from 1 through 10 {
+    .fa-#{$i}x {
+        font-size: #{$i}em;
+    }
+}
+
+$ig-icon-steps: (2xs: 10, xs: 12, sm: 14, lg: 20, xl: 24, 2xl: 32);
+
+@each $name, $size in $ig-icon-steps {
+    .fa-#{$name} {
+        font-size: calc(#{$size} / 16 * 1em);
+        line-height: calc(1 / #{$size} * 1em);
+        vertical-align: calc((6 / #{$size} - .375) * 1em);
+    }
+}
+
+.fa-spin {
+    animation: fa-spin var(--fa-animation-duration, 2s) var(--fa-animation-timing, linear) var(--fa-animation-delay, 0s) var(--fa-animation-iteration-count, infinite) var(--fa-animation-direction, normal);
+}
+
+.fa-spin-reverse {
+    --fa-animation-direction: reverse;
+}
+
+@keyframes fa-spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fa-spin {
+        animation: none;
+    }
+}

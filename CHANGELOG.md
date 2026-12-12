@@ -6,6 +6,19 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `x-ig::icon` renders a Font Awesome icon as an inline SVG on the server from the classes an `<i>` tag would have, with no registration in the application; `ig::common/icon` styles it.
+
+### Changed
+
+- The package's components render their icons with `x-ig::icon`, so an application no longer registers in Font Awesome the icons they show, their own or ones passed to them.
+
+### Deprecated
+
+- `x-ig::admin-button-text` and its `submit-admin` text; laravel-feedback labels its own button.
+- `keepUnchangedIcons()` and the console error for an unregistered icon, together with `<i>` icons converted by Font Awesome's script; use `x-ig::icon`.
+
 ### Fixed
 
 - `x-ig::admin-button-text` shows its slot for a signed-in user whose model has no `isAdmin()`, such as in an application without laravel-user, instead of failing the page.
