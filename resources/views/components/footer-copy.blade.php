@@ -2,7 +2,7 @@
 $iconMarkup = match (true) {
     $icon === null => trim(view('ig-common::components.icons.seedling')->render()),
     $icon === '' => '',
-    default => sprintf('<i class="%s provider-ico"></i>', $icon),
+    default => InternetGuru\LaravelCommon\View\Components\Icon::html($icon, ['class' => 'provider-ico'])->toHtml(),
 };
 $serviceLink = sprintf(
     '<a href="https://%s"%s data-testid="%s">%s%s</a>',

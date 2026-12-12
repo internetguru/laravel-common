@@ -25,8 +25,7 @@ $ig-label-slim-gap: .4em !default;
             content: none;
         }
 
-        // Font Awesome swaps the `i` out for an `svg` once its script runs, so
-        // both have to be named or the icon loses its colour on load.
+        // An application's own icon may still be an `i` until Font Awesome's script swaps it for an `svg`
         i,
         svg {
             color: var(--ig-label-dot);

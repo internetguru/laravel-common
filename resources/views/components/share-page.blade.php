@@ -4,7 +4,7 @@
         data-testid="share-page-link"
         onclick="window.igModal.open('{{ $id }}'); return false;"
         {{ $attributes->merge(['class' => $icon ? 'link-ico' : '']) }}
-    >@if ($icon)<i class="{{ $icon }}"></i>@endif{{ $slot->isNotEmpty() ? $slot : __('ig-common::layouts.share.link') }}</a>
+    >@if ($icon)<x-ig::icon :name="$icon" />@endif{{ $slot->isNotEmpty() ? $slot : __('ig-common::layouts.share.link') }}</a>
 
     <x-ig::modal :id="$id" :title="$title" :hash="$id" centered data-testid="share-page-modal">
         <div class="text-center">
