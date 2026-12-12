@@ -1186,7 +1186,7 @@ $notice-max-width: 30em;
 @import 'ig::common/notice';
 ```
 
-The types `info`, `success`, `warning` and `danger` each get an icon (circle-info, circle-check, and triangle-exclamation for both warning and danger) and a colour, set by `$notice-{type}-color` and `$notice-{type}-icon`. The icons are drawn in CSS, so they need no Font Awesome registration. The other `$notice-*` variables set the column width, the icon width and the text and link colours; give them before the stylesheet is imported.
+The types `info`, `success`, `warning` and `danger` each get an icon (circle-info, circle-check, and triangle-exclamation for both warning and danger) and a color, set by `$notice-{type}-color` and `$notice-{type}-icon`. The icons are drawn in CSS, so they need no Font Awesome registration. The other `$notice-*` variables set the column width, the icon width and the text and link colors; give them before the stylesheet is imported.
 
 ### Email Feedback Blade Component
 
