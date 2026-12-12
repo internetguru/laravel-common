@@ -98,6 +98,4 @@ return [
     'complaints.please_select' => 'Vælg venligst',
     'complaints.occurred_at' => 'Dato og tid',
 
-    'submit-admin' => 'Send til administratorer',
-
 ];

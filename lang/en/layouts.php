@@ -98,6 +98,4 @@ return [
     'complaints.please_select' => 'Please select',
     'complaints.occurred_at' => 'Date and time',
 
-    'submit-admin' => 'Submit to admins',
-
 ];
