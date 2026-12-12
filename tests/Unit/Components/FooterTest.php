@@ -146,7 +146,7 @@ class FooterTest extends TestCase
     {
         $html = $this->blade('<x-ig::footer />');
 
-        $html->assertSee('<i class="fa-solid fa-fw fa-share-nodes"></i>', false);
+        $html->assertSee('<svg class="svg-inline--fa fa-fw fa-share-nodes"', false);
         $html->assertSee('provider-ico', false);
         $html->assertSee('class="fa-group"', false);
         $html->assertSee('class="fa-secondary"', false);

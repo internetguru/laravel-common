@@ -54,7 +54,7 @@
                             component="ig-feedback::link"
                             :form-id="InternetGuru\LaravelCommon\View\Components\Footer::COMPLAINTS_FORM_ID"
                             :class="$complaintsIcon ? 'link-ico' : ''"
-                        >@if ($complaintsIcon)<i class="{{ $complaintsIcon }}"></i>@endif{{ $complaintsTitle }}</x-dynamic-component>
+                        >@if ($complaintsIcon)<x-ig::icon :name="$complaintsIcon" />@endif{{ $complaintsTitle }}</x-dynamic-component>
                     </li>
                 @endif
                 <li class="list-inline-item">
@@ -62,7 +62,7 @@
                         component="ig-feedback::link"
                         :form-id="InternetGuru\LaravelCommon\View\Components\Footer::FEEDBACK_FORM_ID"
                         :class="$feedbackIcon ? 'link-ico' : ''"
-                    >@if ($feedbackIcon)<i class="{{ $feedbackIcon }}"></i>@endif{{ $feedbackTitle }}</x-dynamic-component>
+                    >@if ($feedbackIcon)<x-ig::icon :name="$feedbackIcon" />@endif{{ $feedbackTitle }}</x-dynamic-component>
                 </li>
             @endif
         </ul>

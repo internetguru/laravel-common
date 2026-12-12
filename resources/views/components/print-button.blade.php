@@ -10,5 +10,5 @@
     x-on:click="printElement('{{ $selector }}')"
     {{ $attributes->merge(['class' => $buttonClass]) }}
 >
-    <i class="{{ $icon }}"></i>{{ $text }}
+    <x-ig::icon :name="$icon" />{{ $text }}
 </button>

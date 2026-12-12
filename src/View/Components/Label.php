@@ -65,7 +65,7 @@ class Label extends Component
         public bool $slim = false,
     ) {
         $this->dotColor = $this->dotColor($variant, $color, $group, $key instanceof UnitEnum ? $key->name : $key);
-        $this->iconMarkup = $icon === null ? '' : sprintf('<i class="%s" aria-hidden="true"></i>', e($icon));
+        $this->iconMarkup = $icon === null ? '' : Icon::html($icon)->toHtml();
     }
 
     /**

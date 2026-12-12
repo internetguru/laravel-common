@@ -49,7 +49,7 @@
                     x-on:pointerup="endDrag($event)"
                     x-on:pointercancel="endDrag($event)"
                 >
-                    <i class="fa-solid fa-ellipsis-vertical"></i>
+                    <x-ig::icon name="fa-solid fa-ellipsis-vertical" />
                 </span>
             </template>
         @endif
@@ -64,7 +64,7 @@
                 x-bind:disabled="atStart"
                 x-on:click="page(-1)"
             >
-                <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                <x-ig::icon name="fa-solid fa-chevron-left" />
             </button>
             <button
                 type="button"
@@ -73,7 +73,7 @@
                 x-bind:disabled="atEnd"
                 x-on:click="page(1)"
             >
-                <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                <x-ig::icon name="fa-solid fa-chevron-right" />
             </button>
         </div>
     @endif
