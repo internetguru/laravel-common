@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
-## [Unreleased]
+## [12.0.0-rc.1] - 2026-12-12
 
 ### Removed
 
@@ -2857,7 +2857,7 @@ _Stable release based on [0.1.0-rc.1]._
 
 ## [0.0.0] - 2024-09-12
 
-[Unreleased]: https://github.com/internetguru/laravel-common/compare/staging...dev
+[12.0.0-rc.1]: https://github.com/internetguru/laravel-common/releases/tag/v11.3.0
 [11.3.0]: https://github.com/internetguru/laravel-common/compare/v11.2.0...v11.3.0
 [11.3.0-rc.1]: https://github.com/internetguru/laravel-common/releases/tag/v11.2.0
 [11.2.0]: https://github.com/internetguru/laravel-common/compare/v11.1.1...v11.2.0
