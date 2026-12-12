@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- The `SetAppLocale` middleware picks the locale from `?lang=`, the session, `Accept-Language` and `app.locale`, and serves languages on domains of their own from `LANG_DOMAINS` (`ig-common.lang_domains`). Extracted from laravel-user, whose middleware extends it; an application without laravel-user registers this one.
+- `PhoneNumber::regionForHost()` gives the country of a host's top-level domain from `ig-common.phone.locale_regions`, for a region resolver of an application served on several country domains.
+
 ## [11.1.1] - 2026-12-09
 
 ### Fixed
@@ -2816,6 +2823,7 @@ _Stable release based on [0.1.0-rc.1]._
 
 ## [0.0.0] - 2024-09-12
 
+[Unreleased]: https://github.com/internetguru/laravel-common/compare/staging...dev
 [11.1.1]: https://github.com/internetguru/laravel-common/compare/v11.1.0...v11.1.1
 [11.1.0]: https://github.com/internetguru/laravel-common/compare/v11.0.0...v11.1.0
 [11.1.0-rc.1]: https://github.com/internetguru/laravel-common/releases/tag/v11.0.0

@@ -22,6 +22,7 @@
   - [InjectUmamiScript](#injectumamiscript-middleware)
   - [PreventDuplicateSubmissions](#preventduplicatesubmissions-middleware)
   - [ReportImageProblems](#reportimageproblems-middleware)
+  - [SetAppLocale](#setapplocale-middleware)
   - [SetPrevPage](#setprevpage-middleware)
   - [TimezoneMiddleware](#timezonemiddleware)
   - [VerifyCsrfToken](#verifycsrftoken)
@@ -305,6 +306,37 @@ When a duplicate submission is detected, the user is redirected back with input 
 - The critical check runs only where laravel-images is installed. It covers photos bundled by Vite (`Vite::asset()`) too, and skips SVGs, other hosts and `data:` URIs.
 - `/image-check` shows one image of each kind, as a quick look at the outlines.
 - Turn it off with `IG_IMAGE_WARNINGS=false`.
+
+### `SetAppLocale` Middleware
+
+> Picks the locale for each request and serves languages on domains of their own. Unlike the middleware above, it is not registered automatically; an application with laravel-user registers laravel-user's subclass instead.
+
+```php
+->withMiddleware(function (Middleware $middleware) {
+    $middleware->web(append: [\InternetGuru\LaravelCommon\Http\Middleware\SetAppLocale::class]);
+})
+```
+
+It needs the session. To translate pages outside the `web` group too, such as error pages, prepend it globally together with the session middleware it needs, and take those out of the `web` group so they do not run twice.
+
+The languages offered are the keys of `config('languages')`, which the application provides in `config/languages.php` (`'cs' => 'Česky'`, …). The locale comes from, in this order:
+
+1. The `?lang=` query parameter, which is then kept in the session and dropped from the URL.
+2. A preferred locale of a subclass, see below.
+3. The session.
+4. The browser's `Accept-Language`; Slovak falls back to Czech when only Czech is offered.
+5. `app.locale`.
+
+Map languages to domains of their own with `LANG_DOMAINS` (`ig-common.lang_domains`):
+
+```env
+LANG_DOMAINS=cs:example.cz,da:example.dk
+```
+
+- A request on a language domain always gets that domain's language.
+- Choosing a language with a domain of its own redirects there; choosing one without a domain while on a language domain redirects to `app.www`.
+
+A subclass can put a locale ahead of the session by overriding `preferredLocale()`, and keep a chosen one beyond it by overriding `rememberLocale($lang)`; laravel-user does both with the signed-in user's `lang` column.
 
 ### `SetPrevPage` Middleware
 
@@ -1260,7 +1292,7 @@ The default region is `ig-common.phone.default_region` (`IG_PHONE_DEFAULT_REGION
 PhoneNumber::resolveDefaultRegionUsing(fn () => PhoneNumber::regionForTimezone(settings('common.timezone')));
 ```
 
-The resolver is called whenever the region is needed, so a changed setting applies at once; returning null falls back further. Register it in a service provider's `boot()`. `PhoneNumber::regionForTimezone()` gives a time zone's country (`Europe/Prague` → `CZ`, `UTC` → null), which suits an installation that stores its time zone but not its country.
+The resolver is called whenever the region is needed, so a changed setting applies at once; returning null falls back further. Register it in a service provider's `boot()`. `PhoneNumber::regionForTimezone()` gives a time zone's country (`Europe/Prague` → `CZ`, `UTC` → null), which suits an installation that stores its time zone but not its country. `PhoneNumber::regionForHost()` gives the country of a host's top-level domain when it is in `ig-common.phone.locale_regions` (`www.example.cz` → `CZ`, `.io` → null), so an application served on several country domains can read national numbers in each: `PhoneNumber::resolveDefaultRegionUsing(fn () => PhoneNumber::regionForHost(request()->getHost()))`.
 
 Without either, the region comes from the installation locale, `app.locale` at boot: its own suffix (`en_US` → `US`) or the `ig-common.phone.locale_regions` map (`cs` → `CZ`). It is never the visitor's language, so an English-speaking guest of a Czech business still gets `+420`. Without a region, only numbers with a country code are accepted.
 

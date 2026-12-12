@@ -75,6 +75,17 @@ return [
         'seconds' => env('IG_LOG_DEDUPLICATION_SECONDS', 60),
     ],
 
+    // Languages served on a domain of their own, for the SetAppLocale middleware:
+    // LANG_DOMAINS=cs:example.cz,da:example.dk
+    'lang_domains' => collect(explode(',', (string) env('LANG_DOMAINS', '')))
+        ->filter()
+        ->mapWithKeys(function (string $item) {
+            [$lang, $domain] = explode(':', $item, 2);
+
+            return [$lang => $domain];
+        })
+        ->toArray(),
+
     // Phone numbers are stored in E.164. Input without a country code takes
     // the default region's: IG_PHONE_DEFAULT_REGION, else the application's
     // own (PhoneNumber::resolveDefaultRegionUsing()), else the region of
