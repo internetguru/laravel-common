@@ -1195,7 +1195,7 @@ The types `info`, `success`, `warning` and `danger` each get an icon (circle-inf
 <x-ig::admin-button-text>Save</x-ig::admin-button-text>
 ```
 
-When `auth()->user()->isAdmin()` is `true`, the slot content is replaced with the `ig-common::layouts.submit-admin` translation string.
+When `auth()->user()->isAdmin()` is `true`, the slot content is replaced with the `ig-common::layouts.submit-admin` translation string. A guest, or a user model without `isAdmin()` as in an application without laravel-user, gets the slot.
 
 ### Association History Blade Component
 
