@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `SetAppLocale` remembers a language chosen with `?lang=` in a `locale` cookie for 30 days (`IG_LOCALE_COOKIE_DAYS`, `0` turns it off), read after the session.
+
 ## [12.0.0] - 2026-12-12
 
 _Stable release based on [12.0.0-rc.1]._

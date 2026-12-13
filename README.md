@@ -322,8 +322,9 @@ The languages offered are the keys of `config('languages')`, which the applicati
 1. The `?lang=` query parameter, which is then kept in the session and dropped from the URL.
 2. A preferred locale of a subclass, see below.
 3. The session.
-4. The browser's `Accept-Language`; Slovak falls back to Czech when only Czech is offered.
-5. `app.locale`.
+4. The `locale` cookie, which a `?lang=` choice sets for `IG_LOCALE_COOKIE_DAYS` days (30 by default, `0` turns it off). A detected language is never stored in it.
+5. The browser's `Accept-Language`; Slovak falls back to Czech when only Czech is offered.
+6. `app.locale`.
 
 Map languages to domains of their own with `LANG_DOMAINS` (`ig-common.lang_domains`):
 
