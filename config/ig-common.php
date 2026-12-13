@@ -75,6 +75,9 @@ return [
         'seconds' => env('IG_LOG_DEDUPLICATION_SECONDS', 60),
     ],
 
+    // Days SetAppLocale keeps a language chosen with ?lang= in a cookie, 0 turns it off
+    'locale_cookie_days' => (int) env('IG_LOCALE_COOKIE_DAYS', 30),
+
     // Languages served on a domain of their own, for the SetAppLocale middleware:
     // LANG_DOMAINS=cs:example.cz,da:example.dk
     'lang_domains' => collect(explode(',', (string) env('LANG_DOMAINS', '')))

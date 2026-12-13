@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `SetAppLocale` remembers a language chosen with `?lang=` in a `locale` cookie for 30 days (`IG_LOCALE_COOKIE_DAYS`, `0` turns it off), read after the session.
+
 ## [12.0.0] - 2026-12-12
 
 _Stable release based on [12.0.0-rc.1]._
@@ -2861,6 +2867,7 @@ _Stable release based on [0.1.0-rc.1]._
 
 ## [0.0.0] - 2024-09-12
 
+[Unreleased]: https://github.com/internetguru/laravel-common/compare/staging...dev
 [12.0.0]: https://github.com/internetguru/laravel-common/compare/v11.3.0...v12.0.0
 [12.0.0-rc.1]: https://github.com/internetguru/laravel-common/releases/tag/v11.3.0
 [11.3.0]: https://github.com/internetguru/laravel-common/compare/v11.2.0...v11.3.0

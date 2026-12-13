@@ -6,6 +6,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Session;
 use InternetGuru\LaravelCommon\Http\Middleware\SetAppLocale;
 use Tests\TestCase;
@@ -299,6 +300,67 @@ class SetAppLocaleTest extends TestCase
         $middleware->handle(Request::create('/some-path', 'GET'), fn ($request) => $request);
 
         $this->assertSame(['es'], $middleware->remembered);
+    }
+
+    public function test_a_chosen_locale_is_kept_in_a_cookie_for_thirty_days()
+    {
+        (new SetAppLocale)->handle(Request::create('/some-path?lang=es', 'GET'), fn ($request) => $request);
+
+        $cookie = Cookie::queued('locale');
+        $this->assertNotNull($cookie);
+        $this->assertSame('es', $cookie->getValue());
+        $this->assertEqualsWithDelta(time() + 30 * 24 * 60 * 60, $cookie->getExpiresTime(), 5);
+    }
+
+    public function test_a_detected_or_session_locale_is_not_kept_in_a_cookie()
+    {
+        $request = Request::create('/some-path', 'GET');
+        $request->headers->set('Accept-Language', 'es');
+        (new SetAppLocale)->handle($request, fn ($request) => $request);
+
+        Session::put('locale', 'en');
+        (new SetAppLocale)->handle(Request::create('/some-path', 'GET'), fn ($request) => $request);
+
+        $this->assertNull(Cookie::queued('locale'));
+    }
+
+    public function test_the_cookie_restores_the_locale_without_a_session()
+    {
+        $request = Request::create('/some-path', 'GET', cookies: ['locale' => 'es']);
+        $request->headers->set('Accept-Language', 'en');
+
+        (new SetAppLocale)->handle($request, fn ($request) => $request);
+
+        $this->assertEquals('es', App::getLocale());
+        $this->assertEquals('es', Session::get('locale'));
+    }
+
+    public function test_the_session_wins_over_the_cookie()
+    {
+        Session::put('locale', 'en');
+
+        (new SetAppLocale)->handle(Request::create('/some-path', 'GET', cookies: ['locale' => 'es']), fn ($request) => $request);
+
+        $this->assertEquals('en', App::getLocale());
+    }
+
+    public function test_a_cookie_with_a_language_not_offered_is_ignored()
+    {
+        $request = Request::create('/some-path', 'GET', cookies: ['locale' => 'fr']);
+        $request->headers->set('Accept-Language', 'es');
+
+        (new SetAppLocale)->handle($request, fn ($request) => $request);
+
+        $this->assertEquals('es', App::getLocale());
+    }
+
+    public function test_the_cookie_can_be_turned_off()
+    {
+        Config::set('ig-common.locale_cookie_days', 0);
+
+        (new SetAppLocale)->handle(Request::create('/some-path?lang=es', 'GET'), fn ($request) => $request);
+
+        $this->assertNull(Cookie::queued('locale'));
     }
 
     public function test_lang_domains_are_read_from_the_environment_format()
