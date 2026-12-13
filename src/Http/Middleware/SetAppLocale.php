@@ -4,6 +4,7 @@ namespace InternetGuru\LaravelCommon\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cookie;
 
 // Picks the locale per request and serves languages on domains of their own, see the README
 class SetAppLocale
@@ -19,6 +20,7 @@ class SetAppLocale
 
         if ($lang && in_array($lang, array_keys($languages))) {
             $this->setLang($lang);
+            $this->rememberChoiceInCookie($lang);
             session()->reflash();
 
             if (! empty($langDomains) && isset($langDomains[$lang]) && $langDomains[$lang] !== $currentHost) {
@@ -38,7 +40,7 @@ class SetAppLocale
 
         if ($isOnLangDomain) {
             $expectedLang = $domainToLang[$currentHost];
-            $explicitLocale = $this->getExplicitLocale($languages);
+            $explicitLocale = $this->getExplicitLocale($request, $languages);
 
             if ($explicitLocale && $explicitLocale !== $expectedLang) {
                 $uri = $request->getRequestUri();
@@ -60,7 +62,7 @@ class SetAppLocale
             return $next($request);
         }
 
-        $explicitLocale = $this->getExplicitLocale($languages);
+        $explicitLocale = $this->getExplicitLocale($request, $languages);
 
         if ($explicitLocale) {
             $this->setLang($explicitLocale, false);
@@ -137,10 +139,19 @@ class SetAppLocale
     // Keeps a locale the visitor chose beyond the session, such as on their account
     protected function rememberLocale(string $lang): void {}
 
+    // Only a language picked with ?lang= is kept, never a detected one
+    private function rememberChoiceInCookie(string $lang): void
+    {
+        $days = (int) config('ig-common.locale_cookie_days', 30);
+        if ($days > 0) {
+            Cookie::queue('locale', $lang, $days * 24 * 60);
+        }
+    }
+
     /**
      * @param  array<string, mixed>  $languages
      */
-    private function getExplicitLocale(array $languages): ?string
+    private function getExplicitLocale(Request $request, array $languages): ?string
     {
         $preferred = $this->preferredLocale();
         if ($preferred && in_array($preferred, array_keys($languages))) {
@@ -149,6 +160,11 @@ class SetAppLocale
 
         if (session()->has('locale') && in_array(session('locale'), array_keys($languages))) {
             return session('locale');
+        }
+
+        $remembered = $request->cookie('locale');
+        if (is_string($remembered) && in_array($remembered, array_keys($languages), true)) {
+            return $remembered;
         }
 
         return null;
