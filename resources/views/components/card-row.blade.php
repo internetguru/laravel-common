@@ -57,24 +57,37 @@
 
     @if ($isCarousel)
         <div class="card-row-nav" x-show="overflowing" x-cloak>
-            <button
-                type="button"
-                class="card-row-btn"
-                aria-label="{{ __('ig-common::layouts.card_row.previous') }}"
-                x-bind:disabled="atStart"
-                x-on:click="page(-1)"
-            >
-                <x-ig::icon name="fa-solid fa-chevron-left" />
-            </button>
-            <button
-                type="button"
-                class="card-row-btn"
-                aria-label="{{ __('ig-common::layouts.card_row.next') }}"
-                x-bind:disabled="atEnd"
-                x-on:click="page(1)"
-            >
-                <x-ig::icon name="fa-solid fa-chevron-right" />
-            </button>
+            <div class="card-row-dots" aria-hidden="true">
+                <template x-for="dot in dotCount" x-bind:key="dot">
+                    <button
+                        type="button"
+                        class="card-row-dot"
+                        tabindex="-1"
+                        x-bind:class="{ 'active': dot - 1 === activeIndex }"
+                        x-on:click="goTo(dot - 1)"
+                    ></button>
+                </template>
+            </div>
+            <div class="card-row-btns">
+                <button
+                    type="button"
+                    class="card-row-btn"
+                    aria-label="{{ __('ig-common::layouts.card_row.previous') }}"
+                    x-bind:disabled="atStart"
+                    x-on:click="page(-1)"
+                >
+                    <x-ig::icon name="fa-solid fa-chevron-left" />
+                </button>
+                <button
+                    type="button"
+                    class="card-row-btn"
+                    aria-label="{{ __('ig-common::layouts.card_row.next') }}"
+                    x-bind:disabled="atEnd"
+                    x-on:click="page(1)"
+                >
+                    <x-ig::icon name="fa-solid fa-chevron-right" />
+                </button>
+            </div>
         </div>
     @endif
 </div>

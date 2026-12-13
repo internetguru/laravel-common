@@ -125,3 +125,57 @@ describe('cardRow choosing the row for the keys', () => {
         expect(below.keyPage).not.toHaveBeenCalled();
     });
 });
+
+describe('cardRow dots', () => {
+    let row;
+    let track;
+
+    // The four cards sit 110px apart in a 250px track, so it scrolls at most 180px.
+    function layOut({ scrollWidth = 430 } = {}) {
+        row = renderRow({ wrapped: false });
+        track = row.$refs.track;
+        Object.defineProperty(track, 'scrollWidth', { value: scrollWidth, configurable: true });
+        Object.defineProperty(track, 'clientWidth', { value: TRACK_WIDTH, configurable: true });
+        track.scrollTo = vi.fn();
+        document.querySelectorAll('.card').forEach((card) => {
+            Object.defineProperty(card, 'offsetLeft', { value: Number(card.dataset.index) * (CARD_WIDTH + 10) });
+        });
+    }
+
+    it('shows a dot per card while the row overflows', () => {
+        layOut();
+        row.update();
+
+        expect(row.dotCount).toBe(4);
+        expect(row.activeIndex).toBe(0);
+    });
+
+    it('shows no dots when every card fits', () => {
+        layOut({ scrollWidth: TRACK_WIDTH });
+        row.update();
+
+        expect(row.dotCount).toBe(0);
+    });
+
+    it('marks the card the row stands at, and the last one at the end', () => {
+        layOut();
+
+        track.scrollLeft = 105;
+        row.update();
+        expect(row.activeIndex).toBe(1);
+
+        track.scrollLeft = 180;
+        row.update();
+        expect(row.activeIndex).toBe(3);
+    });
+
+    it('scrolls to the card of a clicked dot, no further than the row can go', () => {
+        layOut();
+
+        row.goTo(1);
+        expect(track.scrollTo).toHaveBeenLastCalledWith({ left: 110, behavior: 'smooth' });
+
+        row.goTo(3);
+        expect(track.scrollTo).toHaveBeenLastCalledWith({ left: 180, behavior: 'smooth' });
+    });
+});

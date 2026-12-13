@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `x-ig::card-row` carousels show a dot per card next to the paging buttons, marking where the row stands; clicking a dot scrolls to its card. Styled with the `$card-row-dot-*` Sass variables.
+
 ## [12.1.0] - 2026-12-12
 
 _Stable release based on [12.1.0-rc.1]._

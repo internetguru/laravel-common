@@ -27,6 +27,13 @@ $card-row-btn-color: $gray-700 !default;
 $card-row-btn-bg: $gray-200 !default;
 $card-row-btn-bg-hover: $gray-300 !default;
 
+/// The dots beside the paging buttons, one per card; the hit area is wider than
+/// the dot so a finger or the mouse finds it.
+$card-row-dot-size: .5rem !default;
+$card-row-dot-hit: 1.5rem !default;
+$card-row-dot-color: $gray-400 !default;
+$card-row-dot-color-active: $gray-800 !default;
+
 /// The soft ring round a paging button that has keyboard focus.
 $card-row-btn-ring-color: rgba($card-row-btn-color, .25) !default;
 
@@ -277,9 +284,51 @@ $card-row-grip-color-hover: $gray-600 !default;
 
 .card-row-nav {
     display: flex;
-    justify-content: flex-end;
-    gap: $spacer * .5;
+    align-items: center;
+    justify-content: space-between;
+    gap: $spacer;
     margin-top: $spacer;
+}
+
+.card-row-dots {
+    display: flex;
+    flex-wrap: wrap;
+    min-width: 0;
+
+    // Lines the first dot up with the cards rather than its hit area.
+    margin-left: ($card-row-dot-size - $card-row-dot-hit) * .5;
+}
+
+.card-row-dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: $card-row-dot-hit;
+    height: $card-row-btn-size;
+    padding: 0;
+    border: none;
+    background: none;
+
+    &::before {
+        content: '';
+        width: $card-row-dot-size;
+        height: $card-row-dot-size;
+        border-radius: 50%;
+        background-color: $card-row-dot-color;
+        transition: background-color .2s ease;
+    }
+
+    &:hover::before,
+    &.active::before {
+        background-color: $card-row-dot-color-active;
+    }
+}
+
+.card-row-btns {
+    display: flex;
+    flex: none;
+    gap: $spacer * .5;
+    margin-left: auto;
 }
 
 .card-row-btn {
@@ -328,7 +377,8 @@ $card-row-grip-color-hover: $gray-600 !default;
     }
 
     .card-row-btn,
-    .card-row-grip {
+    .card-row-grip,
+    .card-row-dot::before {
         transition: none;
     }
 }
