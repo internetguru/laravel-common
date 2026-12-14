@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [12.2.0] - 2026-12-13
+
+_Stable release based on [12.2.0-rc.1]._
+
 ## [12.2.0-rc.1] - 2026-12-13
 
 ### Added
@@ -2880,6 +2884,7 @@ _Stable release based on [0.1.0-rc.1]._
 ## [0.0.0] - 2024-09-12
 
 [Unreleased]: https://github.com/internetguru/laravel-common/compare/staging...dev
+[12.2.0]: https://github.com/internetguru/laravel-common/compare/v12.1.0...v12.2.0
 [12.2.0-rc.1]: https://github.com/internetguru/laravel-common/releases/tag/v12.1.0
 [12.1.0]: https://github.com/internetguru/laravel-common/compare/v12.0.0...v12.1.0
 [12.1.0-rc.1]: https://github.com/internetguru/laravel-common/releases/tag/v12.0.0
