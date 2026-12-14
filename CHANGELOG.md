@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [12.2.0] - 2026-12-13
+
+_Stable release based on [12.2.0-rc.1]._
+
+## [12.2.0-rc.1] - 2026-12-13
+
+### Added
+
+- `x-ig::card-row` carousels show a dot per card next to the paging buttons, marking where the row stands; clicking a dot scrolls to its card. Styled with the `$card-row-dot-*` Sass variables.
+
 ## [12.1.0] - 2026-12-12
 
 _Stable release based on [12.1.0-rc.1]._
@@ -2871,6 +2881,8 @@ _Stable release based on [0.1.0-rc.1]._
 
 ## [0.0.0] - 2024-09-12
 
+[12.2.0]: https://github.com/internetguru/laravel-common/compare/v12.1.0...v12.2.0
+[12.2.0-rc.1]: https://github.com/internetguru/laravel-common/releases/tag/v12.1.0
 [12.1.0]: https://github.com/internetguru/laravel-common/compare/v12.0.0...v12.1.0
 [12.1.0-rc.1]: https://github.com/internetguru/laravel-common/releases/tag/v12.0.0
 [12.0.0]: https://github.com/internetguru/laravel-common/compare/v11.3.0...v12.0.0
