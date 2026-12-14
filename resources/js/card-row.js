@@ -2,7 +2,8 @@
  * Horizontally scrollable card row with previous/next controls.
  *
  * Scrolling itself is native, so touch swiping and momentum come for free;
- * the arrows page by whole cards and disable at either end. An item of the
+ * the arrows page by whole cards and disable at either end, and a dot per
+ * card marks where the row stands and scrolls to its card when clicked. An item of the
  * row is a card, or an element of the application's own wrapping one. The
  * left and right keys step focus card by card through the row holding focus,
  * or else the one on screen whose middle is nearest the middle of the screen.
@@ -97,6 +98,10 @@ export default () => ({
     /** The gaps between neighbouring cards, where the drag handles sit. */
     grips: [],
 
+    /** One dot per card while the row overflows, and the card the row stands at. */
+    dotCount: 0,
+    activeIndex: 0,
+
     frame: null,
     dragStart: null,
     samples: [],
@@ -174,6 +179,10 @@ export default () => ({
         this.atStart = track.scrollLeft <= tolerance;
         this.atEnd = track.scrollLeft >= max - tolerance;
         this.grips = this.overflowing ? this.measureGrips() : [];
+
+        const items = this.items();
+        this.dotCount = this.overflowing ? items.length : 0;
+        this.activeIndex = this.atEnd ? items.length - 1 : this.nearestIndex(track, items);
 
         // The edge shadows are cast only across the cards, so they have to
         // match the card height rather than the whole component. Cards
@@ -295,17 +304,45 @@ export default () => ({
     },
 
     nearestSnap(track, left) {
-        const max = track.scrollWidth - track.clientWidth;
-        const padding = parseFloat(getComputedStyle(track).scrollPaddingLeft) || 0;
         // The end of the row is a resting point too, since the last cards
         // cannot be scrolled to the start.
-        const positions = this.items()
-            .map((item) => Math.min(max, Math.max(0, item.offsetLeft - padding)))
-            .concat(max);
+        const positions = this.snapPositions(track, this.items()).concat(track.scrollWidth - track.clientWidth);
 
         return positions.reduce((nearest, position) => (
             Math.abs(position - left) < Math.abs(nearest - left) ? position : nearest
         ));
+    },
+
+    /** Where the row rests with each item at its start, clamped to what it can scroll. */
+    snapPositions(track, items) {
+        const max = track.scrollWidth - track.clientWidth;
+        const padding = parseFloat(getComputedStyle(track).scrollPaddingLeft) || 0;
+
+        return items.map((item) => Math.min(max, Math.max(0, item.offsetLeft - padding)));
+    },
+
+    /** The item whose resting point is nearest the current scroll. */
+    nearestIndex(track, items) {
+        const positions = this.snapPositions(track, items);
+        let nearest = 0;
+
+        positions.forEach((position, index) => {
+            if (Math.abs(position - track.scrollLeft) < Math.abs(positions[nearest] - track.scrollLeft)) {
+                nearest = index;
+            }
+        });
+
+        return nearest;
+    },
+
+    /** Scrolls the row to the card of a clicked dot. */
+    goTo(index) {
+        const track = this.$refs.track;
+        const position = this.snapPositions(track, this.items())[index];
+
+        if (position !== undefined) {
+            track.scrollTo({ left: position, behavior: 'smooth' });
+        }
     },
 
     /**

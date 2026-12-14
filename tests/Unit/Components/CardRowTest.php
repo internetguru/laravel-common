@@ -22,6 +22,8 @@ class CardRowTest extends TestCase
         $html->assertSee('aria-label="' . __('ig-common::layouts.card_row.next') . '"', false);
         $html->assertSee('x-for="grip in grips"', false);
         $html->assertSee('fa-ellipsis-vertical', false);
+        $html->assertSee('x-for="dot in dotCount"', false);
+        $html->assertSee('x-on:click="goTo(dot - 1)"', false);
         $html->assertSee('Cards');
     }
 
@@ -41,6 +43,7 @@ class CardRowTest extends TestCase
         $html->assertDontSee('x-ref="track"', false);
         $html->assertDontSee('card-row-nav', false);
         $html->assertDontSee('card-row-grip', false);
+        $html->assertDontSee('card-row-dot', false);
     }
 
     public function test_the_size_and_centered_props_add_their_modifiers()
