@@ -311,4 +311,17 @@ class AssociationHistoryTest extends TestCase
         $this->assertSame(2, substr_count($html, '&lt;img src=x&gt;'));
         $this->assertSame(2, substr_count($html, '&lt;b&gt;bold&lt;/b&gt;'));
     }
+
+    public function test_values_are_cut_at_the_given_limit(): void
+    {
+        $model = AssociationHistoryTestModel::create(['name' => null]);
+        $name = '<b>' . str_repeat('a', 60);
+        $model->update(['name' => $name]);
+
+        $cut = (string) $this->blade('<x-ig::association-history :model="$model" />', ['model' => $model->fresh()]);
+        $whole = (string) $this->blade('<x-ig::association-history :model="$model" :value-limit="255" />', ['model' => $model->fresh()]);
+
+        $this->assertStringContainsString('&lt;b&gt;' . str_repeat('a', 37) . '...', $cut);
+        $this->assertStringContainsString(e($name), $whole);
+    }
 }

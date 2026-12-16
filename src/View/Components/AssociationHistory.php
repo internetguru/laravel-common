@@ -25,7 +25,7 @@ class AssociationHistory extends Component
      */
     private array $resolvedLabels = [];
 
-    public function __construct(Model $model, int $limit = 10)
+    public function __construct(Model $model, int $limit = 10, public int $valueLimit = 40)
     {
         // Newest first; the key breaks ties between entries written within the
         // same second (a single update writes all its entries at once).
