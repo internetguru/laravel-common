@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `x-ig::association-history` takes `:value-limit`, the number of characters after which it cuts a listed value (40 by default).
+
 ## [12.2.1] - 2026-12-16
 
 ### Security

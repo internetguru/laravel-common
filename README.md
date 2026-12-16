@@ -1248,6 +1248,8 @@ The types `info`, `success`, `warning` and `danger` each get an icon (circle-inf
     <x-ig::association-history :model="$reservation" />
     ```
 
+    Values are cut after 40 characters; `:value-limit="255"` shows longer ones.
+
     Optional `:limit` attribute (default `10`) controls how many entries are loaded.
 
 The component derives the "new value" for each entry from the current model state and automatically reads the `created_by` field (override via `$associationHistoryCreatedBy`) to prepend a creation entry.
