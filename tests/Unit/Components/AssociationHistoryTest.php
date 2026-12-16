@@ -296,4 +296,19 @@ class AssociationHistoryTest extends TestCase
         $this->assertSame('98', $entry->column_prev_value_translated);
         $this->assertSame('99', $entry->new_value_translated);
     }
+
+    public function test_values_are_escaped_whether_added_changed_or_removed(): void
+    {
+        $model = AssociationHistoryTestModel::create(['name' => null]);
+        foreach (['<img src=x>', '<b>bold</b>', null] as $name) {
+            $model->update(['name' => $name]);
+        }
+
+        $html = (string) $this->blade('<x-ig::association-history :model="$model" />', ['model' => $model->fresh()]);
+
+        $this->assertStringNotContainsString('<img', $html);
+        $this->assertStringNotContainsString('<b>', $html);
+        $this->assertSame(2, substr_count($html, '&lt;img src=x&gt;'));
+        $this->assertSame(2, substr_count($html, '&lt;b&gt;bold&lt;/b&gt;'));
+    }
 }

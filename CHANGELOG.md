@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [Unreleased]
+
+### Security
+
+- `x-ig::association-history` escapes the values it lists, so HTML typed into a tracked field, such as a name or a note, shows as text instead of running in the page.
+
 ## [12.2.0] - 2026-12-13
 
 _Stable release based on [12.2.0-rc.1]._
