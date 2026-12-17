@@ -6,7 +6,7 @@ import tagCloud from './tag-cloud';
 import registerLivewireErrorHandling from './livewire-error-handling';
 import registerDatePlaceholders from './date-placeholder';
 import watch from './watch';
-import pageWatch from './page-watch';
+import pageWatch, { ownChange } from './page-watch';
 import fitToasts from './fit-toasts';
 import { addWatchMethods, allowReload, checkAll as checkWatchers, isWatchRequest } from './watch-clock';
 
@@ -21,8 +21,8 @@ document.addEventListener('alpine:init', () => {
     Alpine.data('igPageWatch', pageWatch);
 });
 
-// The watch clock for apps: skip background checks in their error hooks, add background calls, allow a reload, check now
-window.igWatch = { isWatchRequest, addWatchMethods, allowReload, checkAll: checkWatchers };
+// The watch clock for apps: skip background checks in their error hooks, add background calls, allow a reload, check now, save without news
+window.igWatch = { isWatchRequest, addWatchMethods, allowReload, checkAll: checkWatchers, ownChange };
 
 registerLivewireErrorHandling();
 registerDatePlaceholders();

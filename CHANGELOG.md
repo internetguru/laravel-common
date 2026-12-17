@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `window.igWatch.ownChange(action)` runs a change the page makes itself outside Livewire, such as a field saved by `fetch`, so that `x-ig::page-watch` does not report it as a change in the background.
+
 ## [12.4.0] - 2026-12-16
 
 _Stable release based on [12.4.0-rc.1]._

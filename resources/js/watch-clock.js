@@ -69,6 +69,16 @@ function endAction() {
     }
 }
 
+// Holds the checks while the user's own action runs outside Livewire, and runs a held one after it
+export async function holdChecksDuring(action) {
+    runningActions++;
+    try {
+        return await action();
+    } finally {
+        endAction();
+    }
+}
+
 async function run(watcher) {
     if (stopped || !navigator.onLine || !watchers.has(watcher) || holdCheck()) {
         return;
