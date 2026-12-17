@@ -41,8 +41,8 @@ class WatchedPage
     }
 
     /**
-     * What the notice and the flash after a reload say instead of the default text: a text,
-     * or a static callable with scalar arguments, called when the change is found.
+     * What the toast after a reload says instead of the default text: a text, or a static
+     * callable with scalar arguments, called at the reload.
      *
      * @param  string|array{0: class-string, 1: string, 2?: list<scalar|null>}  $message
      */

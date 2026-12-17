@@ -11,7 +11,7 @@ use Livewire\Component;
 
 /**
  * Watches a page not drawn by one Livewire component. On a change, the browser reloads
- * the page when nobody would notice, and shows a notice with a Reload button otherwise.
+ * the page unless that would lose an edit, and shows a notice with a Reload button otherwise.
  */
 class PageWatch extends Component
 {
@@ -45,16 +45,13 @@ class PageWatch extends Component
         $this->url = request()->fullUrl();
     }
 
-    /** @return array{changed: bool, message: ?string} */
+    /** @return array{changed: bool, fingerprint: string} */
     #[Renderless]
     public function watchCheck(): array
     {
-        $changed = WatchedPage::currentFingerprint($this->sources) !== $this->fingerprint;
+        $fingerprint = WatchedPage::currentFingerprint($this->sources);
 
-        return [
-            'changed' => $changed,
-            'message' => $changed && $this->message !== null ? WatchedPage::resolveMessage($this->message) : null,
-        ];
+        return ['changed' => $fingerprint !== $this->fingerprint, 'fingerprint' => $fingerprint];
     }
 
     public function watchReload(): void
