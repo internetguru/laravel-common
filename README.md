@@ -1360,11 +1360,11 @@ Livewire.hook('request', ({ payload, fail }) => {
 
 A push or any other script can ask every watcher to check at once with `window.dispatchEvent(new Event('ig-watch:check'))`. When the watching stops, `ig-watch:stopped` is dispatched on `window`, so an application's own background timer can stop too: on a found page change shown with Reload, and on a refused check. A found change the watcher reloads on its own dispatches nothing, so the page changes only once; the reload ends the timers.
 
-When the user asked for fresh data, e.g. with a refresh button, call `window.igWatch.allowReload(20)`: for that many seconds a change the page watcher finds reloads the page even when it is scrolled, as long as nothing is being edited.
+No check runs while the user's own action does: a Livewire request, or a page being left by a form or a redirect. What such a check would find is the user's own doing, so a payment just accepted is not announced as a change before its redirect. If the user stays, the watchers check once the action ends. After a form or a redirect that led nowhere, such as a download, they stay quiet for 30 s and then check at their usual time.
 
 An application's own background calls (e.g. a sync status) can fail as quietly: register their method names with `window.igWatch.addWatchMethods('syncStatus')`. Use names distinctive enough not to match a user action, since the rule holds for every component on the page. A typed value that rides along with a check, also of another component, counts with it, so its failure is quiet and retried.
 
-A watched page whose sources cannot be rebuilt the same way in a later request (e.g. a model loaded with a partial `select`) would look changed on every check. The page watcher then reloads once and shows the notice instead of reloading again.
+A watched page whose sources cannot be rebuilt the same way in a later request (e.g. a model loaded with a partial `select`) would look changed on every check. The page watcher then reloads once and shows the notice instead of reloading again for the same change, or after three reloads in a row that each found another one.
 
 ### WatchesForChanges Trait
 
@@ -1420,7 +1420,8 @@ It renders nothing on a page that registered nothing.
 
 - A source must be rebuildable in a later request, so a model (by class, key and `updated_at`) or a static `[Class::class, 'method', [scalar arguments]]` callable. A closure is refused, and a deleted model counts as a change.
 - A model implementing `InternetGuru\LaravelCommon\Contracts\HasPageFingerprint` adds `pageFingerprint()`, for a state that changes with time alone and leaves `updated_at` as it is.
-- On a change, the page reloads only if nothing is being edited (no unsaved field, open modal or dropdown, selected text, or pending Livewire change), and the page is scrolled to the top; for a while after the user asked for fresh data (`window.igWatch.allowReload(seconds)`, e.g. from a refresh button), it reloads even when scrolled. After the reload, the message (or the default "This page was updated.") is flashed as an info toast. Otherwise the message (or the default "This page changed in the background.") stays with a Reload button and watching stops; only Reload updates the page.
+- On a change, the page reloads unless something is being edited (an unsaved field, open modal or dropdown, selected text, or pending Livewire change). It returns to the same scroll position with the same `<details>` open, and the message (or the default "This page was updated.") is flashed as an info toast.
+- Over an edit, "This page changed in the background." stays with a Reload button instead and watching stops; only Reload updates the page.
 
 ## Traits
 

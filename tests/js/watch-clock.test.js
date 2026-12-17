@@ -66,6 +66,32 @@ function setProperty(target, name, value) {
     Object.defineProperty(target, name, { value, configurable: true });
 }
 
+// Livewire's request interceptors, fired by the test in the order Livewire fires them
+function fakeLivewire() {
+    const interceptors = [];
+    window.Livewire = { interceptRequest: (handler) => interceptors.push(handler) };
+    return {
+        send(method) {
+            const body = JSON.stringify({ components: [{ calls: [{ method }] }] });
+            const callbacks = {};
+            const hooks = Object.fromEntries(['onSend', 'onResponse', 'onSuccess', 'onRedirect', 'onFailure', 'onError', 'onFinish']
+                .map((name) => [name, (callback) => (callbacks[name] ??= []).push(callback)]));
+            const controller = new AbortController();
+            interceptors.forEach((interceptor) => interceptor({ request: { options: { body }, controller }, ...hooks }));
+            const fire = (name, argument) => callbacks[name]?.forEach((callback) => callback(argument));
+            fire('onSend');
+            return {
+                fire,
+                cancel: () => controller.abort(),
+                succeed(effects = {}) {
+                    fire('onSuccess', { json: { components: [{ effects }] } });
+                    fire('onFinish');
+                },
+            };
+        },
+    };
+}
+
 beforeEach(async () => {
     vi.useFakeTimers({ now: START });
     vi.spyOn(Math, 'random').mockReturnValue(0);
@@ -83,6 +109,8 @@ afterEach(() => {
     document.body.innerHTML = '';
     sessionStorage.clear();
     setProperty(window, 'scrollY', 0);
+    delete document.readyState;
+    delete window.Livewire;
     delete document.hidden;
     delete navigator.onLine;
     vi.useRealTimers();
@@ -269,21 +297,16 @@ describe('refusing', () => {
     });
 
     it('treats a redirect answering a background check as a refusal', async () => {
-        let intercept;
-        window.Livewire = { interceptRequest: (handler) => (intercept = handler) };
+        const livewire = fakeLivewire();
         watch();
-        let onResponse;
-        let onRedirect;
-        const body = JSON.stringify({ components: [{ calls: [{ method: 'watchCheck' }] }] });
-        intercept({ request: { options: { body } }, onResponse: (cb) => (onResponse = cb), onRedirect: (cb) => (onRedirect = cb) });
+        const request = livewire.send('watchCheck');
 
         const preventDefault = vi.fn();
-        onResponse({ response: { redirected: true } });
-        onRedirect({ preventDefault });
+        request.fire('onResponse', { response: { redirected: true } });
+        request.fire('onRedirect', { preventDefault });
 
         expect(preventDefault).toHaveBeenCalled();
         expect(reloaded()).toBe(true);
-        delete window.Livewire;
     });
 
     it('reloads again once a check after its own reload succeeded', async () => {
@@ -513,11 +536,11 @@ describe('reloading unnoticed', () => {
         expect(clock.canReloadUnnoticed()).toBe(true);
     });
 
-    it('waits for the view at the top of the page', () => {
+    it('reloads a page being read further down', () => {
         watch();
         setProperty(window, 'scrollY', 200);
 
-        expect(clock.canReloadUnnoticed()).toBe(false);
+        expect(clock.canReloadUnnoticed()).toBe(true);
     });
 
     it.each([
@@ -570,22 +593,6 @@ describe('reloading unnoticed', () => {
         field.value = '2026-11-15T09:30';
         expect(clock.isEditing()).toBe(true);
     });
-
-    it('may reload a scrolled page for a while after the user asked for fresh data, but never over an edit', async () => {
-        watch();
-        setProperty(window, 'scrollY', 200);
-
-        clock.allowReload(20);
-        expect(clock.canReloadUnnoticed()).toBe(true);
-
-        const field = Object.assign(document.createElement('input'), { defaultValue: 'a', value: 'b' });
-        document.body.append(field);
-        expect(clock.canReloadUnnoticed()).toBe(false);
-        field.remove();
-
-        await vi.advanceTimersByTimeAsync(20_000);
-        expect(clock.canReloadUnnoticed()).toBe(false);
-    });
 });
 
 describe('watch requests', () => {
@@ -607,10 +614,17 @@ describe('watch requests', () => {
 });
 
 describe('page watch', () => {
-    function watchPage(changed = true) {
+    const RELOADED_KEY = 'ig-page-watch-reloaded';
+    const record = () => JSON.parse(sessionStorage.getItem(RELOADED_KEY));
+
+    beforeEach(() => {
+        window.scrollTo = vi.fn();
+    });
+
+    function watchPage({ changed = true, fingerprint = 'f1' } = {}) {
         const component = pageWatch({ interval: 15, messages: MESSAGES });
         component.$wire = {
-            watchCheck: vi.fn(async () => ({ changed, message: 'Changed' })),
+            watchCheck: vi.fn(async () => ({ changed, fingerprint })),
             watchReload: vi.fn(),
         };
         component.init();
@@ -623,8 +637,20 @@ describe('page watch', () => {
         await flush();
     }
 
+    function type() {
+        const field = Object.assign(document.createElement('input'), { defaultValue: 'a', value: 'b' });
+        document.body.append(field);
+        return field;
+    }
+
+    function storeReload(values = {}) {
+        sessionStorage.setItem(RELOADED_KEY, JSON.stringify({
+            path: window.location.pathname, at: Date.now(), fingerprint: 'f1', count: 1, view: { scrollY: 0, sections: [] }, ...values,
+        }));
+    }
+
     it('leaves an unchanged page alone and keeps watching', async () => {
-        const wire = watchPage(false);
+        const wire = watchPage({ changed: false });
 
         await checkNow();
         await vi.advanceTimersByTimeAsync(15_000);
@@ -634,10 +660,11 @@ describe('page watch', () => {
         expect(notice()).toBeNull();
     });
 
-    it('reloads a changed page nobody would notice and stops watching, without announcing the stop', async () => {
+    it.each([0, 200])('reloads a changed page scrolled to %i and stops watching, without announcing the stop', async (scrollY) => {
         const stopped = vi.fn();
         window.addEventListener('ig-watch:stopped', stopped);
         const wire = watchPage();
+        setProperty(window, 'scrollY', scrollY);
 
         await checkNow();
         await vi.advanceTimersByTimeAsync(60_000);
@@ -646,55 +673,187 @@ describe('page watch', () => {
         expect(wire.watchCheck).toHaveBeenCalledTimes(1);
         expect(stopped).not.toHaveBeenCalled();
         expect(notice()).toBeNull();
+        expect(record().view.scrollY).toBe(scrollY);
         window.removeEventListener('ig-watch:stopped', stopped);
     });
 
-    it('shows a notice with Reload instead while the user reads further down, and announces the stop', async () => {
+    it('shows a notice with Reload instead over an edit, and announces the stop', async () => {
         const stopped = vi.fn();
         window.addEventListener('ig-watch:stopped', stopped);
         const wire = watchPage();
-        setProperty(window, 'scrollY', 200);
+        type();
 
         await checkNow();
 
         expect(stopped).toHaveBeenCalledTimes(1);
         window.removeEventListener('ig-watch:stopped', stopped);
         expect(wire.watchReload).not.toHaveBeenCalled();
-        expect(notice().textContent).toContain('Changed');
+        expect(notice().textContent).toContain('Stale');
         notice().querySelector('.toast-body button').click();
         expect(wire.watchReload).toHaveBeenCalledTimes(1);
     });
 
-    it('reloads a scrolled page right after the user asked for fresh data', async () => {
+    it('offers the reload again when it fails', async () => {
         const wire = watchPage();
-        setProperty(window, 'scrollY', 200);
-        clock.allowReload(20);
+        wire.watchReload.mockRejectedValueOnce({ status: 500 });
+
+        await checkNow();
+
+        expect(record()).toBeNull();
+        expect(notice().textContent).toContain('Stale');
+        notice().querySelector('.toast-body button').click();
+        expect(wire.watchReload).toHaveBeenCalledTimes(2);
+    });
+
+    it('returns to the same place with the same sections open, also when the change added one', () => {
+        const section = (summary, open) => `<details ${open ? 'open' : ''}><summary>${summary}</summary></details>`;
+        storeReload({ view: { scrollY: 340, sections: [['Order', true], ['History', false]] } });
+        document.body.insertAdjacentHTML('beforeend', section('New', false) + section('Order', false) + section('History', true));
+
+        watchPage();
+
+        expect([...document.querySelectorAll('details')].map((details) => details.open)).toEqual([false, true, false]);
+        expect(window.scrollTo).toHaveBeenCalledWith({ top: 340, behavior: 'instant' });
+    });
+
+    it('scrolls again once the page has loaded, unless the user scrolled meanwhile', () => {
+        setProperty(document, 'readyState', 'interactive');
+        storeReload({ view: { scrollY: 340, sections: [] } });
+        watchPage();
+        window.dispatchEvent(new Event('load'));
+        expect(window.scrollTo).toHaveBeenCalledTimes(2);
+
+        storeReload({ view: { scrollY: 340, sections: [] } });
+        watchPage();
+        setProperty(window, 'scrollY', 50);
+        window.dispatchEvent(new Event('load'));
+        expect(window.scrollTo).toHaveBeenCalledTimes(3);
+    });
+
+    it.each([
+        ['of another page', { path: '/elsewhere' }],
+        ['of a reload that never happened', { at: START - 60_000 }],
+    ])('ignores a record %s', async (_, values) => {
+        storeReload(values);
+        const wire = watchPage();
+
+        await checkNow();
+
+        expect(window.scrollTo).not.toHaveBeenCalled();
+        expect(wire.watchReload).toHaveBeenCalledTimes(1);
+    });
+
+    it('reloads again for another change right after its own reload', async () => {
+        storeReload();
+        const wire = watchPage({ fingerprint: 'f2' });
 
         await checkNow();
 
         expect(wire.watchReload).toHaveBeenCalledTimes(1);
+        expect(record()).toMatchObject({ fingerprint: 'f2', count: 2 });
     });
 
-    it('shows the default changed text when the page has no message of its own', async () => {
-        const component = pageWatch({ interval: 15, messages: MESSAGES });
-        component.$wire = { watchCheck: vi.fn(async () => ({ changed: true, message: null })), watchReload: vi.fn() };
-        component.init();
-        handles.push(component.watcher);
-        setProperty(window, 'scrollY', 200);
-
-        await checkNow();
-
-        expect(notice().textContent).toContain('Stale');
-    });
-
-    it('shows a notice rather than reload again right after its own reload', async () => {
-        sessionStorage.setItem('ig-page-watch-reloaded', window.location.href);
+    it.each([
+        ['finds the same change', { fingerprint: 'f1' }],
+        ['was the third in a row', { fingerprint: 'f0', count: 3 }],
+    ])('shows a notice rather than reload again when its own reload %s', async (_, values) => {
+        storeReload(values);
         const wire = watchPage();
 
         await checkNow();
 
         expect(wire.watchReload).not.toHaveBeenCalled();
-        expect(notice().textContent).toContain('Changed');
+        expect(notice().textContent).toContain('Stale');
+    });
+
+    describe('while the user acts', () => {
+        it('says nothing about a change found during an action that leads to another page', async () => {
+            const livewire = fakeLivewire();
+            const wire = watchPage();
+            const action = livewire.send('processCheckout');
+
+            await checkNow();
+            action.succeed({ redirect: '/' });
+            await checkNow();
+            await vi.advanceTimersByTimeAsync(20_000);
+
+            expect(wire.watchReload).not.toHaveBeenCalled();
+            expect(notice()).toBeNull();
+        });
+
+        it('drops a change whose check was already under way', async () => {
+            const livewire = fakeLivewire();
+            const wire = watchPage();
+            let answer;
+            wire.watchCheck.mockImplementation(() => new Promise((resolve) => (answer = resolve)));
+
+            await checkNow();
+            livewire.send('processCheckout').succeed({ redirect: '/' });
+            answer({ changed: true, fingerprint: 'f1' });
+            await flush();
+
+            expect(wire.watchReload).not.toHaveBeenCalled();
+            expect(notice()).toBeNull();
+        });
+
+        it.each([
+            ['finishes', (action) => action.succeed()],
+            ['is cancelled', (action) => action.cancel()],
+            ['fails', (action) => {
+                action.fire('onFailure', {});
+                action.fire('onFinish');
+            }],
+        ])('checks once the action %s and the user stays', async (_, end) => {
+            const livewire = fakeLivewire();
+            const wire = watchPage();
+            const action = livewire.send('save');
+            await checkNow();
+            expect(wire.watchCheck).not.toHaveBeenCalled();
+
+            end(action);
+            await vi.advanceTimersByTimeAsync(1_000);
+
+            expect(wire.watchReload).toHaveBeenCalledTimes(1);
+        });
+
+        it('does not take background calls for an action', async () => {
+            const livewire = fakeLivewire();
+            const wire = watchPage();
+            livewire.send('watchCheck');
+
+            await checkNow();
+
+            expect(wire.watchReload).toHaveBeenCalledTimes(1);
+        });
+
+        it('stays quiet while a plain form is sent, and watches again if the user is still there', async () => {
+            const wire = watchPage();
+            const form = document.createElement('form');
+            document.body.append(form);
+            form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+
+            await checkNow();
+            expect(wire.watchCheck).not.toHaveBeenCalled();
+
+            await vi.advanceTimersByTimeAsync(45_000);
+            expect(wire.watchReload).toHaveBeenCalledTimes(1);
+        });
+
+        it.each([
+            ['a script handles', (form) => form.addEventListener('submit', (event) => event.preventDefault())],
+            ['opens another tab', (form) => form.setAttribute('target', '_blank')],
+            ['closes a dialog', (form) => form.setAttribute('method', 'dialog')],
+        ])('keeps watching after a form %s', async (_, prepare) => {
+            const wire = watchPage();
+            const form = document.createElement('form');
+            prepare(form);
+            document.body.append(form);
+            form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+
+            await checkNow();
+
+            expect(wire.watchReload).toHaveBeenCalledTimes(1);
+        });
     });
 });
 
