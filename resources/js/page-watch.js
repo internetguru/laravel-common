@@ -1,12 +1,52 @@
-import { canReloadUnnoticed, registerWatcher, showStale, storage } from './watch-clock';
+import { canReloadUnnoticed, holdCheck, registerWatcher, showStale, storage } from './watch-clock';
 
 const RELOADED_KEY = 'ig-page-watch-reloaded';
+// Reloads in a row, each finding another change in its first check; more look like a source that never settles
+const MAX_RELOADS = 3;
+// An older record is of a reload that never happened
+const RECORD_MS = 30000;
 
-// Watches a whole page (x-ig::page-watch): reloads a change nobody would notice, otherwise only says so
+const summaryOf = (details) => details.querySelector('summary')?.textContent.trim() ?? '';
+
+const currentView = () => ({
+    scrollY: window.scrollY,
+    sections: [...document.querySelectorAll('details')].map((details) => [summaryOf(details), details.open]),
+});
+
+// Sections go first, since they change the height; they match by heading, as the change may add or remove some
+function restoreView({ scrollY, sections }) {
+    const unmatched = [...document.querySelectorAll('details')];
+    sections.forEach(([summary, open]) => {
+        const index = unmatched.findIndex((details) => summaryOf(details) === summary);
+        if (index !== -1) {
+            unmatched.splice(index, 1)[0].open = open;
+        }
+    });
+    const scroll = () => window.scrollTo({ top: scrollY, behavior: 'instant' });
+    scroll();
+    const reached = window.scrollY;
+    // Images and styles still loading may have left the page too short
+    if (document.readyState !== 'complete') {
+        window.addEventListener('load', () => window.scrollY === reached && scroll(), { once: true });
+    }
+}
+
+function takeReload() {
+    try {
+        const record = JSON.parse(storage.take(RELOADED_KEY));
+        return record?.path === window.location.pathname && Date.now() - record.at < RECORD_MS ? record : null;
+    } catch {
+        return null;
+    }
+}
+
+// Watches a whole page (x-ig::page-watch): reloads a change unless that would lose an edit, which only gets a notice
 export default ({ interval = 15, messages = {} } = {}) => ({
     init() {
-        // A change found right after the watcher reloaded means a source never matches; don't loop
-        this.justReloaded = storage.take(RELOADED_KEY) === window.location.href;
+        this.lastReload = takeReload();
+        if (this.lastReload) {
+            restoreView(this.lastReload.view);
+        }
         this.watcher = registerWatcher({
             interval,
             messages,
@@ -19,20 +59,40 @@ export default ({ interval = 15, messages = {} } = {}) => ({
     },
 
     async check() {
-        const { changed, message } = await this.$wire.watchCheck();
-        const justReloaded = this.justReloaded;
-        this.justReloaded = false;
+        const { changed, fingerprint } = await this.$wire.watchCheck();
+        if (holdCheck()) {
+            return;
+        }
+        const last = this.lastReload;
+        this.lastReload = null;
         if (!changed) {
             return;
         }
         this.watcher.stop();
+        // The reload showed this very state already, so a source never matches; don't loop
+        const loops = last !== null && (last.fingerprint === fingerprint || last.count >= MAX_RELOADS);
         // The reload ends the page's own timers; announcing the stop first would change the page twice
-        if (!justReloaded && canReloadUnnoticed()) {
-            storage.put(RELOADED_KEY, window.location.href);
-            this.$wire.watchReload();
+        if (!loops && canReloadUnnoticed()) {
+            this.reload(fingerprint, (last?.count ?? 0) + 1);
             return;
         }
+        this.offerReload(fingerprint);
+    },
+
+    offerReload(fingerprint) {
         window.dispatchEvent(new Event('ig-watch:stopped'));
-        showStale(message ?? undefined, () => this.$wire.watchReload());
+        showStale(undefined, () => this.reload(fingerprint, 1));
+    },
+
+    async reload(fingerprint, count) {
+        storage.put(RELOADED_KEY, JSON.stringify({
+            path: window.location.pathname, at: Date.now(), fingerprint, count, view: currentView(),
+        }));
+        try {
+            await this.$wire.watchReload();
+        } catch {
+            storage.remove(RELOADED_KEY);
+            this.offerReload(fingerprint);
+        }
     },
 });

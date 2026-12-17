@@ -52,7 +52,7 @@ class PageWatchTest extends TestCase
 
         Livewire::test(PageWatch::class, $this->watchOf($order))
             ->call('watchCheck')
-            ->assertReturned(['changed' => false, 'message' => null]);
+            ->assertReturned(fn (array $result) => $result['changed'] === false);
     }
 
     public function test_an_updated_model_counts_as_a_change()
@@ -63,7 +63,7 @@ class PageWatchTest extends TestCase
         $this->travel(1)->minute();
         $order->update(['status' => 'paid']);
 
-        $component->call('watchCheck')->assertReturned(fn (array $result) => $result['changed'] === true && $result['message'] === null);
+        $component->call('watchCheck')->assertReturned(fn (array $result) => $result['changed'] === true);
     }
 
     public function test_a_change_made_after_the_page_rendered_but_before_the_watcher_mounted_counts()
@@ -109,20 +109,34 @@ class PageWatchTest extends TestCase
         $component->call('watchCheck')->assertReturned(fn (array $result) => $result['changed'] === true);
     }
 
-    public function test_a_callable_message_is_read_when_the_change_is_found()
+    public function test_a_callable_message_is_read_at_the_reload()
     {
         $order = WatchedOrder::create(['status' => 'unpaid']);
-        $component = Livewire::test(PageWatch::class, [...$this->watchOf($order), 'message' => (function () {
-            WatchedPage::message([WatchedClock::class, 'read', ['said ']]);
-
-            return app(WatchedPage::class)->customMessage();
-        })()]);
+        $watch = $this->watchOf($order);
+        WatchedPage::message([WatchedClock::class, 'read', ['said ']]);
+        $component = Livewire::test(PageWatch::class, [...$watch, 'message' => app(WatchedPage::class)->customMessage()]);
 
         WatchedClock::$value = 'later';
-        $this->travel(1)->minute();
-        $order->update(['status' => 'paid']);
+        $component->call('watchReload');
 
-        $component->call('watchCheck')->assertReturned(fn (array $result) => $result['message'] === 'said later');
+        $this->assertSame('said later', session('info'));
+    }
+
+    public function test_a_check_tells_one_change_from_the_next()
+    {
+        $component = Livewire::test(PageWatch::class, $this->watchOf([WatchedClock::class, 'read', ['x']]));
+        $fingerprints = [];
+        foreach (['b', 'b', 'c'] as $value) {
+            WatchedClock::$value = $value;
+            $component->call('watchCheck')->assertReturned(function (array $result) use (&$fingerprints) {
+                $fingerprints[] = $result['fingerprint'];
+
+                return $result['changed'];
+            });
+        }
+
+        $this->assertSame($fingerprints[0], $fingerprints[1]);
+        $this->assertNotSame($fingerprints[1], $fingerprints[2]);
     }
 
     public function test_a_closure_cannot_be_watched()

@@ -7,6 +7,8 @@ const CHECK_TIMEOUT_MS = 30000;
 const OFFLINE_DELAY_MS = 2000;
 const LOST_AFTER_FAILURES = 3;
 const AUTO_CLOSE_MS = 8000;
+// How long a page being left stays quiet; a download or a failed navigation leaves the user on it
+const LEAVING_MS = 30000;
 // Signed out, no access, record gone, page expired: the reload lets the server show which
 const REFUSED = new Set([401, 403, 404, 410, 419]);
 const RELOADED_KEY = 'ig-watch-reloaded';
@@ -21,7 +23,9 @@ let timer = null;
 let stopped = false;
 let permanentNotice = false;
 let lastCheckAll = 0;
-let reloadAllowedUntil = 0;
+let runningActions = 0;
+let leavingUntil = 0;
+let checkHeld = false;
 let toast = null;
 const autoClosingToasts = {};
 let connectionLost = false;
@@ -44,8 +48,29 @@ function schedule(watcher) {
     watcher.nextAt = alignedTime(delayFor(watcher));
 }
 
+// The user's own action runs or the page is being left: what a check finds now is the user's own doing
+const isUserActing = () => runningActions > 0 || Date.now() < leavingUntil;
+
+// Puts a check off until the user's action ends; a page left by then needs none
+export function holdCheck() {
+    checkHeld = isUserActing();
+    return checkHeld;
+}
+
+function leave() {
+    leavingUntil = Date.now() + LEAVING_MS;
+}
+
+function endAction() {
+    runningActions--;
+    if (checkHeld && !isUserActing()) {
+        checkHeld = false;
+        checkAll();
+    }
+}
+
 async function run(watcher) {
-    if (stopped || !navigator.onLine || !watchers.has(watcher)) {
+    if (stopped || !navigator.onLine || !watchers.has(watcher) || holdCheck()) {
         return;
     }
     if (watcher.busy) {
@@ -351,6 +376,42 @@ function onVisibilityChange() {
     }
 }
 
+// Counts the user's Livewire requests, and notices one that leads to another page
+function followActions(Livewire) {
+    Livewire.interceptRequest(({ request, onSend, onSuccess, onRedirect, onFailure, onError, onFinish }) => {
+        let running = false;
+        const end = () => {
+            if (running) {
+                running = false;
+                endAction();
+            }
+        };
+        onSend(() => {
+            running = !isWatchRequest(request.options?.body);
+            runningActions += running ? 1 : 0;
+            // Livewire fires no hook for a cancelled request
+            request.controller?.signal.addEventListener('abort', end, { once: true });
+        });
+        onRedirect(() => running && leave());
+        // Livewire finishes the request before it follows a component's redirect, so look ahead
+        onSuccess(({ json }) => {
+            if (running && json?.components?.some(({ effects }) => effects?.redirect)) {
+                leave();
+            }
+        });
+        [onFailure, onError, onFinish].forEach((on) => on(end));
+    });
+}
+
+// A plain form leaves the page without Livewire; by the time it bubbles here, a script has stopped it or not
+function onSubmit(event) {
+    const form = event.target;
+    const target = event.submitter?.getAttribute('formtarget') ?? form.getAttribute('target');
+    if (!event.defaultPrevented && target !== '_blank' && form.getAttribute('method') !== 'dialog') {
+        leave();
+    }
+}
+
 // An HTTP redirect answering a background check is a refusal; a component's own redirect is followed
 function refuseOnRedirect(Livewire) {
     Livewire.interceptRequest(({ request, onResponse, onRedirect }) => {
@@ -373,6 +434,7 @@ function start() {
     if (!interceptorAdded && window.Livewire?.interceptRequest) {
         interceptorAdded = true;
         refuseOnRedirect(window.Livewire);
+        followActions(window.Livewire);
     }
     if (timer) {
         return;
@@ -380,12 +442,18 @@ function start() {
     timer = setInterval(tick, TICK_MS);
     document.addEventListener('visibilitychange', onVisibilityChange);
     window.addEventListener('focus', checkOnReturn);
-    window.addEventListener('pageshow', (event) => event.persisted && checkOnReturn());
+    window.addEventListener('pageshow', (event) => {
+        if (event.persisted) {
+            leavingUntil = 0;
+            checkOnReturn();
+        }
+    });
     window.addEventListener('ig-watch:check', () => checkAll());
     document.addEventListener('livewire:navigated', () => {
         permanentNotice = false;
         connectionLost = false;
         reloadWhenOnline = false;
+        leavingUntil = 0;
         hideToast();
     });
 }
@@ -408,6 +476,7 @@ window.igWatchConnectivity?.abort();
 window.igWatchConnectivity = new AbortController();
 window.addEventListener('online', onOnline, { signal: window.igWatchConnectivity.signal });
 window.addEventListener('offline', onOffline, { signal: window.igWatchConnectivity.signal });
+window.addEventListener('submit', onSubmit, { signal: window.igWatchConnectivity.signal });
 
 // A page that announces it everywhere and loads offline says so at once
 function showIfLoadedOffline() {
@@ -556,15 +625,8 @@ export function wouldDisturb(root) {
         .some(isFieldDirty);
 }
 
-// Safe to reload on its own: nobody editing, and the view at the top
-export function canReloadUnnoticed() {
-    if (isEditing()) {
-        return false;
-    }
-    return Date.now() < reloadAllowedUntil || window.scrollY === 0;
-}
+// Safe to reload on its own: nothing the user is in the middle of would be lost
+export const canReloadUnnoticed = () => !isEditing();
 
-// The user asked for fresh data (e.g. a refresh button): a change found soon after may reload even while they read further down
-export function allowReload(seconds) {
-    reloadAllowedUntil = Date.now() + seconds * 1000;
-}
+// Deprecated: a page being read further down reloads as well, so there is nothing left to allow
+export function allowReload() {}

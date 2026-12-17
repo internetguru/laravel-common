@@ -1,4 +1,4 @@
-import { registerWatcher, showStale, showUpdated, wouldDisturb } from './watch-clock';
+import { holdCheck, registerWatcher, showStale, showUpdated, wouldDisturb } from './watch-clock';
 
 // Redraws the surrounding WatchesForChanges component on a change, or only says so when that would disturb
 export default ({ interval = 15, messages = {}, updated = null, stale = null } = {}) => ({
@@ -16,7 +16,7 @@ export default ({ interval = 15, messages = {}, updated = null, stale = null } =
 
     async check() {
         if (wouldDisturb(this.$el.closest('[wire\\:id]') ?? document.body)) {
-            if (await this.$wire.watchHasChanged()) {
+            if (await this.$wire.watchHasChanged() && !holdCheck()) {
                 this.watcher.stop();
                 showStale(stale ?? undefined);
             }

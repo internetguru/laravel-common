@@ -4,6 +4,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [12.4.0] - 2026-12-16
+
+_Stable release based on [12.4.0-rc.1]._
+
+## [12.4.0-rc.1] - 2026-12-16
+
+### Changed
+
+- `x-ig::page-watch` updates a scrolled page as well, and returns to the same scroll position with the same `<details>` open.
+- The Reload notice of `x-ig::page-watch` always says that the page changed in the background; the text of `WatchedPage::message()` shows only once the page has reloaded.
+
+### Deprecated
+
+- `window.igWatch.allowReload()` does nothing, since a scrolled page reloads anyway; remove its calls.
+
+### Fixed
+
+- The watchers no longer announce the user's own action, such as a payment just accepted, as a change before its redirect.
+- `x-ig::page-watch` updates the page again for another change found right after its own reload, instead of showing the Reload notice.
+
 ## [12.3.0] - 2026-12-16
 
 _Stable release based on [12.3.0-rc.1]._
@@ -2897,6 +2917,8 @@ _Stable release based on [0.1.0-rc.1]._
 
 ## [0.0.0] - 2024-09-12
 
+[12.4.0]: https://github.com/internetguru/laravel-common/compare/v12.3.0...v12.4.0
+[12.4.0-rc.1]: https://github.com/internetguru/laravel-common/releases/tag/v12.3.0
 [12.3.0]: https://github.com/internetguru/laravel-common/compare/v12.2.1...v12.3.0
 [12.3.0-rc.1]: https://github.com/internetguru/laravel-common/releases/tag/v12.2.1
 [12.2.1]: https://github.com/internetguru/laravel-common/compare/v12.2.0...v12.2.1
