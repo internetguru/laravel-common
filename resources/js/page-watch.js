@@ -1,10 +1,12 @@
-import { canReloadUnnoticed, holdCheck, registerWatcher, showStale, storage } from './watch-clock';
+import { canReloadUnnoticed, holdCheck, holdChecksDuring, registerWatcher, showStale, storage } from './watch-clock';
 
 const RELOADED_KEY = 'ig-page-watch-reloaded';
 // Reloads in a row, each finding another change in its first check; more look like a source that never settles
 const MAX_RELOADS = 3;
 // An older record is of a reload that never happened
 const RECORD_MS = 30000;
+// A stalled check after the page's own change adopts nothing, so the held checks resume
+const ADOPT_MS = 30000;
 
 const summaryOf = (details) => details.querySelector('summary')?.textContent.trim() ?? '';
 
@@ -31,6 +33,17 @@ function restoreView({ scrollY, sections }) {
     }
 }
 
+const pageWatchers = new Set();
+
+// A change the page makes itself outside Livewire, such as a fetch saving a field: the state it leaves is no news to it
+export function ownChange(action) {
+    return holdChecksDuring(async () => {
+        const result = await action();
+        await Promise.all([...pageWatchers].map((watcher) => watcher.adoptCurrent()));
+        return result;
+    });
+}
+
 function takeReload() {
     try {
         const record = JSON.parse(storage.take(RELOADED_KEY));
@@ -47,6 +60,8 @@ export default ({ interval = 15, messages = {} } = {}) => ({
         if (this.lastReload) {
             restoreView(this.lastReload.view);
         }
+        this.ownFingerprint = null;
+        pageWatchers.add(this);
         this.watcher = registerWatcher({
             interval,
             messages,
@@ -55,19 +70,37 @@ export default ({ interval = 15, messages = {} } = {}) => ({
     },
 
     destroy() {
+        pageWatchers.delete(this);
         this.watcher?.unregister();
     },
 
+    isNews({ changed, fingerprint }) {
+        return changed && fingerprint !== this.ownFingerprint;
+    },
+
+    async adoptCurrent() {
+        const timeout = new Promise((resolve) => setTimeout(resolve, ADOPT_MS, null));
+        try {
+            const result = await Promise.race([this.$wire.watchCheck(), timeout]);
+            if (result) {
+                this.ownFingerprint = result.fingerprint;
+            }
+        } catch {
+            // The next check finds the change and treats it as news
+        }
+    },
+
     async check() {
-        const { changed, fingerprint } = await this.$wire.watchCheck();
+        const result = await this.$wire.watchCheck();
         if (holdCheck()) {
             return;
         }
         const last = this.lastReload;
         this.lastReload = null;
-        if (!changed) {
+        if (!this.isNews(result)) {
             return;
         }
+        const { fingerprint } = result;
         this.watcher.stop();
         // The reload showed this very state already, so a source never matches; don't loop
         const loops = last !== null && (last.fingerprint === fingerprint || last.count >= MAX_RELOADS);

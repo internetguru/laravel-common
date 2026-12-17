@@ -1422,6 +1422,7 @@ It renders nothing on a page that registered nothing.
 - A model implementing `InternetGuru\LaravelCommon\Contracts\HasPageFingerprint` adds `pageFingerprint()`, for a state that changes with time alone and leaves `updated_at` as it is.
 - On a change, the page reloads unless something is being edited (an unsaved field, open modal or dropdown, selected text, or pending Livewire change). It returns to the same scroll position with the same `<details>` open, and the message (or the default "This page was updated.") is flashed as an info toast.
 - Over an edit, "This page changed in the background." stays with a Reload button instead and watching stops; only Reload updates the page.
+- A change the page makes itself outside Livewire, such as a field saved by `fetch`, goes through `window.igWatch.ownChange(() => fetch(…))`: the page takes the state it sees afterwards for its own, while other pages open on the same record update. It runs the action at once, holds the checks until the action settles, and returns a promise of its result. A change made elsewhere since the page's last check counts as the page's own too, until the next change; call `window.igWatch.checkAll()` when the user starts editing, e.g. on the field's focus, to keep that window short. Give the action a timeout (`AbortSignal.timeout()`), since checks stay held while it runs, and set the saved field's `defaultValue` so it no longer counts as edited.
 
 ## Traits
 
