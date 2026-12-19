@@ -204,17 +204,29 @@ class Handler extends ExceptionHandler
             );
         }
 
-        return response()->view(
+        $response = response()->view(
             'ig-common::layouts.base',
             [
                 'exception' => $e,
                 'view' => 'layouts.empty',
                 'title' => "$statusCode " . __('ig-common::errors.' . $statusCode),
                 'description' => $descriptionOverride ?? __('ig-common::errors.' . $statusCode . '_message'),
+                // Still passed for application overrides of layouts.base that reload with a script
                 'refresh' => $statusCode === 503 ? 30 : null,
             ],
             $statusCode,
         );
+
+        // A 503 passes on its own, so the page waits it out in any layout, for as long as `artisan down` says
+        if ($statusCode === 503) {
+            $headers = $e instanceof HttpExceptionInterface ? $e->getHeaders() : [];
+            $response->header('Refresh', (string) ($headers['Refresh'] ?? 30));
+            if (isset($headers['Retry-After'])) {
+                $response->header('Retry-After', (string) $headers['Retry-After']);
+            }
+        }
+
+        return $response;
     }
 
     /**

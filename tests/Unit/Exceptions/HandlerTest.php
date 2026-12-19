@@ -245,7 +245,7 @@ class HandlerTest extends TestCase
         app()['env'] = 'testing';
     }
 
-    public function test_503_html_response_contains_auto_refresh_script()
+    public function test_503_html_response_reloads_through_the_refresh_header()
     {
         app()['env'] = 'production';
 
@@ -253,19 +253,33 @@ class HandlerTest extends TestCase
         $response = $this->handler->render($this->request, $e);
 
         $this->assertEquals(503, $response->getStatusCode());
-        $this->assertStringContainsString('setTimeout(()=>location.reload(),30000)', $response->getContent());
+        $this->assertSame('30', $response->headers->get('Refresh'));
+        $this->assertStringNotContainsString('location.reload()', $response->getContent());
 
         app()['env'] = 'testing';
     }
 
-    public function test_non_503_html_response_has_no_refresh_script()
+    public function test_503_html_response_keeps_the_maintenance_mode_timing()
+    {
+        app()['env'] = 'production';
+
+        $e = new HttpException(503, '', null, ['Refresh' => 15, 'Retry-After' => 60]);
+        $response = $this->handler->render($this->request, $e);
+
+        $this->assertSame('15', $response->headers->get('Refresh'));
+        $this->assertSame('60', $response->headers->get('Retry-After'));
+
+        app()['env'] = 'testing';
+    }
+
+    public function test_non_503_html_response_does_not_reload()
     {
         app()['env'] = 'production';
 
         foreach ([401, 404, 500] as $code) {
             $e = new HttpException($code);
             $response = $this->handler->render($this->request, $e);
-            $this->assertStringNotContainsString('setTimeout(()=>location.reload()', $response->getContent());
+            $this->assertFalse($response->headers->has('Refresh'));
         }
 
         app()['env'] = 'testing';
