@@ -5,12 +5,18 @@ namespace InternetGuru\LaravelCommon\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cookie;
+use InternetGuru\LaravelCommon\Support\AppManifest;
 
 // Picks the locale per request and serves languages on domains of their own, see the README
 class SetAppLocale
 {
     public function handle(Request $request, Closure $next): mixed
     {
+        // The manifest names its language in the path and is fetched without cookies
+        if (AppManifest::isManifestRequest($request)) {
+            return $next($request);
+        }
+
         $lang = $request->input('lang');
         $languages = config('languages');
         $langDomains = $this->langDomains();

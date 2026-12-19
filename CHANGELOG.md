@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `<x-ig::app-icons />` links the favicons, the Apple touch icon and the web app manifest, which the package serves without a session at `/site.{locale}.webmanifest`, named in that language; icons come from standard files in `public/` or from an application's own `ProvidesAppIcons`.
+- Every application serves `/site.{locale}.webmanifest` unless `IG_MANIFEST_PATH` is empty; a route of its own on the same path takes precedence, and `SetAppLocale` leaves that path alone.
+
+### Changed
+
+- The demo notice says plainly that all data is for illustration only and may be changed or reset at any time.
+
 ## [12.5.0] - 2026-12-16
 
 _Stable release based on [12.5.0-rc.1]._
@@ -2927,6 +2938,7 @@ _Stable release based on [0.1.0-rc.1]._
 
 ## [0.0.0] - 2024-09-12
 
+[Unreleased]: https://github.com/internetguru/laravel-common/compare/staging...dev
 [12.5.0]: https://github.com/internetguru/laravel-common/compare/v12.4.0...v12.5.0
 [12.5.0-rc.1]: https://github.com/internetguru/laravel-common/releases/tag/v12.4.0
 [12.4.0]: https://github.com/internetguru/laravel-common/compare/v12.3.0...v12.4.0

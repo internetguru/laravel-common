@@ -15,10 +15,13 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Number;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Validator as ValidatorInstance;
+use InternetGuru\LaravelCommon\Contracts\ProvidesAppIcons;
 use InternetGuru\LaravelCommon\Exceptions\Handler;
+use InternetGuru\LaravelCommon\Http\Controllers\ManifestController;
 use InternetGuru\LaravelCommon\Http\Middleware\CheckPostItemNames;
 use InternetGuru\LaravelCommon\Http\Middleware\InjectMetaRobots;
 use InternetGuru\LaravelCommon\Http\Middleware\InjectUmamiScript;
+use InternetGuru\LaravelCommon\Http\Middleware\KeepOutOfHistory;
 use InternetGuru\LaravelCommon\Http\Middleware\LogRequest;
 use InternetGuru\LaravelCommon\Http\Middleware\PreventDuplicateSubmissions;
 use InternetGuru\LaravelCommon\Http\Middleware\ReportImageProblems;
@@ -31,6 +34,8 @@ use InternetGuru\LaravelCommon\Logging\DeduplicateRepeatedRecords;
 use InternetGuru\LaravelCommon\Middleware\TimezoneMiddleware;
 use InternetGuru\LaravelCommon\Middleware\VerifyCsrfToken;
 use InternetGuru\LaravelCommon\Models\MailLog;
+use InternetGuru\LaravelCommon\Support\AppManifest;
+use InternetGuru\LaravelCommon\Support\ConfigAppIcons;
 use InternetGuru\LaravelCommon\Support\LabelGroups;
 use InternetGuru\LaravelCommon\Support\PhoneNumber;
 use InternetGuru\LaravelCommon\Support\Sanitizer;
@@ -75,6 +80,8 @@ class CommonServiceProvider extends ServiceProvider
         $this->app->scoped(Sanitizer::class);
         $this->app->scoped(LabelGroups::class);
         $this->app->scoped(WatchedPage::class);
+        // Scoped: an application's icons may come from settings that change while a worker lives
+        $this->app->scopedIf(ProvidesAppIcons::class, ConfigAppIcons::class);
 
         // Livewire attaches listeners for every registered component hook in
         // ComponentHookRegistry::boot(), so a hook registered after Livewire's
@@ -272,6 +279,21 @@ class CommonServiceProvider extends ServiceProvider
     private function registerRoutes(): void
     {
         Route::middleware('web')->group(__DIR__ . '/../routes/web.php');
+        $this->registerManifestRoute();
+    }
+
+    // With {locale} in its path the manifest needs no session and stays outside the web group
+    private function registerManifestRoute(): void
+    {
+        $path = config('ig-common.app_icons.manifest_path');
+        if (! is_string($path) || trim($path, '/') === '') {
+            return;
+        }
+        $middleware = AppManifest::namesLocale() ? [KeepOutOfHistory::class] : ['web', KeepOutOfHistory::class];
+        Route::get($path, ManifestController::class)
+            ->where('locale', AppManifest::LOCALE_PATTERN)
+            ->middleware($middleware)
+            ->name('ig-common.manifest');
     }
 
     private function registerViews(): void
