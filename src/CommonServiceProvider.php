@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Number;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Validator as ValidatorInstance;
+use InternetGuru\LaravelCommon\Contracts\ProvidesAppIcons;
 use InternetGuru\LaravelCommon\Exceptions\Handler;
 use InternetGuru\LaravelCommon\Http\Middleware\CheckPostItemNames;
 use InternetGuru\LaravelCommon\Http\Middleware\InjectMetaRobots;
@@ -31,6 +32,7 @@ use InternetGuru\LaravelCommon\Logging\DeduplicateRepeatedRecords;
 use InternetGuru\LaravelCommon\Middleware\TimezoneMiddleware;
 use InternetGuru\LaravelCommon\Middleware\VerifyCsrfToken;
 use InternetGuru\LaravelCommon\Models\MailLog;
+use InternetGuru\LaravelCommon\Support\ConfigAppIcons;
 use InternetGuru\LaravelCommon\Support\LabelGroups;
 use InternetGuru\LaravelCommon\Support\PhoneNumber;
 use InternetGuru\LaravelCommon\Support\Sanitizer;
@@ -75,6 +77,8 @@ class CommonServiceProvider extends ServiceProvider
         $this->app->scoped(Sanitizer::class);
         $this->app->scoped(LabelGroups::class);
         $this->app->scoped(WatchedPage::class);
+        // Scoped: an application's icons may come from settings that change while a worker lives
+        $this->app->scopedIf(ProvidesAppIcons::class, ConfigAppIcons::class);
 
         // Livewire attaches listeners for every registered component hook in
         // ComponentHookRegistry::boot(), so a hook registered after Livewire's

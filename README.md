@@ -31,6 +31,7 @@
 - [Helper Macros](#helper-macros)
 - [Blade Components](#blade-components)
   - [Icon](#icon-blade-component)
+  - [App Icons](#app-icons-blade-component)
   - [Breadcrumb](#breadcrumb-blade-component)
   - [System Messages (Livewire)](#system-messages-livewire-component)
   - [Form & Inputs](#form-blade-components)
@@ -636,6 +637,26 @@ All Blade components are registered under the `ig` namespace and can be used wit
 - An empty `name` renders nothing, as an empty icon prop does in the other components.
 
 Every icon of the package's own components is rendered this way.
+
+### App Icons Blade Component
+
+> Links the favicons, the Apple touch icon and the web app manifest in the page head, with the theme color and the app name for iOS. The package serves the manifest at `/site.webmanifest`, named in the language of the request.
+
+```html
+<head>
+    …
+    <x-ig::app-icons />
+</head>
+```
+
+- Put the icon files in `public/` under their standard names: `favicon.ico`, `favicon.svg`, `favicon-32x32.png`, `favicon-16x16.png`, `apple-touch-icon.png` (180×180, on a solid background), `icon-192.png`, `icon-512.png` and `icon-maskable-512.png` (the logo within the middle 80 %, on a solid background). A file that does not exist is left out. Other paths go in `ig-common.app_icons.icons`.
+- Chrome offers to install the app only when the manifest lists a 192 px and a 512 px icon.
+- The manifest's name comes from the translation key `ig-common.app_icons.name_key` (`layouts.app_name`), else `app.name`; the short name from `short_name_key`, else the name; the description from `description_key` (`layouts.description`), left out when missing. Its language follows the request where `SetAppLocale` runs in the `web` group or globally, so a language on a domain of its own (`LANG_DOMAINS`) installs as its own app with its own name. The page links it with `crossorigin="use-credentials"`, so a language chosen in the session applies too.
+- `theme_color` and `background_color` (white), `display` (`standalone`) and `orientation` (none) are set in the same config section.
+- The manifest fetch is marked as a prefetch (`KeepOutOfHistory` middleware), so the session does not remember it as the previous URL that a login or `back()` would return to.
+- The manifest request runs through the `web` group, session included, so the language chosen in the session applies. The route is on in every application, with or without the component.
+- `IG_MANIFEST_PATH` moves the manifest, and an empty value turns the route off. A static `public/site.webmanifest` is served by the web server before the route, so delete it. A route of the application on the same path replaces the package's; one on another domain or with a parameter does not, so turn the package's off there.
+- To serve icons from elsewhere, such as uploads, bind your own `InternetGuru\LaravelCommon\Contracts\ProvidesAppIcons` in a service provider; the head and the manifest both read it. Bind it scoped under Octane when it reads data that changes.
 
 ### Breadcrumb Blade Component
 

@@ -89,6 +89,31 @@ return [
         })
         ->toArray(),
 
+    // Favicons, the installed app icons and the web app manifest, for <x-ig::app-icons />
+    'app_icons' => [
+        // Where the manifest is served, null or empty turns the route off
+        'manifest_path' => env('IG_MANIFEST_PATH', 'site.webmanifest'),
+        // Translation keys, each falling back when missing: name to app.name, short name to the name
+        'name_key' => 'layouts.app_name',
+        'short_name_key' => null,
+        'description_key' => 'layouts.description',
+        'theme_color' => '#ffffff',
+        'background_color' => '#ffffff',
+        'display' => 'standalone',
+        'orientation' => null,
+        // Files under public/, each left out while it does not exist
+        'icons' => [
+            'ico' => 'favicon.ico',
+            'svg' => 'favicon.svg',
+            'png_32' => 'favicon-32x32.png',
+            'png_16' => 'favicon-16x16.png',
+            'apple_touch' => 'apple-touch-icon.png',
+            'pwa_192' => 'icon-192.png',
+            'pwa_512' => 'icon-512.png',
+            'pwa_maskable' => 'icon-maskable-512.png',
+        ],
+    ],
+
     // Phone numbers are stored in E.164. Input without a country code takes
     // the default region's: IG_PHONE_DEFAULT_REGION, else the application's
     // own (PhoneNumber::resolveDefaultRegionUsing()), else the region of

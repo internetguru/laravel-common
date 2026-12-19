@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `<x-ig::app-icons />` links the favicons, the Apple touch icon and the web app manifest, which the package serves at `/site.webmanifest` named in the language of the request; icons come from standard files in `public/` or from an application's own `ProvidesAppIcons`.
+- Every application serves `/site.webmanifest` unless `IG_MANIFEST_PATH` is empty; a route of its own on the same path takes precedence.
+
 ### Changed
 
 - The demo notice says plainly that all data is for illustration only and may be changed or reset at any time.
