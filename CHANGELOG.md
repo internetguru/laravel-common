@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- `VerifyCsrfToken` replaces Laravel's own CSRF check in the `web` group instead of running after it, so signed requests are no longer rejected with 419 in applications using the default group.
+
 ## [12.6.0] - 2026-12-19
 
 _Stable release based on [12.6.0-rc.1]._
