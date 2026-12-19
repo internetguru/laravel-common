@@ -62,6 +62,13 @@ class CommonServiceProvider extends ServiceProvider
         VerifyCsrfToken::class,
     ];
 
+    /** Laravel's own CSRF checks, which the package's VerifyCsrfToken replaces, so signed requests get through. */
+    private const FRAMEWORK_CSRF_MIDDLEWARE = [
+        'Illuminate\\Foundation\\Http\\Middleware\\PreventRequestForgery',
+        'Illuminate\\Foundation\\Http\\Middleware\\ValidateCsrfToken',
+        'Illuminate\\Foundation\\Http\\Middleware\\VerifyCsrfToken',
+    ];
+
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__ . '/../config/ig-common.php', 'ig-common');
@@ -270,6 +277,10 @@ class CommonServiceProvider extends ServiceProvider
         if (! $kernel instanceof HttpKernel) {
             return;
         }
+
+        $groups = $kernel->getMiddlewareGroups();
+        $groups['web'] = array_values(array_diff($groups['web'] ?? [], self::FRAMEWORK_CSRF_MIDDLEWARE));
+        $kernel->setMiddlewareGroups($groups);
 
         foreach ($this->webMiddleware as $middleware) {
             $kernel->appendMiddlewareToGroup('web', $middleware);

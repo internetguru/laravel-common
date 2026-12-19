@@ -6,8 +6,10 @@ use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
+use InternetGuru\LaravelCommon\CommonServiceProvider;
 use InternetGuru\LaravelCommon\Http\Middleware\LogRequest;
 use InternetGuru\LaravelCommon\Http\Middleware\ReportImageProblems;
+use InternetGuru\LaravelCommon\Middleware\VerifyCsrfToken;
 use Illuminate\Support\Number;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -107,6 +109,29 @@ class CommonServiceProviderTest extends TestCase
 
         $this->assertContains(LogRequest::class, app('router')->getMiddlewareGroups()['web']);
         $this->assertContains(ReportImageProblems::class, app('router')->getMiddlewareGroups()['web']);
+    }
+
+    public function test_the_package_csrf_check_replaces_laravels_but_not_an_applications_own()
+    {
+        $kernel = app(HttpKernel::class);
+        $groups = $kernel->getMiddlewareGroups();
+        $groups['web'] = [
+            'Illuminate\\Foundation\\Http\\Middleware\\PreventRequestForgery',
+            'Illuminate\\Foundation\\Http\\Middleware\\ValidateCsrfToken',
+            'Illuminate\\Foundation\\Http\\Middleware\\VerifyCsrfToken',
+            'App\\Http\\Middleware\\VerifyCsrfToken',
+        ];
+        $kernel->setMiddlewareGroups($groups);
+
+        $provider = app()->getProvider(CommonServiceProvider::class);
+        (fn () => $this->registerMiddleware())->call($provider);
+
+        $csrf = array_values(array_filter(
+            app('router')->getMiddlewareGroups()['web'],
+            fn (string $middleware) => str_ends_with($middleware, 'CsrfToken') || str_ends_with($middleware, 'RequestForgery'),
+        ));
+
+        $this->assertSame(['App\\Http\\Middleware\\VerifyCsrfToken', VerifyCsrfToken::class], $csrf);
     }
 
     public function test_migrate_runs_the_package_migrations_without_publishing()
