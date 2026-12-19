@@ -356,6 +356,8 @@ Uses the [GeolocationService](#geolocationservice) to resolve the IP address. Fa
 
 The signature is validated using the app key with a 60-second freshness window.
 
+It takes the place of Laravel's own CSRF check in the `web` group (`ValidateCsrfToken`, `PreventRequestForgery` or `VerifyCsrfToken`), which would reject the signed requests it lets through. An application's own subclass in the group stays, with its exceptions.
+
 ## Sanitization
 
 > Normalizes input before it is validated, driven by what a value is rather than by where it was submitted from. One registration covers controllers, Livewire components and bare `validator()` calls - no per-call-site opt-in, and no Form Requests required.

@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- `VerifyCsrfToken` replaces Laravel's own CSRF check in the `web` group instead of running after it, so signed requests are no longer rejected with 419 in applications using the default group.
+
 ## [12.6.0] - 2026-12-19
 
 _Stable release based on [12.6.0-rc.1]._
@@ -2942,6 +2948,7 @@ _Stable release based on [0.1.0-rc.1]._
 
 ## [0.0.0] - 2024-09-12
 
+[Unreleased]: https://github.com/internetguru/laravel-common/compare/staging...dev
 [12.6.0]: https://github.com/internetguru/laravel-common/compare/v12.5.0...v12.6.0
 [12.6.0-rc.1]: https://github.com/internetguru/laravel-common/releases/tag/v12.5.0
 [12.5.0]: https://github.com/internetguru/laravel-common/compare/v12.4.0...v12.5.0
