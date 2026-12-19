@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Changed
 
-- The 503 error page reloads through a `Refresh` response header instead of a script in `layouts.base`, so it reloads under any application override of that view; overrides can drop their own reload script.
+- The 503 error page reloads through a `Refresh` response header instead of a script in `layouts.base`, so it reloads under any application override of that view; overrides can drop their own reload script. The reload is a GET, so it no longer resubmits a form, and it follows the `--refresh` and `--retry` of `artisan down`.
 
 ## [12.7.0] - 2026-12-19
 

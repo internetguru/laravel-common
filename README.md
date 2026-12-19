@@ -1616,7 +1616,7 @@ Features:
 - **JSON support**: Returns JSON responses when the request expects JSON.
 - Redirects to the previously tracked page (via `SetPrevPage` middleware) on error.
 - **Unknown addresses**: A `Route::fallback` in the `web` group answers 404, so the error page has the session. An application's own fallback route takes precedence.
-- **503 auto-refresh**: The 503 error page reloads after 30 seconds, through a `Refresh` response header, so it does so in any layout.
+- **503 auto-refresh**: The 503 error page reloads after 30 seconds, or after `artisan down --refresh`, through a `Refresh` response header, so it does so in any layout. The `Retry-After` of `artisan down --retry` is kept as well.
 - **Testing**: Exceptions are left to Laravel, except HTTP errors on HTML pages, which render the styled error page as in production.
 
 Custom error views are included for standard HTTP status codes. The error pages use the `ig-common::layouts.base` layout.

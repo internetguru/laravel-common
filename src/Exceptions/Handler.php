@@ -217,9 +217,13 @@ class Handler extends ExceptionHandler
             $statusCode,
         );
 
-        // A 503 passes on its own, so the page waits it out whatever layout renders it
+        // A 503 passes on its own, so the page waits it out in any layout, for as long as `artisan down` says
         if ($statusCode === 503) {
-            $response->header('Refresh', '30');
+            $headers = $e instanceof HttpExceptionInterface ? $e->getHeaders() : [];
+            $response->header('Refresh', (string) ($headers['Refresh'] ?? 30));
+            if (isset($headers['Retry-After'])) {
+                $response->header('Retry-After', (string) $headers['Retry-After']);
+            }
         }
 
         return $response;

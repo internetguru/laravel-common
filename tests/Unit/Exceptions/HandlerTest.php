@@ -259,6 +259,19 @@ class HandlerTest extends TestCase
         app()['env'] = 'testing';
     }
 
+    public function test_503_html_response_keeps_the_maintenance_mode_timing()
+    {
+        app()['env'] = 'production';
+
+        $e = new HttpException(503, '', null, ['Refresh' => 15, 'Retry-After' => 60]);
+        $response = $this->handler->render($this->request, $e);
+
+        $this->assertSame('15', $response->headers->get('Refresh'));
+        $this->assertSame('60', $response->headers->get('Retry-After'));
+
+        app()['env'] = 'testing';
+    }
+
     public function test_non_503_html_response_does_not_reload()
     {
         app()['env'] = 'production';
