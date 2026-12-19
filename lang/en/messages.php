@@ -4,7 +4,7 @@ return [
 
     'inbox' => 'Inbox',
     'duplicate_submission' => 'Please wait between form resubmissions.',
-    'demo.warning' => '**Demo mode**: All information is for illustrative purposes only and may change or reset at any time.',
+    'demo.warning' => '**Demo mode**: All data is for illustration only and may be changed or reset at any time.',
 
     'translated' => 'Translated',
     'missing-cs' => 'Missing Czech translation',
