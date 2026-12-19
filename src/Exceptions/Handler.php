@@ -204,17 +204,25 @@ class Handler extends ExceptionHandler
             );
         }
 
-        return response()->view(
+        $response = response()->view(
             'ig-common::layouts.base',
             [
                 'exception' => $e,
                 'view' => 'layouts.empty',
                 'title' => "$statusCode " . __('ig-common::errors.' . $statusCode),
                 'description' => $descriptionOverride ?? __('ig-common::errors.' . $statusCode . '_message'),
+                // Still passed for application overrides of layouts.base that reload with a script
                 'refresh' => $statusCode === 503 ? 30 : null,
             ],
             $statusCode,
         );
+
+        // A 503 passes on its own, so the page waits it out whatever layout renders it
+        if ($statusCode === 503) {
+            $response->header('Refresh', '30');
+        }
+
+        return $response;
     }
 
     /**

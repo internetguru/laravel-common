@@ -1616,10 +1616,45 @@ Features:
 - **JSON support**: Returns JSON responses when the request expects JSON.
 - Redirects to the previously tracked page (via `SetPrevPage` middleware) on error.
 - **Unknown addresses**: A `Route::fallback` in the `web` group answers 404, so the error page has the session. An application's own fallback route takes precedence.
-- **503 auto-refresh**: The 503 error page automatically reloads after 30 seconds.
+- **503 auto-refresh**: The 503 error page reloads after 30 seconds, through a `Refresh` response header, so it does so in any layout.
 - **Testing**: Exceptions are left to Laravel, except HTTP errors on HTML pages, which render the styled error page as in production.
 
 Custom error views are included for standard HTTP status codes. The error pages use the `ig-common::layouts.base` layout.
+
+### Wrapping package pages in the application layout
+
+`ig-common::layouts.base` renders the page's heading, its description and the page itself, with no page frame. Applications override it in `resources/views/vendor/ig-common/layouts/base.blade.php` to put it inside their own layout component, with whatever slots that layout has. The view receives these props:
+
+- `view`: the page to include, relative to `prefix`, e.g. `layouts.empty` for an error page.
+- `prefix`: the view namespace of the page, `ig-common::` by default.
+- `props`: the data for the included page.
+- `title` and `description`: the heading and the line under it. When null, they fall back to the `layouts.{view}.title` and `layouts.{view}.description` translations of `prefix`.
+- `refresh`: seconds until a 503 page reloads. The response already carries a `Refresh` header, so an override need not use it.
+
+```blade
+@props([
+    'view',
+    'prefix' => 'ig-common::',
+    'props' => [],
+    'title' => null,
+    'description' => null,
+    'refresh' => null,
+])
+
+@php
+    $title = $title ?? __("{$prefix}layouts.$view.title");
+    $description = $description ?? __("{$prefix}layouts.$view.description");
+@endphp
+
+<x-app>
+    <h1>{{ $title }}</h1>
+    @if ($description)
+        <p class="lead">{{ $description }}</p>
+    @endif
+
+    @include("$prefix$view", $props)
+</x-app>
+```
 
 ## Logging
 
