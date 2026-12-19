@@ -91,8 +91,8 @@ return [
 
     // Favicons, the installed app icons and the web app manifest, for <x-ig::app-icons />
     'app_icons' => [
-        // Where the manifest is served, null or empty turns the route off
-        'manifest_path' => env('IG_MANIFEST_PATH', 'site.webmanifest'),
+        // Where the manifest is served, {locale} naming its language; null or empty turns the route off
+        'manifest_path' => env('IG_MANIFEST_PATH', 'site.{locale}.webmanifest'),
         // Translation keys, each falling back when missing: name to app.name, short name to the name
         'name_key' => 'layouts.app_name',
         'short_name_key' => null,

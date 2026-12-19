@@ -4,8 +4,6 @@ use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Psr7\Request;
 use Illuminate\Http\Response;
 use Illuminate\View\View;
-use InternetGuru\LaravelCommon\Http\Controllers\ManifestController;
-use InternetGuru\LaravelCommon\Http\Middleware\KeepOutOfHistory;
 use InternetGuru\LaravelCommon\Http\Middleware\ReportImageProblems;
 
 Route::get('/error', function (): View {
@@ -101,13 +99,6 @@ Route::get('/image-check/sample.png', function (): Response {
 })->name('image-check.sample');
 
 // Unknown addresses go through the web group, so their 404 page has the session its layout needs
-$manifestPath = config('ig-common.app_icons.manifest_path');
-if (is_string($manifestPath) && $manifestPath !== '') {
-    Route::get($manifestPath, ManifestController::class)
-        ->middleware(KeepOutOfHistory::class)
-        ->name('ig-common.manifest');
-}
-
 Route::fallback(function (): never {
     abort(404);
 });

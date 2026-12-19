@@ -15,7 +15,7 @@ class AppIconsWithoutManifestTest extends TestCase
 
     public function test_an_empty_manifest_path_turns_the_manifest_off()
     {
-        $this->get('/site.webmanifest')->assertNotFound();
+        $this->get('/site.en.webmanifest')->assertNotFound();
         $this->assertStringNotContainsString('rel="manifest"', Blade::render('<x-ig::app-icons />'));
     }
 }

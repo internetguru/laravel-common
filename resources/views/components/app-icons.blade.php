@@ -5,7 +5,7 @@
     <link rel="apple-touch-icon" href="{{ $appleTouchIcon }}">
 @endif
 @if ($manifestUrl)
-    <link rel="manifest" href="{{ $manifestUrl }}" crossorigin="use-credentials">
+    <link rel="manifest" href="{{ $manifestUrl }}">
 @endif
 @if ($themeColor)
     <meta name="theme-color" content="{{ $themeColor }}">

@@ -640,7 +640,7 @@ Every icon of the package's own components is rendered this way.
 
 ### App Icons Blade Component
 
-> Links the favicons, the Apple touch icon and the web app manifest in the page head, with the theme color and the app name for iOS. The package serves the manifest at `/site.webmanifest`, named in the language of the request.
+> Links the favicons, the Apple touch icon and the web app manifest in the page head, with the theme color and the app name for iOS. The package serves the manifest at `/site.{locale}.webmanifest`, and the page links the one in its own language.
 
 ```html
 <head>
@@ -651,12 +651,13 @@ Every icon of the package's own components is rendered this way.
 
 - Put the icon files in `public/` under their standard names: `favicon.ico`, `favicon.svg`, `favicon-32x32.png`, `favicon-16x16.png`, `apple-touch-icon.png` (180×180, on a solid background), `icon-192.png`, `icon-512.png` and `icon-maskable-512.png` (the logo within the middle 80 %, on a solid background). A file that does not exist is left out. Other paths go in `ig-common.app_icons.icons`.
 - Chrome offers to install the app only when the manifest lists a 192 px and a 512 px icon.
-- The manifest's name comes from the translation key `ig-common.app_icons.name_key` (`layouts.app_name`), else `app.name`; the short name from `short_name_key`, else the name; the description from `description_key` (`layouts.description`), left out when missing. Its language follows the request where `SetAppLocale` runs in the `web` group or globally, so a language on a domain of its own (`LANG_DOMAINS`) installs as its own app with its own name. The page links it with `crossorigin="use-credentials"`, so a language chosen in the session applies too.
+- The manifest's name comes from the translation key `ig-common.app_icons.name_key` (`layouts.app_name`), else `app.name`; the short name from `short_name_key`, else the name; the description from `description_key` (`layouts.description`), left out when missing. Its language is the one in its path, which the page sets from its own locale, so a language on a domain of its own (`LANG_DOMAINS`) installs as its own app with its own name. A language not in `config('languages')` (or other than `app.locale` without that list) is not found.
 - `theme_color` and `background_color` (white), `display` (`standalone`) and `orientation` (none) are set in the same config section.
-- The manifest fetch is marked as a prefetch (`KeepOutOfHistory` middleware), so the session does not remember it as the previous URL that a login or `back()` would return to.
-- The manifest request runs through the `web` group, session included, so the language chosen in the session applies. The route is on in every application, with or without the component.
-- `IG_MANIFEST_PATH` moves the manifest, and an empty value turns the route off. A static `public/site.webmanifest` is served by the web server before the route, so delete it. A route of the application on the same path replaces the package's; one on another domain or with a parameter does not, so turn the package's off there.
-- To serve icons from elsewhere, such as uploads, bind your own `InternetGuru\LaravelCommon\Contracts\ProvidesAppIcons` in a service provider; the head and the manifest both read it. Bind it scoped under Octane when it reads data that changes.
+- The manifest route is outside the `web` group and the browser fetches it without cookies, so it needs no session and is cached for an hour, by shared caches too (`public`) where no session runs. Where an application runs the session or `SetAppLocale` globally, the response is cached only by the browser (`private`), `SetAppLocale` leaves the manifest alone and the `KeepOutOfHistory` middleware marks it as a prefetch, so the session does not remember it as the previous URL that a login or `back()` would return to.
+- The route is on in every application, with or without the component.
+- `IG_MANIFEST_PATH` moves the manifest, and an empty value turns the route off. A path without `{locale}` runs through the `web` group instead, taking the language from `SetAppLocale` and cached only privately.
+- Languages in the path follow `config('languages')`; a page in another language links the manifest of `app.locale` (or the first language). A static manifest file in `public/` is served by the web server before any route; delete it when moving to the component. A route of the application on the same path replaces the package's; one on another domain or with a parameter does not, so turn the package's off there.
+- To serve icons from elsewhere, such as uploads, bind your own `InternetGuru\LaravelCommon\Contracts\ProvidesAppIcons` in a service provider; the head and the manifest both read it. Bind it scoped under Octane when it reads data that changes. The manifest is fetched without cookies and may be cached publicly, so its icons may vary by domain, never by user or session.
 
 ### Breadcrumb Blade Component
 
