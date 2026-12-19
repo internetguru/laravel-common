@@ -4,7 +4,7 @@ return [
 
     'inbox' => 'Schránka',
     'duplicate_submission' => 'Mezi opakovaným odesláním formuláře prosím chvíli počkejte.',
-    'demo.warning' => '**Režim demo**: Veškeré informace jsou pouze ilustrativní a mohou se kdykoliv změnit či resetovat.',
+    'demo.warning' => '**Režim demo**: Všechna data jsou pouze ukázková a mohou se kdykoli změnit nebo obnovit.',
 
     'translated' => 'Přeloženo',
     'missing-en' => 'Chybí anglický překlad',

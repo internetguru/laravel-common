@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- The demo notice says plainly that all data is for illustration only and may be changed or reset at any time.
+
 ## [12.5.0] - 2026-12-16
 
 _Stable release based on [12.5.0-rc.1]._
