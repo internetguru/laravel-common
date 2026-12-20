@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- Error pages are served as HTML from the start, so the web middleware add reCAPTCHA, Umami and the robots meta tag to them too; before, forms on an error page failed with `grecaptcha is not defined`.
+
 ## [12.8.0] - 2026-12-19
 
 _Stable release based on [12.8.0-rc.1]._
