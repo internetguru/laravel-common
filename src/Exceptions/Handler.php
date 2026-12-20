@@ -33,6 +33,9 @@ use Throwable;
 
 class Handler extends ExceptionHandler
 {
+    // Set here, as the router only sets it for route responses, and the web middleware inject only into HTML
+    private const HTML_HEADERS = ['Content-Type' => 'text/html; charset=UTF-8'];
+
     private const LIVEWIRE_SOURCE = '/livewire/livewire/src/';
 
     /**
@@ -201,6 +204,7 @@ class Handler extends ExceptionHandler
                     'description' => $descriptionOverride ?? __('ig-common::errors.unknown_message'),
                 ],
                 $statusCode,
+                self::HTML_HEADERS,
             );
         }
 
@@ -215,6 +219,7 @@ class Handler extends ExceptionHandler
                 'refresh' => $statusCode === 503 ? 30 : null,
             ],
             $statusCode,
+            self::HTML_HEADERS,
         );
 
         // A 503 passes on its own, so the page waits it out in any layout, for as long as `artisan down` says

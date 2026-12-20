@@ -245,6 +245,18 @@ class HandlerTest extends TestCase
         app()['env'] = 'testing';
     }
 
+    public function test_error_pages_are_html_for_the_middleware_that_inject_into_them()
+    {
+        app()['env'] = 'production';
+
+        foreach ([404, 418, 503] as $code) {
+            $response = $this->handler->render($this->request, new HttpException($code));
+            $this->assertStringStartsWith('text/html', (string) $response->headers->get('Content-Type'), "$code is not HTML");
+        }
+
+        app()['env'] = 'testing';
+    }
+
     public function test_503_html_response_reloads_through_the_refresh_header()
     {
         app()['env'] = 'production';
