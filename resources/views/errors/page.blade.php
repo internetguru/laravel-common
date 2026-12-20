@@ -56,10 +56,6 @@
                     reloadedAt = Number(sessionStorage.getItem(key));
                 } catch {}
                 remember(null);
-                // This address failed again right after a reload while the site answers, so its 503 is its own
-                if (Date.now() - reloadedAt < 60000) {
-                    return;
-                }
                 const reload = () => {
                     remember(String(Date.now()));
                     location.replace(location.pathname + location.search);
@@ -92,7 +88,8 @@
                     }
                     setTimeout(check, 5000);
                 };
-                setTimeout(check, 5000);
+                // Failing again right after its own reload, the address waits out the rest of the minute, so it reloads at most once a minute
+                setTimeout(check, Math.max(5000, 60000 - (Date.now() - reloadedAt)));
             })();
         </script>
     @endif

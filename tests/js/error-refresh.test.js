@@ -121,17 +121,18 @@ describe('the 503 page background refresh', () => {
         }
     });
 
-    it('stops when the address still fails right after its reload', async () => {
+    it('reloads at most once a minute when the address still fails right after its reload', async () => {
         start([answer(200)]);
         await checks(1);
         expect(sessionStorage.getItem(reloadKey)).not.toBeNull();
 
         start([answer(200)]);
-        await checks(5);
-
-        expect(fetch).not.toHaveBeenCalled();
-        expect(location.replace).not.toHaveBeenCalled();
         expect(sessionStorage.getItem(reloadKey)).toBeNull();
+        await vi.advanceTimersByTimeAsync(59000);
+        expect(fetch).not.toHaveBeenCalled();
+
+        await vi.advanceTimersByTimeAsync(1000);
+        expect(location.replace).toHaveBeenCalledOnce();
     });
 
     it('checks again when the address fails long after its last reload', async () => {
