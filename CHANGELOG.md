@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [12.8.1] - 2026-12-19
+
+### Fixed
+
+- Error pages are served as HTML from the start, so the web middleware add reCAPTCHA, Umami and the robots meta tag to them too; before, forms on an error page failed with `grecaptcha is not defined`.
+
 ## [12.8.0] - 2026-12-19
 
 _Stable release based on [12.8.0-rc.1]._
@@ -2965,6 +2971,7 @@ _Stable release based on [0.1.0-rc.1]._
 ## [0.0.0] - 2024-09-12
 
 [Unreleased]: https://github.com/internetguru/laravel-common/compare/staging...dev
+[12.8.1]: https://github.com/internetguru/laravel-common/compare/v12.8.0...v12.8.1
 [12.8.0]: https://github.com/internetguru/laravel-common/compare/v12.7.0...v12.8.0
 [12.8.0-rc.1]: https://github.com/internetguru/laravel-common/compare/v12.7.0...staging
 [12.7.0]: https://github.com/internetguru/laravel-common/compare/v12.6.0...v12.7.0
