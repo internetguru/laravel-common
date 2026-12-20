@@ -254,7 +254,7 @@ class HandlerTest extends TestCase
 
             $this->assertSame('ig-common::errors.page', $response->original->name(), "$code is not the error page");
             $this->assertMatchesRegularExpression("~<h1>$code [^<]+</h1>~", $response->getContent());
-            $this->assertStringStartsWith('text/html', (string) $response->headers->get('Content-Type'), "$code is not HTML");
+            $this->assertFalse($response->headers->has('Content-Type'), "$code would get the web middleware's scripts");
             $this->assertFalse($response->headers->has('Refresh'));
         }
 

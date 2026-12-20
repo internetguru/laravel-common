@@ -36,7 +36,15 @@ describe('the 503 page background refresh', () => {
         start([answer(503)]);
         await checks(1);
 
-        expect(fetch).toHaveBeenCalledWith('https://example.com/page?x=1', { cache: 'no-store', redirect: 'manual' });
+        expect(fetch).toHaveBeenCalledWith('https://example.com/page?x=1', expect.objectContaining({ cache: 'no-store', redirect: 'manual' }));
+    });
+
+    it('waits for a check to answer before the next one', async () => {
+        start([answer(503)]);
+        fetch.mockImplementation(() => new Promise(() => {}));
+        await checks(10);
+
+        expect(fetch).toHaveBeenCalledOnce();
     });
 
     it('reloads at once when the page answers', async () => {

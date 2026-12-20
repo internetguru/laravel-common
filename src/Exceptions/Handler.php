@@ -35,9 +35,6 @@ use Throwable;
 
 class Handler extends ExceptionHandler
 {
-    // Set here, as the router only sets it for route responses, and the web middleware inject only into HTML
-    private const HTML_HEADERS = ['Content-Type' => 'text/html; charset=UTF-8'];
-
     private const LIVEWIRE_SOURCE = '/livewire/livewire/src/';
 
     /**
@@ -199,6 +196,7 @@ class Handler extends ExceptionHandler
         $key = in_array($statusCode, [401, 402, 403, 404, 419, 429, 500, 503]) ? (string) $statusCode : 'unknown';
         $locale = $statusCode >= 500 ? $this->serverErrorLocale($request) : app()->getLocale();
 
+        // Left without a Content-Type until the kernel prepares it, so the web middleware inject no scripts into the page
         $response = response()->view(
             'ig-common::errors.page',
             [
@@ -210,7 +208,6 @@ class Handler extends ExceptionHandler
                 'refresh' => $statusCode === 503,
             ],
             $statusCode,
-            self::HTML_HEADERS,
         );
 
         $headers = $e instanceof HttpExceptionInterface ? $e->getHeaders() : [];

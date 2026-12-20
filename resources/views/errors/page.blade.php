@@ -44,31 +44,33 @@
             (() => {
                 let status = null;
                 let since = 0;
-                setInterval(async () => {
+                const reload = () => location.replace(location.pathname + location.search);
+                // The next check waits for this one, so a hung server does not pile them up
+                const check = async () => {
                     let response;
                     try {
-                        response = await fetch(location.href, { cache: 'no-store', redirect: 'manual' });
+                        response = await fetch(location.href, { cache: 'no-store', redirect: 'manual', signal: AbortSignal.timeout(10000) });
                     } catch {
                         status = null;
+                        setTimeout(check, 5000);
                         return;
                     }
                     if (response.ok || response.type === 'opaqueredirect') {
-                        location.replace(location.pathname + location.search);
+                        reload();
                         return;
                     }
                     if (response.status < 400 || response.status >= 500) {
                         status = null;
-                        return;
-                    }
-                    if (response.status !== status) {
+                    } else if (response.status !== status) {
                         status = response.status;
                         since = Date.now();
+                    } else if (Date.now() - since >= 30000) {
+                        reload();
                         return;
                     }
-                    if (Date.now() - since >= 30000) {
-                        location.replace(location.pathname + location.search);
-                    }
-                }, 5000);
+                    setTimeout(check, 5000);
+                };
+                setTimeout(check, 5000);
             })();
         </script>
     @endif

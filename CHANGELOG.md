@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Changed
 
-- Every error page is a self-contained page without the application layout, so it renders even when the layout, session or assets are what failed; applications restyle it by overriding `errors/page`. Server errors follow the browser's language with English as the fallback.
+- Every error page is a self-contained page without the application layout, so it renders even when the layout, session or assets are what failed, and no reCAPTCHA, Umami or robots tag is injected into it; applications restyle it by overriding `errors/page`. Server errors follow the browser's language with English as the fallback.
 - The 503 page checks in the background and reloads once the page answers, waiting out a proxy's temporary 404, instead of the `Refresh` header.
 
 ## [12.8.1] - 2026-12-19
