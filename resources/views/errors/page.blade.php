@@ -1,0 +1,76 @@
+{{-- Self-contained on purpose: an error page must not need the layout, session or assets that may be what failed --}}
+<!DOCTYPE html>
+<html lang="{{ $locale }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    @if ($refresh)
+        <noscript><meta http-equiv="refresh" content="30"></noscript>
+    @endif
+    <title>{{ $code }} {{ $title }} – {{ config('app.name') }}</title>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            margin: 0;
+            padding: 1.5rem;
+            box-sizing: border-box;
+            background: #fff;
+            color: #212529;
+            font: 1.125rem/1.6 system-ui, sans-serif;
+            text-align: center;
+        }
+        body::before { content: ''; flex: 3; }
+        body::after { content: ''; flex: 7; }
+        h1 { margin: 0 0 .5rem; font-size: 1.75rem; line-height: 1.3; }
+        p { margin: 0; }
+        a { color: #0a58ca; }
+        p + p { margin-top: 1.5rem; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>{{ $code }} {{ $title }}</h1>
+        <p>{{ $message }}</p>
+        @if ($home)
+            <p><a href="{{ url('/') }}">{{ $home }}</a></p>
+        @endif
+    </main>
+    @if ($refresh)
+        <script data-testid="ig-error-refresh">
+            // Reload once the page answers: at once on success, after 30 s of the same 4xx (a proxy 404 during a restart passes, a page removed by the deploy does not), never while it still fails
+            (() => {
+                let status = null;
+                let since = 0;
+                setInterval(async () => {
+                    let response;
+                    try {
+                        response = await fetch(location.href, { cache: 'no-store', redirect: 'manual' });
+                    } catch {
+                        status = null;
+                        return;
+                    }
+                    if (response.ok || response.type === 'opaqueredirect') {
+                        location.replace(location.pathname + location.search);
+                        return;
+                    }
+                    if (response.status < 400 || response.status >= 500) {
+                        status = null;
+                        return;
+                    }
+                    if (response.status !== status) {
+                        status = response.status;
+                        since = Date.now();
+                        return;
+                    }
+                    if (Date.now() - since >= 30000) {
+                        location.replace(location.pathname + location.search);
+                    }
+                }, 5000);
+            })();
+        </script>
+    @endif
+</body>
+</html>

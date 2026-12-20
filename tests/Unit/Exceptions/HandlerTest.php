@@ -245,54 +245,82 @@ class HandlerTest extends TestCase
         app()['env'] = 'testing';
     }
 
-    public function test_error_pages_are_html_for_the_middleware_that_inject_into_them()
+    public function test_every_error_page_is_the_self_contained_page()
     {
         app()['env'] = 'production';
 
-        foreach ([404, 418, 503] as $code) {
+        foreach ([404, 418, 500, 502, 503] as $code) {
             $response = $this->handler->render($this->request, new HttpException($code));
+
+            $this->assertSame('ig-common::errors.page', $response->original->name(), "$code is not the error page");
+            $this->assertMatchesRegularExpression("~<h1>$code [^<]+</h1>~", $response->getContent());
             $this->assertStringStartsWith('text/html', (string) $response->headers->get('Content-Type'), "$code is not HTML");
-        }
-
-        app()['env'] = 'testing';
-    }
-
-    public function test_503_html_response_reloads_through_the_refresh_header()
-    {
-        app()['env'] = 'production';
-
-        $e = new HttpException(503);
-        $response = $this->handler->render($this->request, $e);
-
-        $this->assertEquals(503, $response->getStatusCode());
-        $this->assertSame('30', $response->headers->get('Refresh'));
-        $this->assertStringNotContainsString('location.reload()', $response->getContent());
-
-        app()['env'] = 'testing';
-    }
-
-    public function test_503_html_response_keeps_the_maintenance_mode_timing()
-    {
-        app()['env'] = 'production';
-
-        $e = new HttpException(503, '', null, ['Refresh' => 15, 'Retry-After' => 60]);
-        $response = $this->handler->render($this->request, $e);
-
-        $this->assertSame('15', $response->headers->get('Refresh'));
-        $this->assertSame('60', $response->headers->get('Retry-After'));
-
-        app()['env'] = 'testing';
-    }
-
-    public function test_non_503_html_response_does_not_reload()
-    {
-        app()['env'] = 'production';
-
-        foreach ([401, 404, 500] as $code) {
-            $e = new HttpException($code);
-            $response = $this->handler->render($this->request, $e);
             $this->assertFalse($response->headers->has('Refresh'));
         }
+
+        app()['env'] = 'testing';
+    }
+
+    public function test_only_the_503_page_refreshes_in_the_background()
+    {
+        app()['env'] = 'production';
+
+        $unavailable = $this->handler->render($this->request, new HttpException(503))->getContent();
+        $this->assertStringContainsString('data-testid="ig-error-refresh"', $unavailable);
+        $this->assertStringContainsString('<noscript><meta http-equiv="refresh" content="30"></noscript>', $unavailable);
+        $this->assertStringNotContainsString(__('ig-common::errors.home'), $unavailable);
+
+        foreach ([404, 500] as $code) {
+            $content = $this->handler->render($this->request, new HttpException($code))->getContent();
+            $this->assertStringNotContainsString('ig-error-refresh', $content);
+            $this->assertStringNotContainsString('http-equiv="refresh"', $content);
+            $this->assertStringContainsString(__('ig-common::errors.home'), $content);
+        }
+
+        app()['env'] = 'testing';
+    }
+
+    public function test_the_503_page_keeps_the_retry_after_of_maintenance_mode()
+    {
+        app()['env'] = 'production';
+
+        $response = $this->handler->render($this->request, new HttpException(503, '', null, ['Refresh' => 15, 'Retry-After' => 60]));
+
+        $this->assertSame('60', $response->headers->get('Retry-After'));
+        $this->assertFalse($response->headers->has('Refresh'));
+
+        app()['env'] = 'testing';
+    }
+
+    public function test_a_server_error_follows_the_browser_language_with_english_as_the_fallback()
+    {
+        app()['env'] = 'production';
+        app()->setLocale('cs');
+        config(['languages' => ['cs' => 'Česky', 'en' => 'English', 'xx' => 'No translations']]);
+
+        foreach (['cs-CZ,cs;q=0.9' => 'cs', 'de-DE,de;q=0.9' => 'en', 'xx' => 'en', '' => 'en'] as $header => $locale) {
+            $request = new Request;
+            $request->headers->set('Accept-Language', $header);
+
+            $content = $this->handler->render($request, new HttpException(500))->getContent();
+
+            $this->assertStringContainsString("<html lang=\"$locale\">", $content, "Accept-Language: $header");
+            $this->assertStringContainsString(__('ig-common::errors.500', [], $locale), $content);
+        }
+
+        app()['env'] = 'testing';
+    }
+
+    public function test_a_client_error_keeps_the_locale_the_application_resolved()
+    {
+        app()['env'] = 'production';
+        app()->setLocale('cs');
+        $this->request->headers->set('Accept-Language', 'en');
+
+        $content = $this->handler->render($this->request, new HttpException(404))->getContent();
+
+        $this->assertStringContainsString('<html lang="cs">', $content);
+        $this->assertStringContainsString(__('ig-common::errors.404', [], 'cs'), $content);
 
         app()['env'] = 'testing';
     }

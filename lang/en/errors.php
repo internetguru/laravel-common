@@ -33,5 +33,6 @@ return [
     'ratelimit' => 'Request rate limit exceeded. Please try again shortly.',
     'session_expired' => 'Session expired. Please try again.',
     'readonly' => 'This operation is not allowed in read-only mode.',
+    'home' => 'Go to the homepage',
 
 ];

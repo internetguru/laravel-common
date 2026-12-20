@@ -33,5 +33,6 @@ return [
     'ratelimit' => 'Grænsen for antal forespørgsler er overskredet. Prøv igen senere.',
     'session_expired' => 'Sessionen er udløbet. Prøv igen.',
     'readonly' => 'Denne handling er ikke tilladt i skrivebeskyttet tilstand.',
+    'home' => 'Gå til forsiden',
 
 ];

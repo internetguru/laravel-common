@@ -1616,20 +1616,19 @@ Features:
 - **JSON support**: Returns JSON responses when the request expects JSON.
 - Redirects to the previously tracked page (via `SetPrevPage` middleware) on error.
 - **Unknown addresses**: A `Route::fallback` in the `web` group answers 404, so the error page has the session. An application's own fallback route takes precedence.
-- **503 auto-refresh**: The 503 error page reloads after 30 seconds, or after `artisan down --refresh`, through a `Refresh` response header, so it does so in any layout. The `Retry-After` of `artisan down --retry` is kept as well.
+- **503 background refresh**: The 503 error page checks its address every 5 seconds and reloads at once when it answers, or after the same client error (4xx) has lasted 30 seconds, so a proxy's 404 during a restart is waited out while a page removed by a deploy still shows. It keeps waiting on a server error or a network failure, and without JavaScript it reloads every 30 seconds. The `Retry-After` of `artisan down --retry` is kept.
 - **Testing**: Exceptions are left to Laravel, except HTTP errors on HTML pages, which render the styled error page as in production.
 
-Custom error views are included for standard HTTP status codes. The error pages use the `ig-common::layouts.base` layout.
+Every error page is one self-contained view, `ig-common::errors.page`: inline styles, the status code and title, the message and a link home, with no application layout, components, assets, Livewire or session. It renders even when what the layout needs is what failed. A client error (4xx) is shown in the locale the application resolved; a server error (5xx) follows the browser's `Accept-Language` among the application's `languages` that have translations, falling back to English, as it may come before the locale middleware. To restyle the pages, override `resources/views/vendor/ig-common/errors/page.blade.php` and keep it self-contained.
 
 ### Wrapping package pages in the application layout
 
-`ig-common::layouts.base` renders the page's heading, its description and the page itself, with no page frame. Applications override it in `resources/views/vendor/ig-common/layouts/base.blade.php` to put it inside their own layout component, with whatever slots that layout has. The view receives these props:
+`ig-common::layouts.base` renders the package's own pages, such as the error list and the i18n page: their heading, description and the page itself, with no page frame. Error pages do not use it; see above. Applications override it in `resources/views/vendor/ig-common/layouts/base.blade.php` to put it inside their own layout component, with whatever slots that layout has. The view receives these props:
 
-- `view`: the page to include, relative to `prefix`, e.g. `layouts.empty` for an error page.
+- `view`: the page to include, relative to `prefix`, e.g. `i18n.index`.
 - `prefix`: the view namespace of the page, `ig-common::` by default.
 - `props`: the data for the included page.
 - `title` and `description`: the heading and the line under it. When null, they fall back to the `layouts.{view}.title` and `layouts.{view}.description` translations of `prefix`.
-- `refresh`: seconds until a 503 page reloads. The response already carries a `Refresh` header, so an override need not use it.
 
 ```blade
 @props([
@@ -1638,7 +1637,6 @@ Custom error views are included for standard HTTP status codes. The error pages 
     'props' => [],
     'title' => null,
     'description' => null,
-    'refresh' => null,
 ])
 
 @php
