@@ -269,12 +269,14 @@ class HandlerTest extends TestCase
         $this->assertStringContainsString('data-testid="ig-error-refresh"', $unavailable);
         $this->assertStringContainsString('<noscript><meta http-equiv="refresh" content="30"></noscript>', $unavailable);
         $this->assertStringNotContainsString(__('ig-common::errors.home'), $unavailable);
+        $this->assertStringContainsString(__('ig-common::errors.503_refresh'), $unavailable);
 
         foreach ([404, 500] as $code) {
             $content = $this->handler->render($this->request, new HttpException($code))->getContent();
             $this->assertStringNotContainsString('ig-error-refresh', $content);
             $this->assertStringNotContainsString('http-equiv="refresh"', $content);
             $this->assertStringContainsString(__('ig-common::errors.home'), $content);
+            $this->assertStringNotContainsString(__('ig-common::errors.503_refresh'), $content);
         }
 
         app()['env'] = 'testing';

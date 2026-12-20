@@ -205,7 +205,7 @@ class Handler extends ExceptionHandler
                 'title' => __("ig-common::errors.$key", [], $locale),
                 'message' => __('ig-common::errors.' . ($messageKey ?? "{$key}_message"), [], $locale),
                 'home' => $statusCode === 503 ? null : __('ig-common::errors.home', [], $locale),
-                'refresh' => $statusCode === 503,
+                'refresh' => $statusCode === 503 ? __('ig-common::errors.503_refresh', [], $locale) : null,
             ],
             $statusCode,
         );

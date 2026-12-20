@@ -25,6 +25,7 @@ return [
 
     '503' => 'Služba nedostupná',
     '503_message' => 'Chvilku strpení, provádíme bleskovou údržbu. Stránka brzy naskočí.',
+    '503_refresh' => 'Stránka se sama obnoví.',
 
     'unknown' => 'Neznámá chyba',
     'unknown_message' => 'Omlouváme se, došlo k neznámé chybě. Zkuste to prosím později.',

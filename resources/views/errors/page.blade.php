@@ -34,22 +34,44 @@
     <main>
         <h1>{{ $code }} {{ $title }}</h1>
         <p>{{ $message }}</p>
+        @if ($refresh)
+            <p>{{ $refresh }}</p>
+        @endif
         @if ($home)
             <p><a href="{{ url('/') }}">{{ $home }}</a></p>
         @endif
     </main>
     @if ($refresh)
         <script data-testid="ig-error-refresh">
-            // Reload once the page answers: at once on success, after 30 s of the same 4xx (a proxy 404 during a restart passes, a page removed by the deploy does not), never while it still fails
+            // Checking the home page leaves single-use addresses alone; a 4xx there counts once it holds 30 s, past the proxy's 404 while the container restarts
             (() => {
+                const key = 'ig-error-refresh:' + location.pathname + location.search;
+                const remember = (value) => {
+                    try {
+                        value ? sessionStorage.setItem(key, value) : sessionStorage.removeItem(key);
+                    } catch {}
+                };
+                let reloadedAt = 0;
+                try {
+                    reloadedAt = Number(sessionStorage.getItem(key));
+                } catch {}
+                remember(null);
+                // This address failed again right after a reload while the site answers, so its 503 is its own
+                if (Date.now() - reloadedAt < 60000) {
+                    return;
+                }
+                const reload = () => {
+                    remember(String(Date.now()));
+                    location.replace(location.pathname + location.search);
+                };
                 let status = null;
                 let since = 0;
-                const reload = () => location.replace(location.pathname + location.search);
                 // The next check waits for this one, so a hung server does not pile them up
                 const check = async () => {
                     let response;
                     try {
-                        response = await fetch(location.href, { cache: 'no-store', redirect: 'manual', signal: AbortSignal.timeout(10000) });
+                        const signal = typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(4000) : undefined;
+                        response = await fetch('/', { cache: 'no-store', redirect: 'manual', signal });
                     } catch {
                         status = null;
                         setTimeout(check, 5000);
