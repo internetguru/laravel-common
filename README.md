@@ -566,7 +566,7 @@ For full implementation details, see the [Helpers](src/Support/Helpers.php) clas
 
 ## Helper Macros
 
-> The package registers a set of useful macros for `Str`, `Carbon`, and `Number`. See [macros.php](src/Support/macros.php) for the complete list.
+> The package registers a set of useful macros for `Str`, `Carbon`, `Number` and the schema `Blueprint`. See [macros.php](src/Support/macros.php) for the complete list.
 
 ### String Macros
 
@@ -592,6 +592,13 @@ For full implementation details, see the [Helpers](src/Support/Helpers.php) clas
 | `$date->timeForHumans()` | Clean time format (removes leading zeros and `:00`). |
 | `$date->toDisplayTimezone()` | Converts the date to the user's display timezone stored in the session (`display_timezone`), falling back to `config('app.timezone')`. |
 | `$date->randomWorkTime($from, $to)` | Sets a random time during work hours (default 9–17). |
+
+### Schema Macros
+
+| Macro | Description |
+| --- | --- |
+| `$table->foreignUuid32($column)` | A 26-character column for a key of a model using [`HasUuid32Key`](#hasuuid32key-trait). Chain `->constrained('orders')` for its foreign key. |
+| `$table->foreignUuid32For($model, $column = null)` | The same, named and constrained after the model like `foreignIdFor()`: `$table->foreignUuid32For(Order::class)->constrained()` makes `order_id` referencing `orders.id`. |
 
 Example usage:
 
@@ -1491,9 +1498,10 @@ class Order extends Model
 ```
 
 - The key column holds 26 characters: `$table->char('id', 26)->primary()`. Reference it with `$table->foreignUuid32For(Order::class)->constrained()`, or `$table->foreignUuid32('order_id')`; `foreignIdFor()` would make a 36-character UUID column.
+- A model switched from `HasUlids` changes what `foreignIdFor()` makes in the migrations that already exist: on a fresh database they would create 36-character UUID columns, or a native `uuid` type on PostgreSQL and MariaDB. Change them to `foreignUuid32For()` along with the model.
 - Codes are random, so two records created at once do not share a prefix, and a printed code does not give away the next one.
 - An older time-ordered key of the same format still counts as valid, so such records keep resolving from their routes.
-- Route model binding refuses a value that is not a code with a 404 before it queries the database.
+- Route model binding refuses a value that is not a code with a 404 before it queries the database. It takes only the stored form, so a code typed as printed, uppercase and dashed, needs `Uuid32::normalize()` first, e.g. in a middleware that redirects to the stored form.
 - Combine it with the `HasUuid32` trait for the formats, links and URLs of the code.
 
 ### Uuid32 Support Class

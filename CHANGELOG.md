@@ -18,7 +18,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Removed
 
-- **Breaking:** The `ulid` sanitizer pipeline, and its use for fields validated with the `ulid` rule. Such a field now falls back like any undeclared one, which throws in debug mode: declare it in `ig-common.sanitize.types` to keep it.
+- **Breaking:** The `ulid` sanitizer pipeline, and its use for fields validated with the `ulid` rule. Such a field now falls back like any undeclared one, which throws in debug mode: map it to another pipeline in `ig-common.sanitize.types`, or define the pipeline again in `ig-common.sanitize.pipelines`.
 
 ### Fixed
 
