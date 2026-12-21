@@ -22,11 +22,11 @@ class Uuid32
     }
 
     /**
-     * The stored form of a code typed by hand: dashes, spaces and case dropped.
+     * The stored form of a code typed by hand: dashes, spaces and case dropped, and O, I and L read as the digits they resemble.
      */
     public static function normalize(string $value): string
     {
-        return strtolower((string) preg_replace('/[^a-z0-9]/i', '', Str::ascii($value)));
+        return strtr(strtolower((string) preg_replace('/[^a-z0-9]/i', '', Str::ascii($value))), 'oil', '011');
     }
 
     public static function forHumans(string $value): string

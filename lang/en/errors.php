@@ -25,6 +25,7 @@ return [
 
     '503' => 'Service unavailable',
     '503_message' => 'Thanks for your patience. Quick maintenance is underway. The page will be back shortly.',
+    '503_refresh' => 'This page refreshes itself.',
 
     'unknown' => 'Unknown error',
     'unknown_message' => 'Sorry, an unknown error has occurred. Please try again later.',
@@ -33,5 +34,6 @@ return [
     'ratelimit' => 'Request rate limit exceeded. Please try again shortly.',
     'session_expired' => 'Session expired. Please try again.',
     'readonly' => 'This operation is not allowed in read-only mode.',
+    'home' => 'Go to the homepage',
 
 ];

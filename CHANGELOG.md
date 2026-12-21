@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `ShownHttpException` renders the error page with its own message for the visitor in place of the status's default text, while the message of `abort()` and a plain `HttpException` stays hidden.
+
+### Changed
+
+- **Breaking:** Every error page is one self-contained page, without the application layout and without injected reCAPTCHA, Umami or robots tags, so it renders even when the layout, session or assets are what failed. An application's `layouts.base` override no longer wraps error pages: restyle them by overriding `errors/page`, and drop any error-page handling from the `layouts.base` override. Server errors follow the browser's language, with English as the fallback.
+- `Uuid32::normalize()` reads a typed O as 0 and I or L as 1, so a gift card code copied with letters for digits still finds the card.
+- The 503 page says it refreshes itself, checks the home page in the background and reloads once the site answers, waiting out a proxy's temporary 404, instead of the `Refresh` header.
+
 ## [12.8.1] - 2026-12-19
 
 ### Fixed
@@ -2968,6 +2980,7 @@ _Stable release based on [0.1.0-rc.1]._
 
 ## [0.0.0] - 2024-09-12
 
+[Unreleased]: https://github.com/internetguru/laravel-common/compare/staging...dev
 [12.8.1]: https://github.com/internetguru/laravel-common/compare/v12.8.0...v12.8.1
 [12.8.0]: https://github.com/internetguru/laravel-common/compare/v12.7.0...v12.8.0
 [12.8.0-rc.1]: https://github.com/internetguru/laravel-common/compare/v12.7.0...staging

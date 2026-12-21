@@ -25,6 +25,7 @@ return [
 
     '503' => 'Tjenesten er utilgængelig',
     '503_message' => 'Tak for tålmodigheden. Vi udfører hurtig vedligeholdelse. Siden er snart tilbage.',
+    '503_refresh' => 'Siden opdaterer sig selv.',
 
     'unknown' => 'Ukendt fejl',
     'unknown_message' => 'Beklager, der opstod en ukendt fejl. Prøv igen senere.',
@@ -33,5 +34,6 @@ return [
     'ratelimit' => 'Grænsen for antal forespørgsler er overskredet. Prøv igen senere.',
     'session_expired' => 'Sessionen er udløbet. Prøv igen.',
     'readonly' => 'Denne handling er ikke tilladt i skrivebeskyttet tilstand.',
+    'home' => 'Gå til forsiden',
 
 ];
