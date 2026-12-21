@@ -62,7 +62,8 @@
   - [WatchesForChanges Trait](#watchesforchanges-trait)
   - [Page Watch](#page-watch)
 - [Traits](#traits)
-  - [Uuid32 Trait](#uuid32-trait)
+  - [HasUuid32 Trait](#hasuuid32-trait)
+  - [HasUuid32Key Trait](#hasuuid32key-trait)
   - [Uuid32 Support Class](#uuid32-support-class)
 - [Rules](#rules)
   - [Uuid32 Validation Rule](#uuid32-validation-rule)
@@ -152,10 +153,11 @@ Auto-registered via package discovery. It provides:
 - Registration of the [Livewire Messages](#system-messages-livewire-component) component.
 - Listener for [mail logging](#mail-logging) (`NotificationSent` event).
 - Registration of the [`uuid32` validation rule](#uuid32-validation-rule).
-- Registration of all [helper macros](#helper-macros) (String, Number, Carbon).
+- Registration of all [helper macros](#helper-macros) (String, Number, Carbon, Schema).
 - Automatic registration of all [middleware](#middleware) into the `web` middleware group.
 - Queue connection safety check — throws an exception at boot if the queue connection is set to `sync` (except during unit tests).
 - SQLite defaults — every `sqlite` connection that leaves them unset gets `busy_timeout` 5000, `journal_mode` `wal` and `transaction_mode` `IMMEDIATE` (`DEFERRED`, the Laravel skeleton default, counts as unset), so concurrent writers wait for the lock instead of failing with `database is locked`. They are not applied while unit tests run. Set a value in the connection to keep your own, or `IG_SQLITE_DEFAULTS=false` to leave all of them alone.
+- Masked query values — every connection in `database.connections` gets `mask_bindings_in_exception_messages`, so the SQL in a failed query's exception message, and in the log, shows `?` in place of each value, such as an e-mail address, a PIN or a token. The database's own error text is left as it is, and MySQL or PostgreSQL may quote a value there, e.g. `Duplicate entry '…'`. It overrides `DB_MASK_BINDINGS`, is off while unit tests run, and does not reach a connection added at runtime. Set `IG_MASK_QUERY_BINDINGS=false` to keep the values, e.g. for local debugging.
 
 ### ReadOnlyServiceProvider
 
@@ -564,7 +566,7 @@ For full implementation details, see the [Helpers](src/Support/Helpers.php) clas
 
 ## Helper Macros
 
-> The package registers a set of useful macros for `Str`, `Carbon`, and `Number`. See [macros.php](src/Support/macros.php) for the complete list.
+> The package registers a set of useful macros for `Str`, `Carbon`, `Number` and the schema `Blueprint`. See [macros.php](src/Support/macros.php) for the complete list.
 
 ### String Macros
 
@@ -590,6 +592,13 @@ For full implementation details, see the [Helpers](src/Support/Helpers.php) clas
 | `$date->timeForHumans()` | Clean time format (removes leading zeros and `:00`). |
 | `$date->toDisplayTimezone()` | Converts the date to the user's display timezone stored in the session (`display_timezone`), falling back to `config('app.timezone')`. |
 | `$date->randomWorkTime($from, $to)` | Sets a random time during work hours (default 9–17). |
+
+### Schema Macros
+
+| Macro | Description |
+| --- | --- |
+| `$table->foreignUuid32($column)` | A 26-character column for a key of a model using [`HasUuid32Key`](#hasuuid32key-trait). Chain `->constrained('orders')` for its foreign key. |
+| `$table->foreignUuid32For($model, $column = null)` | The same, named and constrained after the model like `foreignIdFor()`: `$table->foreignUuid32For(Order::class)->constrained()` makes `order_id` referencing `orders.id`. |
 
 Example usage:
 
@@ -1450,16 +1459,16 @@ It renders nothing on a page that registered nothing.
 
 ## Traits
 
-### Uuid32 Trait
+### HasUuid32 Trait
 
 > Formats, links and URLs for a model keyed by a 26-character Crockford Base32 code, such as one printed on a gift card.
 
 ```php
-use InternetGuru\LaravelCommon\Traits\Uuid32;
+use InternetGuru\LaravelCommon\Traits\HasUuid32;
 
 class Order extends Model
 {
-    use Uuid32;
+    use HasUuid32;
 }
 ```
 
@@ -1468,12 +1477,32 @@ The code is read from the model's route key column (`getRouteKeyName()`). Overri
 | Method | Description |
 | --- | --- |
 | `$model->uuid32()` | The stored code (e.g. `01jmabcdefghjkmnpqrstvwxyz`). |
-| `$model->uuidForHumans()` | The code with dashes, uppercase (e.g. `01JM-ABCDEF-GHJKMN-PQRSTV-WXYZ`). |
-| `$model->shortUuidForHumans()` | The last 7 characters of the dashed code, e.g. `TV-WXYZ`. |
-| `$model->uuidUrl($usp)` | A URL to the model's `uuidRouteName()` route, with the code as its first parameter without a URL default. |
-| `$model->uuidRouteName()` | The route `uuidUrl()` links to: the class name in kebab-case plural, e.g. `gift-cards.show` for `GiftCard`. Override it for another. |
-| `$model->uuidLink($content)` | An HTML link to the model. |
+| `$model->uuid32ForHumans()` | The code with dashes, uppercase (e.g. `01JM-ABCDEF-GHJKMN-PQRSTV-WXYZ`). |
+| `$model->shortUuid32ForHumans()` | The last 7 characters of the dashed code, e.g. `TV-WXYZ`. |
+| `$model->uuid32Url($usp)` | A URL to the model's `uuid32RouteName()` route, with the code as its first parameter without a URL default. |
+| `$model->uuid32RouteName()` | The route `uuid32Url()` links to: the class name in kebab-case plural, e.g. `gift-cards.show` for `GiftCard`. Override it for another. |
+| `$model->uuid32Link($content)` | An HTML link to the model. |
 | `$model->uuid32Column()` | The column the code is read from. |
+
+### HasUuid32Key Trait
+
+> Keys a model by a random Uuid32 code, generated on creation, instead of an auto-incrementing number.
+
+```php
+use InternetGuru\LaravelCommon\Traits\HasUuid32Key;
+
+class Order extends Model
+{
+    use HasUuid32Key;
+}
+```
+
+- The key column holds 26 characters: `$table->char('id', 26)->primary()`. Reference it with `$table->foreignUuid32For(Order::class)->constrained()`, or `$table->foreignUuid32('order_id')`; `foreignIdFor()` would make a 36-character UUID column.
+- A model switched from `HasUlids` changes what `foreignIdFor()` makes in the migrations that already exist: on a fresh database they would create 36-character UUID columns, or a native `uuid` type on PostgreSQL and MariaDB. Change them to `foreignUuid32For()` along with the model.
+- Codes are random, so two records created at once do not share a prefix, and a printed code does not give away the next one.
+- An older time-ordered key of the same format still counts as valid, so such records keep resolving from their routes.
+- Route model binding refuses a value that is not a code with a 404 before it queries the database. It takes only the stored form, so a code typed as printed, uppercase and dashed, needs `Uuid32::normalize()` first, e.g. in a middleware that redirects to the stored form.
+- Combine it with the `HasUuid32` trait for the formats, links and URLs of the code.
 
 ### Uuid32 Support Class
 
@@ -1482,13 +1511,13 @@ The code is read from the model's route key column (`getRouteKeyName()`). Overri
 | Method | Description |
 | --- | --- |
 | `Uuid32::generate()` | A new code: a random UUID in Crockford Base32, lowercase. |
-| `Uuid32::isValid($value)` | Whether the value is a code: 26 characters of `0-9` and `a-z` without `i`, `l`, `o` and `u`. A ULID as `HasUlids` stores it, lowercase, passes too. |
+| `Uuid32::isValid($value)` | Whether the value is a code: 26 characters of `0-9` and `a-z` without `i`, `l`, `o` and `u`. An older time-ordered key of the same format passes too. |
 | `Uuid32::normalize($value)` | A code typed by hand in its stored form: dashes, spaces and case dropped. |
 | `Uuid32::forHumans($value)`, `Uuid32::shortForHumans($value)` | The same as the trait's methods. |
 | `Uuid32::toUuid($value)` | The RFC 4122 UUID a code made by `generate()` encodes, or `null`. |
 | `Uuid32::fromUuid($uuid)` | The code of a version 4 UUID, or `null`. |
 
-`toUuid()` and `fromUuid()` convert only codes made by `generate()`: a Laravel ULID has the same format but its bits in other places, so `toUuid()` returns `null` for nearly all of them, and a wrong UUID for about one in 256. Convert a ULID with `Symfony\Component\Uid\Ulid::fromString($value)->toRfc4122()`.
+`toUuid()` and `fromUuid()` convert only codes made by `generate()`: a time-ordered key has the same format but its bits in other places, so `toUuid()` returns `null` for nearly all of them, and a wrong UUID for about one in 256.
 
 ## Rules
 
@@ -1718,7 +1747,7 @@ Changes worth considering that were not carried out yet: what to do and why.
 
 - **Mail log: store the bare address.** `LogSentNotification` stores the whole header in `mail_logs.to` and `replyto`, e.g. `To: jane@example.com`. Store only the addresses, from `getAddresses()`, and decide whether to strip the prefix from the rows already stored.
 - **Applications: update to 9.6.2 or later.** Apps on an older version still log names, e-mail addresses and form input on every line, and keep e-mail texts with sign-in PINs. giftcarder, steakgrill and martapavelka are updated; the other apps deployed by docker-ansible (moss, petrolbusiness, cut-tech, ak-beranek, vokom and the rest in its `group_vars`) are not. Each needs `migrate` in the same deploy as the update, since mail fails without the `notification` column; do not publish the migrations, `migrate` runs the package's own.
-- **Security: keep SQL values out of logged query errors.** A `QueryException` message includes the SQL with its bindings filled in, so a failed query can log an e-mail address, a PIN or a token. `RedactingJsonFormatter` masks only secret URL query parameters; also mask the bindings of a `QueryException` in the log, for example by logging its SQL with `?` placeholders.
+- **Security: keep values out of database error texts in the log.** Query values are masked in the SQL of a failed query since 14.0.0, but MySQL and MariaDB quote the value in their own error text (`Duplicate entry 'jane@example.com' for key 'users_email_unique'`), and PostgreSQL does too (`Key (email)=(…) already exists`). Mask quoted values in the message of a `QueryException` and of the driver exception it wraps in `RedactingJsonFormatter` and `RedactSecrets`, keeping the constraint name. Nothing in the applications to remove.
 - **Generalize the share button.** `share-page` always opens the same modal: a QR code and the page URL to copy. Turn it into a share menu that projects and individual pages add their own items to, through a slot, a stack or a registry, so laravel-model-browser can offer its exports (CSV download, copying the current page) there instead of in buttons of its own. Allow placing it anywhere, as a full button or as an icon only, for example next to the hamburger menu icon, and keep the footer link as it is when nothing is added.
 - **Remember a guest's language.** laravel-user's `SetAppLocale` keeps a guest's chosen language only in the session, so it is lost when the session expires or the browser closes, and the guest gets the browser-detected language again. Also store it in a long-lived cookie (for example five years, renewed on each switch), read it after the session and before browser detection, and keep it out of cookie encryption if it should be readable without the app key. Signed-in users already keep theirs in `users.lang` and are not affected.
 - **MCP server for customers' AI assistants.** Let a customer's AI assistant use an application the way the customer would in the browser, for example to book a table or buy a gift card. Each application registers its customer actions as MCP tools that reuse the existing validation, permissions and checkout. The assistant signs in as the customer (for example through OAuth), and payments and other binding steps still need the customer's confirmation. Remove any application endpoints built only for AI or chatbot access once it is in place.

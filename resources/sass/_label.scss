@@ -52,9 +52,21 @@ $ig-label-slim-gap: .4em !default;
     // in a column of its own, where the full padding makes a chip look pressable.
     &.ig-label-slim {
         padding: $ig-label-slim-padding;
-        // Taller than a line of text: the padding reaches into the line spacing, and
-        // centred, its text lands on the baseline of the words around it.
+        // Taller than a line of text: the padding reaches into the line spacing
+        // instead of making the line taller.
         margin-block: -(nth($ig-label-slim-padding, 1));
+        // Its text stands on the baseline of the words around it. A cut-short chip is
+        // clipped only sideways: hidden, or clipped both ways in Safari, would move
+        // its baseline to its bottom edge. A browser without clip keeps it centred.
+        @if $ig-label-wrap {
+            vertical-align: baseline;
+        } @else {
+            @supports (overflow-x: clip) {
+                overflow-x: clip;
+                overflow-y: visible;
+                vertical-align: baseline;
+            }
+        }
 
         &::before,
         svg {

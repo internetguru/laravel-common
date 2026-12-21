@@ -4,7 +4,7 @@ namespace InternetGuru\LaravelCommon\Support;
 
 use Illuminate\Support\Str;
 
-// UUID bits first, two zero bits of padding last; a ULID pads first, so toUuid() refuses nearly all
+// UUID bits first, two zero bits of padding last; a time-ordered key of the same format pads first, so toUuid() refuses nearly all
 class Uuid32
 {
     private const ALPHABET = '0123456789abcdefghjkmnpqrstvwxyz';

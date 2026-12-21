@@ -73,7 +73,9 @@ class SqliteDefaultsTest extends TestCase
 
     public function test_other_drivers_are_left_alone()
     {
-        $this->assertSame(['driver' => 'mysql', 'database' => 'app'], config('database.connections.other'));
+        foreach (['busy_timeout', 'journal_mode', 'transaction_mode'] as $key) {
+            $this->assertArrayNotHasKey($key, config('database.connections.other'));
+        }
     }
 
     public function test_the_connection_applies_the_pragmas()

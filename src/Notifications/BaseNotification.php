@@ -30,7 +30,7 @@ abstract class BaseNotification extends Notification implements ShouldQueue
      * The key of the account the notification was raised for.
      *
      * An application may key its accounts by an auto-incrementing id or by a
-     * string such as a ULID, and this is whatever auth()->id() returned.
+     * string such as a Uuid32 code, and this is whatever auth()->id() returned.
      */
     public int|string|null $userId = null;
 

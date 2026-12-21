@@ -2,6 +2,9 @@
 
 use Carbon\Carbon;
 use Carbon\Translator;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Database\Schema\ForeignIdColumnDefinition;
 use Illuminate\Foundation\Precognition;
 use Illuminate\Http\Request;
 use Illuminate\Support\Number;
@@ -151,5 +154,31 @@ function initCarbonMacros(): void
 
     Carbon::macro('randomWorkTime', function (int $from = 9, int $to = 17) {
         return $this->setTime(rand($from, $to - 1), rand(0, 59), rand(0, 59));
+    });
+}
+
+function initBlueprintMacros(): void
+{
+    // A column referencing a model keyed by HasUuid32Key; foreignIdFor() would make it 36 characters long
+    Blueprint::macro('foreignUuid32', function (string $column): ForeignIdColumnDefinition {
+        $definition = new ForeignIdColumnDefinition($this, [
+            'type' => 'char',
+            'name' => $column,
+            'length' => 26,
+        ]);
+        $this->addColumnDefinition($definition);
+
+        return $definition;
+    });
+
+    Blueprint::macro('foreignUuid32For', function (Model|string $model, ?string $column = null): ForeignIdColumnDefinition {
+        /** @var Model $model */
+        $model = is_string($model) ? new $model : $model;
+
+        $definition = $this->foreignUuid32($column ?: $model->getForeignKey());
+        $definition['table'] = $model->getTable();
+        $definition['referencesModelColumn'] = $model->getKeyName();
+
+        return $definition;
     });
 }
