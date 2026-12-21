@@ -5,12 +5,12 @@ namespace Tests\Unit\Traits;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
-use InternetGuru\LaravelCommon\Traits\Uuid32;
+use InternetGuru\LaravelCommon\Traits\HasUuid32;
 use Tests\TestCase;
 
 class Order extends Model
 {
-    use Uuid32;
+    use HasUuid32;
 
     public function getRouteKeyName(): string
     {
@@ -20,12 +20,12 @@ class Order extends Model
 
 class GiftCard extends Model
 {
-    use Uuid32;
+    use HasUuid32;
 }
 
 class Voucher extends Model
 {
-    use Uuid32;
+    use HasUuid32;
 
     public function uuid32RouteName(): string
     {
@@ -38,7 +38,7 @@ class Voucher extends Model
     }
 }
 
-class Uuid32Test extends TestCase
+class HasUuid32Test extends TestCase
 {
     private const CODE = '1jdmpvjz396kq71efa7pwqac7c';
 

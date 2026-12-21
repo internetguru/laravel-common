@@ -62,7 +62,8 @@
   - [WatchesForChanges Trait](#watchesforchanges-trait)
   - [Page Watch](#page-watch)
 - [Traits](#traits)
-  - [Uuid32 Trait](#uuid32-trait)
+  - [HasUuid32 Trait](#hasuuid32-trait)
+  - [HasUuid32Key Trait](#hasuuid32key-trait)
   - [Uuid32 Support Class](#uuid32-support-class)
 - [Rules](#rules)
   - [Uuid32 Validation Rule](#uuid32-validation-rule)
@@ -1450,16 +1451,16 @@ It renders nothing on a page that registered nothing.
 
 ## Traits
 
-### Uuid32 Trait
+### HasUuid32 Trait
 
 > Formats, links and URLs for a model keyed by a 26-character Crockford Base32 code, such as one printed on a gift card.
 
 ```php
-use InternetGuru\LaravelCommon\Traits\Uuid32;
+use InternetGuru\LaravelCommon\Traits\HasUuid32;
 
 class Order extends Model
 {
-    use Uuid32;
+    use HasUuid32;
 }
 ```
 
@@ -1492,7 +1493,7 @@ class Order extends Model
 - Codes are random, so two records created at once do not share a prefix, and a printed code does not give away the next one.
 - An older time-ordered key of the same format still counts as valid, so such records keep resolving from their routes.
 - Route model binding refuses a value that is not a code with a 404 before it queries the database.
-- Combine it with the `Uuid32` trait for the formats, links and URLs of the code.
+- Combine it with the `HasUuid32` trait for the formats, links and URLs of the code.
 
 ### Uuid32 Support Class
 

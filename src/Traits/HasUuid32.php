@@ -4,9 +4,9 @@ namespace InternetGuru\LaravelCommon\Traits;
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
-use InternetGuru\LaravelCommon\Support\Uuid32 as Uuid32Format;
+use InternetGuru\LaravelCommon\Support\Uuid32;
 
-trait Uuid32 // @phpstan-ignore trait.unused (used by the applications)
+trait HasUuid32 // @phpstan-ignore trait.unused (used by the applications)
 {
     public function uuid32Column(): string
     {
@@ -25,12 +25,12 @@ trait Uuid32 // @phpstan-ignore trait.unused (used by the applications)
 
     public function uuid32ForHumans(): string
     {
-        return Uuid32Format::forHumans($this->uuid32());
+        return Uuid32::forHumans($this->uuid32());
     }
 
     public function shortUuid32ForHumans(): string
     {
-        return Uuid32Format::shortForHumans($this->uuid32());
+        return Uuid32::shortForHumans($this->uuid32());
     }
 
     public function uuid32Url(?string $usp = null, ?string $subdomain = null): string

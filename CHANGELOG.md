@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ### Changed
 
 - **Breaking:** Requires Laravel 12 or 13; stay on version 13 for Laravel 10 or 11.
-- **Breaking:** The `Uuid32` trait's methods all start with `uuid32`: rename `uuidForHumans()`, `shortUuidForHumans()`, `uuidUrl()`, `uuidLink()` and `uuidRouteName()` to `uuid32ForHumans()`, `shortUuid32ForHumans()`, `uuid32Url()`, `uuid32Link()` and `uuid32RouteName()`, and the `uuid-link` view to `uuid32-link`.
+- **Breaking:** The `Uuid32` trait is `HasUuid32`, and its methods all start with `uuid32`: rename `uuidForHumans()`, `shortUuidForHumans()`, `uuidUrl()`, `uuidLink()` and `uuidRouteName()` to `uuid32ForHumans()`, `shortUuid32ForHumans()`, `uuid32Url()`, `uuid32Link()` and `uuid32RouteName()`, and the `uuid-link` view to `uuid32-link`.
 
 ### Removed
 
