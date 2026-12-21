@@ -236,12 +236,17 @@ class CommonServiceProvider extends ServiceProvider
         }
     }
 
-    // In register(), as a connection reads the option when it is created
+    /**
+     * Done in register(), as a connection reads the option when it is created.
+     *
+     * Skipped in unit tests, where a failed query's values help find the cause.
+     */
     private function maskQueryBindings(): void
     {
         $config = config();
 
-        if (! $config->get('ig-common.mask_query_bindings')) {
+        // A config cache made before the option existed lacks it, and masking stays on
+        if (! $config->get('ig-common.mask_query_bindings', true) || $this->app->runningUnitTests()) {
             return;
         }
 

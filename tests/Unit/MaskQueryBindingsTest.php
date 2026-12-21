@@ -10,20 +10,26 @@ class MaskQueryBindingsTest extends TestCase
 {
     private bool $mask = true;
 
+    private string $environment = 'local';
+
     /**
-     * Set the option before the providers register, as an application's environment does.
+     * Set the options before the providers register, as an application's environment does.
      */
     protected function resolveApplicationConfiguration($app)
     {
         parent::resolveApplicationConfiguration($app);
 
+        $app->detectEnvironment(fn () => $this->environment);
+        // Outside unit tests the queue must not be sync
+        $app['config']->set('queue.default', 'null');
         $app['config']->set('ig-common.mask_query_bindings', $this->mask);
+        $app['config']->set('database.connections.second', ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '']);
     }
 
-    private function failedQueryMessage(): string
+    private function failedQueryMessage(?string $connection = null): string
     {
         try {
-            DB::select('select * from missing_table where email = ?', ['jane@example.com']);
+            DB::connection($connection)->select('select * from missing_table where email = ?', ['jane@example.com']);
         } catch (QueryException $e) {
             return $e->getMessage();
         }
@@ -31,18 +37,33 @@ class MaskQueryBindingsTest extends TestCase
         $this->fail('The query did not fail.');
     }
 
-    public function test_a_failed_query_shows_its_sql_without_the_values()
+    private function restartWith(bool $mask, string $environment): void
     {
-        $message = $this->failedQueryMessage();
+        $this->mask = $mask;
+        $this->environment = $environment;
+        $this->refreshApplication();
+    }
 
-        $this->assertStringNotContainsString('jane@example.com', $message);
-        $this->assertStringContainsString('where email = ?', $message);
+    public function test_a_failed_query_shows_its_sql_without_the_values_on_every_connection()
+    {
+        foreach ([null, 'second'] as $connection) {
+            $message = $this->failedQueryMessage($connection);
+
+            $this->assertStringNotContainsString('jane@example.com', $message);
+            $this->assertStringContainsString('where email = ?', $message);
+        }
     }
 
     public function test_the_values_stay_when_masking_is_off()
     {
-        $this->mask = false;
-        $this->refreshApplication();
+        $this->restartWith(mask: false, environment: 'local');
+
+        $this->assertStringContainsString('jane@example.com', $this->failedQueryMessage());
+    }
+
+    public function test_the_values_stay_in_unit_tests()
+    {
+        $this->restartWith(mask: true, environment: 'testing');
 
         $this->assertStringContainsString('jane@example.com', $this->failedQueryMessage());
     }

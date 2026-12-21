@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Changed
 
-- **Breaking:** Requires Laravel 12 or 13; stay on version 13 for Laravel 10 or 11.
+- **Breaking:** Requires Laravel 13.27 or later, the first to mask query values; stay on version 13 for an older Laravel.
 - **Breaking:** The `Uuid32` trait is `HasUuid32`, and its methods all start with `uuid32`: rename `uuidForHumans()`, `shortUuidForHumans()`, `uuidUrl()`, `uuidLink()` and `uuidRouteName()` to `uuid32ForHumans()`, `shortUuid32ForHumans()`, `uuid32Url()`, `uuid32Link()` and `uuid32RouteName()`, and the `uuid-link` view to `uuid32-link`.
 
 ### Removed
@@ -27,7 +27,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Security
 
-- A failed query's exception message, and so the log, shows its SQL with `?` in place of the values; set `IG_MASK_QUERY_BINDINGS=false` to keep them.
+- A failed query's exception message, and so the log, shows its SQL with `?` in place of the values, outside unit tests; set `IG_MASK_QUERY_BINDINGS=false` to keep them.
 
 ## [13.0.0] - 2026-12-20
 

@@ -54,9 +54,9 @@ return [
         'transaction_mode' => 'IMMEDIATE',
     ] : false,
 
-    // Leave the values out of the SQL in a failed query's exception message, on
-    // every database connection, so a logged query error carries no e-mail
-    // address, PIN or token. false keeps the values, e.g. for local debugging.
+    // Show the SQL in a failed query's exception message, and so in the log,
+    // with ? in place of each value, on every connection defined in the config.
+    // Overrides DB_MASK_BINDINGS; off in unit tests. false keeps the values.
     'mask_query_bindings' => env('IG_MASK_QUERY_BINDINGS', true),
 
     // Delete mail_logs rows older than this many days, once a day through the
