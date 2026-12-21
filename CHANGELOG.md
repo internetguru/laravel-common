@@ -4,6 +4,35 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [14.0.0] - 2026-12-20
+
+_Stable release based on [14.0.0-rc.1]._
+
+## [14.0.0-rc.1] - 2026-12-20
+
+### Added
+
+- The `HasUuid32Key` trait keys a model by a random Uuid32 code generated on creation, and still accepts older time-ordered keys of the same format.
+- The `foreignUuid32()` and `foreignUuid32For()` schema methods make a 26-character column that references a model keyed by `HasUuid32Key`.
+
+### Changed
+
+- **Breaking:** Requires Laravel 13.27 or later, the first to mask query values; stay on version 13 for an older Laravel.
+- **Breaking:** The `Uuid32` trait is `HasUuid32`, and its methods all start with `uuid32`: rename `uuidForHumans()`, `shortUuidForHumans()`, `uuidUrl()`, `uuidLink()` and `uuidRouteName()` to `uuid32ForHumans()`, `shortUuid32ForHumans()`, `uuid32Url()`, `uuid32Link()` and `uuid32RouteName()`, and the `uuid-link` view to `uuid32-link`.
+
+### Removed
+
+- **Breaking:** The `ulid` sanitizer pipeline, and its use for fields validated with the `ulid` rule. Such a field now falls back like any undeclared one, which throws in debug mode: map it to another pipeline in `ig-common.sanitize.types`, or define the pipeline again in `ig-common.sanitize.pipelines`.
+
+### Fixed
+
+- A checkbox's validation error shows below it; `x-ig::input type="checkbox"` used to keep it hidden.
+- A slim label inside a line of text stands on the baseline of the words around it instead of slightly below it.
+
+### Security
+
+- A failed query's exception message, and so the log, shows its SQL with `?` in place of the values, outside unit tests; set `IG_MASK_QUERY_BINDINGS=false` to keep them.
+
 ## [13.0.0] - 2026-12-20
 
 _Stable release based on [13.0.0-rc.1]._
@@ -2984,6 +3013,8 @@ _Stable release based on [0.1.0-rc.1]._
 
 ## [0.0.0] - 2024-09-12
 
+[14.0.0]: https://github.com/internetguru/laravel-common/compare/v13.0.0...v14.0.0
+[14.0.0-rc.1]: https://github.com/internetguru/laravel-common/compare/v13.0.0...staging
 [13.0.0]: https://github.com/internetguru/laravel-common/compare/v12.8.1...v13.0.0
 [13.0.0-rc.1]: https://github.com/internetguru/laravel-common/compare/v12.8.1...staging
 [12.8.1]: https://github.com/internetguru/laravel-common/compare/v12.8.0...v12.8.1

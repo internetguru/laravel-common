@@ -54,6 +54,11 @@ return [
         'transaction_mode' => 'IMMEDIATE',
     ] : false,
 
+    // Show the SQL in a failed query's exception message, and so in the log,
+    // with ? in place of each value, on every connection defined in the config.
+    // Overrides DB_MASK_BINDINGS; off in unit tests. false keeps the values.
+    'mask_query_bindings' => env('IG_MASK_QUERY_BINDINGS', true),
+
     // Delete mail_logs rows older than this many days, once a day through the
     // scheduler. 0 keeps every row.
     'mail_log_days' => (int) env('IG_MAIL_LOG_DAYS', 90),
@@ -184,7 +189,6 @@ return [
             'number' => ['base', 'strip:\\s'],
             'digits' => ['base', 'digits'],
             'code' => ['base', 'strip:\\s'],
-            'ulid' => ['base', 'strip:\\s', 'upper'],
             'uuid32' => ['base', 'ascii', 'lower', 'keep:a-z0-9'],
             'flag' => ['base', 'strip:\\s', 'lower'],
             'locale' => ['base', 'strip:\\s', 'lower'],
@@ -325,7 +329,6 @@ return [
             'ipv6' => 'host',
             'mac_address' => 'host',
             'uuid' => 'host',
-            'ulid' => 'ulid',
             'numeric' => 'number',
             'integer' => 'number',
             'decimal' => 'number',
