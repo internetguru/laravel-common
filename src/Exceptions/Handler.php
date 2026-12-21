@@ -8,7 +8,9 @@ use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Illuminate\Http\Client\ConnectionException as HttpClientConnectionException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\MessageBag;
 use Illuminate\Support\ViewErrorBag;
@@ -33,9 +35,6 @@ use Throwable;
 
 class Handler extends ExceptionHandler
 {
-    // Set here, as the router only sets it for route responses, and the web middleware inject only into HTML
-    private const HTML_HEADERS = ['Content-Type' => 'text/html; charset=UTF-8'];
-
     private const LIVEWIRE_SOURCE = '/livewire/livewire/src/';
 
     /**
@@ -73,7 +72,7 @@ class Handler extends ExceptionHandler
 
     public function register()
     {
-        $this->renderable(function (Throwable $e, $request) {
+        $this->renderable(function (Throwable $e, Request $request) {
 
             // a guest's background watch check gets a plain 401, not the login page: the browser then reloads
             if ($e instanceof AuthenticationException) {
@@ -115,7 +114,7 @@ class Handler extends ExceptionHandler
             // own error views translate keys the translator throws on while debugging
             if (app()->environment('testing')) {
                 if ($e instanceof HttpExceptionInterface && ! $request->expectsJson()) {
-                    return $this->errorPage($e, $e->getStatusCode());
+                    return $this->errorPage($request, $e, $e->getStatusCode());
                 }
 
                 return;
@@ -131,7 +130,7 @@ class Handler extends ExceptionHandler
             // connection error from remote server, e.g. dns not resolved or timeout
             if ($e instanceof ConnectException || $e instanceof HttpClientConnectionException) {
                 if ($isLivewireRequest) {
-                    return $this->errorPage($e, 500, __('ig-common::errors.connection_error'));
+                    return $this->errorPage($request, $e, 500, 'connection_error');
                 }
 
                 if ($request->expectsJson()) {
@@ -172,7 +171,7 @@ class Handler extends ExceptionHandler
                 return response()->json(['message' => $e->getMessage()], $statusCode);
             }
 
-            return $this->errorPage($e, $statusCode);
+            return $this->errorPage($request, $e, $statusCode);
         });
     }
 
@@ -190,48 +189,44 @@ class Handler extends ExceptionHandler
     }
 
     /**
-     * Render the shared styled error page for a given exception/status code.
+     * Render the shared self-contained error page for a given status code.
      */
-    private function errorPage(Throwable $e, int $statusCode, ?string $descriptionOverride = null): Response
+    private function errorPage(Request $request, Throwable $e, int $statusCode, ?string $messageKey = null): Response
     {
-        if (! in_array($statusCode, [401, 402, 403, 404, 419, 429, 500, 503])) {
-            return response()->view(
-                'ig-common::layouts.base',
-                [
-                    'exception' => $e,
-                    'view' => 'layouts.empty',
-                    'title' => "$statusCode " . __('ig-common::errors.unknown'),
-                    'description' => $descriptionOverride ?? __('ig-common::errors.unknown_message'),
-                ],
-                $statusCode,
-                self::HTML_HEADERS,
-            );
-        }
+        $key = in_array($statusCode, [401, 402, 403, 404, 419, 429, 500, 503]) ? (string) $statusCode : 'unknown';
+        $locale = $statusCode >= 500 ? $this->serverErrorLocale($request) : app()->getLocale();
 
+        // Left without a Content-Type until the kernel prepares it, so the web middleware inject no scripts into the page
         $response = response()->view(
-            'ig-common::layouts.base',
+            'ig-common::errors.page',
             [
-                'exception' => $e,
-                'view' => 'layouts.empty',
-                'title' => "$statusCode " . __('ig-common::errors.' . $statusCode),
-                'description' => $descriptionOverride ?? __('ig-common::errors.' . $statusCode . '_message'),
-                // Still passed for application overrides of layouts.base that reload with a script
-                'refresh' => $statusCode === 503 ? 30 : null,
+                'locale' => $locale,
+                'code' => $statusCode,
+                'title' => __("ig-common::errors.$key", [], $locale),
+                'message' => $e instanceof ShownHttpException && $e->getMessage() !== ''
+                    ? $e->getMessage()
+                    : __('ig-common::errors.' . ($messageKey ?? "{$key}_message"), [], $locale),
+                'home' => $statusCode === 503 ? null : __('ig-common::errors.home', [], $locale),
+                'refresh' => $statusCode === 503 ? __('ig-common::errors.503_refresh', [], $locale) : null,
             ],
             $statusCode,
-            self::HTML_HEADERS,
         );
 
-        // A 503 passes on its own, so the page waits it out in any layout, for as long as `artisan down` says
-        if ($statusCode === 503) {
-            $headers = $e instanceof HttpExceptionInterface ? $e->getHeaders() : [];
-            $response->header('Refresh', (string) ($headers['Refresh'] ?? 30));
-            if (isset($headers['Retry-After'])) {
-                $response->header('Retry-After', (string) $headers['Retry-After']);
-            }
+        $headers = $e instanceof HttpExceptionInterface ? $e->getHeaders() : [];
+        if ($statusCode === 503 && isset($headers['Retry-After'])) {
+            $response->header('Retry-After', (string) $headers['Retry-After']);
         }
 
         return $response;
+    }
+
+    // A server error may come before the locale middleware, so it follows the browser, falling back to English
+    private function serverErrorLocale(Request $request): string
+    {
+        $languages = array_unique(['en', ...array_keys((array) config('languages'))]);
+        $available = array_values(array_filter($languages, fn (string $locale) => Lang::hasForLocale('ig-common::errors.500', $locale)));
+
+        return $request->getPreferredLanguage($available) ?? 'en';
     }
 
     /**

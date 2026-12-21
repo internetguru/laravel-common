@@ -70,6 +70,12 @@ class Uuid32Test extends TestCase
         $this->assertSame('ab12c', Uuid32::normalize(' aB-1 2 č '));
     }
 
+    public function test_normalize_reads_letters_that_look_like_digits_as_the_digits()
+    {
+        $this->assertSame('0110111', Uuid32::normalize('oilOIL1'));
+        $this->assertSame(self::CODE, Uuid32::normalize(strtr(Uuid32::forHumans(self::CODE), '01', 'OI')));
+    }
+
     public function test_formats_for_humans()
     {
         $this->assertSame('1JDM-PVJZ39-6KQ71E-FA7PWQ-AC7C', Uuid32::forHumans(self::CODE));

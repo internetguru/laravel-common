@@ -25,6 +25,7 @@ return [
 
     '503' => 'Služba nedostupná',
     '503_message' => 'Chvilku strpení, provádíme bleskovou údržbu. Stránka brzy naskočí.',
+    '503_refresh' => 'Stránka se sama obnoví.',
 
     'unknown' => 'Neznámá chyba',
     'unknown_message' => 'Omlouváme se, došlo k neznámé chybě. Zkuste to prosím později.',
@@ -32,6 +33,7 @@ return [
     'connection_error' => 'Nepodařilo se navázat spojení se vzdáleným serverem. Zkuste to prosím později.',
     'ratelimit' => 'Překročen bezpečnostní limit operací. Opakujte akci později.',
     'session_expired' => 'Vypršela doba čekání na odpověď. Opakujte akci znovu.',
-    'readonly' => 'Tato operace není povolena v režimu pouze pro čtení.'
+    'readonly' => 'Tato operace není povolena v režimu pouze pro čtení.',
+    'home' => 'Přejít na úvodní stránku',
 
 ];
