@@ -172,8 +172,8 @@ function initBlueprintMacros(): void
     });
 
     Blueprint::macro('foreignUuid32For', function (Model|string $model, ?string $column = null): ForeignIdColumnDefinition {
-        $model = $model instanceof Model ? $model : app($model);
-        assert($model instanceof Model);
+        /** @var Model $model */
+        $model = is_string($model) ? new $model : $model;
 
         $definition = $this->foreignUuid32($column ?: $model->getForeignKey());
         $definition['table'] = $model->getTable();
