@@ -52,9 +52,16 @@ $ig-label-slim-gap: .4em !default;
     // in a column of its own, where the full padding makes a chip look pressable.
     &.ig-label-slim {
         padding: $ig-label-slim-padding;
-        // Taller than a line of text: the padding reaches into the line spacing, and
-        // centred, its text lands on the baseline of the words around it.
+        // Taller than a line of text: the padding reaches into the line spacing
+        // instead of making the line taller.
         margin-block: -(nth($ig-label-slim-padding, 1));
+        // Its text stands on the baseline of the words around it. Clipped rather than
+        // hidden, which would move the chip's baseline to its bottom edge.
+        vertical-align: baseline;
+
+        @if not $ig-label-wrap {
+            overflow: clip;
+        }
 
         &::before,
         svg {

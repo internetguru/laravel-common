@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ### Fixed
 
 - A checkbox's validation error shows below it; `x-ig::input type="checkbox"` used to keep it hidden.
+- A slim label inside a line of text stands on the baseline of the words around it instead of slightly below it.
 
 ### Security
 
