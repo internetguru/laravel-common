@@ -55,12 +55,17 @@ $ig-label-slim-gap: .4em !default;
         // Taller than a line of text: the padding reaches into the line spacing
         // instead of making the line taller.
         margin-block: -(nth($ig-label-slim-padding, 1));
-        // Its text stands on the baseline of the words around it. Clipped rather than
-        // hidden, which would move the chip's baseline to its bottom edge.
-        vertical-align: baseline;
-
-        @if not $ig-label-wrap {
-            overflow: clip;
+        // Its text stands on the baseline of the words around it. A cut-short chip is
+        // clipped only sideways: hidden, or clipped both ways in Safari, would move
+        // its baseline to its bottom edge. A browser without clip keeps it centred.
+        @if $ig-label-wrap {
+            vertical-align: baseline;
+        } @else {
+            @supports (overflow-x: clip) {
+                overflow-x: clip;
+                overflow-y: visible;
+                vertical-align: baseline;
+            }
         }
 
         &::before,
