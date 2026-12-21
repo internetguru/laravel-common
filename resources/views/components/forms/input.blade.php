@@ -102,7 +102,8 @@
         @endif
         @if ($showError)
             @error($name)
-                <span class="invalid-feedback" role="alert" data-testid="input-error-{{ $id }}">
+                {{-- A checkbox sits inside its label, out of reach of Bootstrap's .is-invalid ~ .invalid-feedback --}}
+                <span @class(["invalid-feedback", "d-block" => $type === "checkbox"]) role="alert" data-testid="input-error-{{ $id }}">
                     <strong>{{ $message }}</strong>
                 </span>
             @enderror
