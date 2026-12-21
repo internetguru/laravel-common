@@ -54,6 +54,11 @@ return [
         'transaction_mode' => 'IMMEDIATE',
     ] : false,
 
+    // Leave the values out of the SQL in a failed query's exception message, on
+    // every database connection, so a logged query error carries no e-mail
+    // address, PIN or token. false keeps the values, e.g. for local debugging.
+    'mask_query_bindings' => env('IG_MASK_QUERY_BINDINGS', true),
+
     // Delete mail_logs rows older than this many days, once a day through the
     // scheduler. 0 keeps every row.
     'mail_log_days' => (int) env('IG_MAIL_LOG_DAYS', 90),

@@ -80,6 +80,7 @@ class CommonServiceProvider extends ServiceProvider
         $this->registerLogDeduplication();
 
         $this->applySqliteDefaults();
+        $this->maskQueryBindings();
 
         // Scoped, not singleton: the sanitizer remembers which keys it has
         // already reported this request, and scoped bindings are flushed
@@ -232,6 +233,20 @@ class CommonServiceProvider extends ServiceProvider
                     $config->set("database.connections.$name.$key", $value);
                 }
             }
+        }
+    }
+
+    // In register(), as a connection reads the option when it is created
+    private function maskQueryBindings(): void
+    {
+        $config = config();
+
+        if (! $config->get('ig-common.mask_query_bindings')) {
+            return;
+        }
+
+        foreach (array_keys($config->get('database.connections', [])) as $name) {
+            $config->set("database.connections.$name.mask_bindings_in_exception_messages", true);
         }
     }
 

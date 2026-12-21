@@ -20,6 +20,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 - **Breaking:** The `ulid` sanitizer pipeline, and its use for fields validated with the `ulid` rule. Such a field now falls back like any undeclared one, which throws in debug mode: declare it in `ig-common.sanitize.types` to keep it.
 
+### Security
+
+- A failed query's exception message, and so the log, shows its SQL with `?` in place of the values; set `IG_MASK_QUERY_BINDINGS=false` to keep them.
+
 ## [13.0.0] - 2026-12-20
 
 _Stable release based on [13.0.0-rc.1]._
