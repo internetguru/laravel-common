@@ -76,6 +76,19 @@ class Uuid32Test extends TestCase
         $this->assertSame(self::CODE, Uuid32::normalize(strtr(Uuid32::forHumans(self::CODE), '01', 'OI')));
     }
 
+    public function test_codes_generated_at_once_differ_in_at_least_half_their_positions()
+    {
+        $codes = array_map(fn () => Uuid32::generate(), range(1, 10));
+
+        foreach ($codes as $i => $code) {
+            foreach (array_slice($codes, $i + 1) as $other) {
+                $differing = count(array_diff_assoc(str_split($code), str_split($other)));
+                // Random codes share about 1 position on average; consecutive ULIDs differ in 1 or 2
+                $this->assertGreaterThanOrEqual(13, $differing, "$code and $other are too alike");
+            }
+        }
+    }
+
     public function test_formats_for_humans()
     {
         $this->assertSame('1JDM-PVJZ39-6KQ71E-FA7PWQ-AC7C', Uuid32::forHumans(self::CODE));
