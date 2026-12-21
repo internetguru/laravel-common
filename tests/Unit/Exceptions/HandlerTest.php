@@ -14,6 +14,7 @@ use Illuminate\Validation\ValidationException;
 use InternetGuru\LaravelCommon\Exceptions\BotPayloadException;
 use InternetGuru\LaravelCommon\Exceptions\DbReadOnlyException;
 use InternetGuru\LaravelCommon\Exceptions\Handler;
+use InternetGuru\LaravelCommon\Exceptions\ShownHttpException;
 use Livewire\Exceptions\ComponentNotFoundException;
 use Livewire\Exceptions\MissingRulesException;
 use Livewire\Features\SupportFileUploads\MissingFileUploadsTraitException;
@@ -309,6 +310,42 @@ class HandlerTest extends TestCase
             $this->assertStringContainsString("<html lang=\"$locale\">", $content, "Accept-Language: $header");
             $this->assertStringContainsString(__('ig-common::errors.500', [], $locale), $content);
         }
+
+        app()['env'] = 'testing';
+    }
+
+    public function test_a_shown_http_exception_puts_its_message_on_the_error_page()
+    {
+        app()['env'] = 'production';
+
+        $response = $this->handler->render($this->request, new ShownHttpException(404, 'Cards from this series cannot be shown online.'));
+
+        $this->assertSame(404, $response->getStatusCode());
+        $this->assertStringContainsString('Cards from this series cannot be shown online.', $response->getContent());
+        $this->assertStringNotContainsString(__('ig-common::errors.404_message'), $response->getContent());
+
+        app()['env'] = 'testing';
+    }
+
+    public function test_a_plain_http_exception_message_stays_off_the_error_page()
+    {
+        app()['env'] = 'production';
+
+        $content = $this->handler->render($this->request, new HttpException(404, 'Internal lookup failed'))->getContent();
+
+        $this->assertStringNotContainsString('Internal lookup failed', $content);
+        $this->assertStringContainsString(__('ig-common::errors.404_message'), $content);
+
+        app()['env'] = 'testing';
+    }
+
+    public function test_a_shown_http_exception_without_a_message_keeps_the_default_text()
+    {
+        app()['env'] = 'production';
+
+        $content = $this->handler->render($this->request, new ShownHttpException(404))->getContent();
+
+        $this->assertStringContainsString(__('ig-common::errors.404_message'), $content);
 
         app()['env'] = 'testing';
     }

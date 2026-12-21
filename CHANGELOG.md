@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `ShownHttpException` renders the error page with its own message for the visitor in place of the status's default text, while the message of `abort()` and a plain `HttpException` stays hidden.
+
 ### Changed
 
 - **Breaking:** Every error page is one self-contained page, without the application layout and without injected reCAPTCHA, Umami or robots tags, so it renders even when the layout, session or assets are what failed. An application's `layouts.base` override no longer wraps error pages: restyle them by overriding `errors/page`, and drop any error-page handling from the `layouts.base` override. Server errors follow the browser's language, with English as the fallback.
