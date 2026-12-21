@@ -5,6 +5,7 @@ namespace Tests\Unit\Traits;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use InternetGuru\LaravelCommon\Support\Uuid32;
 use InternetGuru\LaravelCommon\Traits\HasUuid32Key;
@@ -70,5 +71,26 @@ class HasUuid32KeyTest extends TestCase
         $this->expectException(ModelNotFoundException::class);
 
         (new KeyedTicket)->resolveRouteBinding('42');
+    }
+
+    public function test_foreign_uuid32_makes_a_26_character_column()
+    {
+        $column = (new Blueprint(DB::connection(), 'stubs'))->foreignUuid32('ticket_id');
+
+        $this->assertSame(['type' => 'char', 'name' => 'ticket_id', 'length' => 26], $column->getAttributes());
+    }
+
+    public function test_foreign_uuid32_for_references_the_model_key()
+    {
+        Schema::create('ticket_notes', function (Blueprint $table) {
+            $table->id();
+            $table->foreignUuid32For(KeyedTicket::class)->constrained()->cascadeOnDelete();
+        });
+
+        $foreignKey = Schema::getForeignKeys('ticket_notes')[0];
+
+        $this->assertSame(['keyed_ticket_id'], $foreignKey['columns']);
+        $this->assertSame('keyed_tickets', $foreignKey['foreign_table']);
+        $this->assertSame(['id'], $foreignKey['foreign_columns']);
     }
 }

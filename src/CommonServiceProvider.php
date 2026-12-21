@@ -456,6 +456,7 @@ class CommonServiceProvider extends ServiceProvider
         initStringMacros();
         initNumberMacros();
         initCarbonMacros();
+        initBlueprintMacros();
     }
 
     private function ensureQueueIsNotSync(): void

@@ -153,7 +153,7 @@ Auto-registered via package discovery. It provides:
 - Registration of the [Livewire Messages](#system-messages-livewire-component) component.
 - Listener for [mail logging](#mail-logging) (`NotificationSent` event).
 - Registration of the [`uuid32` validation rule](#uuid32-validation-rule).
-- Registration of all [helper macros](#helper-macros) (String, Number, Carbon).
+- Registration of all [helper macros](#helper-macros) (String, Number, Carbon, Schema).
 - Automatic registration of all [middleware](#middleware) into the `web` middleware group.
 - Queue connection safety check — throws an exception at boot if the queue connection is set to `sync` (except during unit tests).
 - SQLite defaults — every `sqlite` connection that leaves them unset gets `busy_timeout` 5000, `journal_mode` `wal` and `transaction_mode` `IMMEDIATE` (`DEFERRED`, the Laravel skeleton default, counts as unset), so concurrent writers wait for the lock instead of failing with `database is locked`. They are not applied while unit tests run. Set a value in the connection to keep your own, or `IG_SQLITE_DEFAULTS=false` to leave all of them alone.
@@ -1489,7 +1489,7 @@ class Order extends Model
 }
 ```
 
-- The key column holds 26 characters: `$table->char('id', 26)->primary()`, and `$table->char('order_id', 26)` for a column that references it. `foreignIdFor()` would make a 36-character UUID column.
+- The key column holds 26 characters: `$table->char('id', 26)->primary()`. Reference it with `$table->foreignUuid32For(Order::class)->constrained()`, or `$table->foreignUuid32('order_id')`; `foreignIdFor()` would make a 36-character UUID column.
 - Codes are random, so two records created at once do not share a prefix, and a printed code does not give away the next one.
 - An older time-ordered key of the same format still counts as valid, so such records keep resolving from their routes.
 - Route model binding refuses a value that is not a code with a 404 before it queries the database.

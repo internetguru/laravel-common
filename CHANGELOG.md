@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ### Added
 
 - The `HasUuid32Key` trait keys a model by a random Uuid32 code generated on creation, and still accepts older time-ordered keys of the same format.
+- The `foreignUuid32()` and `foreignUuid32For()` schema methods make a 26-character column that references a model keyed by `HasUuid32Key`.
 
 ### Changed
 
