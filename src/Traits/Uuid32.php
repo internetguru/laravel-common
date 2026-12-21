@@ -13,7 +13,7 @@ trait Uuid32 // @phpstan-ignore trait.unused (used by the applications)
         return $this->getRouteKeyName();
     }
 
-    public function uuidRouteName(): string
+    public function uuid32RouteName(): string
     {
         return Str::plural(Str::kebab(class_basename($this))) . '.show';
     }
@@ -23,21 +23,21 @@ trait Uuid32 // @phpstan-ignore trait.unused (used by the applications)
         return (string) $this->getAttribute($this->uuid32Column());
     }
 
-    public function uuidForHumans(): string
+    public function uuid32ForHumans(): string
     {
         return Uuid32Format::forHumans($this->uuid32());
     }
 
-    public function shortUuidForHumans(): string
+    public function shortUuid32ForHumans(): string
     {
         return Uuid32Format::shortForHumans($this->uuid32());
     }
 
-    public function uuidUrl(?string $usp = null, ?string $subdomain = null): string
+    public function uuid32Url(?string $usp = null, ?string $subdomain = null): string
     {
         $usp = $usp ?? Route::currentRouteName();
         // Positional, so the route may name its parameter as it likes
-        $url = route($this->uuidRouteName(), [$this->uuid32(), 'usp' => $usp]);
+        $url = route($this->uuid32RouteName(), [$this->uuid32(), 'usp' => $usp]);
 
         if ($subdomain !== null) {
             $parsed = parse_url($url);
@@ -50,12 +50,12 @@ trait Uuid32 // @phpstan-ignore trait.unused (used by the applications)
         return $url;
     }
 
-    public function uuidLink(string $content = ''): string
+    public function uuid32Link(string $content = ''): string
     {
-        $url = $this->uuidUrl();
-        $title = $this->uuidForHumans();
-        $content = sprintf($content ?: '%s', '<tt>' . $this->shortUuidForHumans() . '</tt>');
+        $url = $this->uuid32Url();
+        $title = $this->uuid32ForHumans();
+        $content = sprintf($content ?: '%s', '<tt>' . $this->shortUuid32ForHumans() . '</tt>');
 
-        return view('ig-common::components.uuid-link', compact('url', 'title', 'content'))->render();
+        return view('ig-common::components.uuid32-link', compact('url', 'title', 'content'))->render();
     }
 }

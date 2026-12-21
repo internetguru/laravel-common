@@ -27,7 +27,7 @@ class Voucher extends Model
 {
     use Uuid32;
 
-    public function uuidRouteName(): string
+    public function uuid32RouteName(): string
     {
         return 'voucher.detail';
     }
@@ -55,8 +55,8 @@ class Uuid32Test extends TestCase
         $order = (new Order)->forceFill(['code' => self::CODE]);
 
         $this->assertSame(self::CODE, $order->uuid32());
-        $this->assertSame('1JDM-PVJZ39-6KQ71E-FA7PWQ-AC7C', $order->uuidForHumans());
-        $this->assertSame('WQ-AC7C', $order->shortUuidForHumans());
+        $this->assertSame('1JDM-PVJZ39-6KQ71E-FA7PWQ-AC7C', $order->uuid32ForHumans());
+        $this->assertSame('WQ-AC7C', $order->shortUuid32ForHumans());
     }
 
     public function test_reads_the_code_from_an_overridden_column()
@@ -68,8 +68,8 @@ class Uuid32Test extends TestCase
 
     public function test_names_the_route_in_the_plural_by_default()
     {
-        $this->assertSame('orders.show', (new Order)->uuidRouteName());
-        $this->assertSame('gift-cards.show', (new GiftCard)->uuidRouteName());
+        $this->assertSame('orders.show', (new Order)->uuid32RouteName());
+        $this->assertSame('gift-cards.show', (new GiftCard)->uuid32RouteName());
     }
 
     public function test_fills_the_first_route_parameter_without_a_url_default()
@@ -77,18 +77,18 @@ class Uuid32Test extends TestCase
         URL::defaults(['shop' => 'brno']);
         $voucher = (new Voucher)->forceFill(['legacy' => self::CODE]);
 
-        $this->assertSame(url('/shops/brno/vouchers/' . self::CODE) . '?usp=list', $voucher->uuidUrl('list'));
+        $this->assertSame(url('/shops/brno/vouchers/' . self::CODE) . '?usp=list', $voucher->uuid32Url('list'));
     }
 
     public function test_links_to_the_show_route_whatever_its_parameter_is_called()
     {
         $order = (new Order)->forceFill(['code' => self::CODE]);
 
-        $this->assertSame(url('/orders/' . self::CODE) . '?usp=list', $order->uuidUrl('list'));
-        $this->assertSame('http://shop.localhost/orders/' . self::CODE . '?usp=list', $order->uuidUrl('list', 'shop'));
+        $this->assertSame(url('/orders/' . self::CODE) . '?usp=list', $order->uuid32Url('list'));
+        $this->assertSame('http://shop.localhost/orders/' . self::CODE . '?usp=list', $order->uuid32Url('list', 'shop'));
         $this->assertSame(
-            '<a href="' . e($order->uuidUrl()) . '" title="1JDM-PVJZ39-6KQ71E-FA7PWQ-AC7C"><tt>WQ-AC7C</tt></a>',
-            trim($order->uuidLink())
+            '<a href="' . e($order->uuid32Url()) . '" title="1JDM-PVJZ39-6KQ71E-FA7PWQ-AC7C"><tt>WQ-AC7C</tt></a>',
+            trim($order->uuid32Link())
         );
     }
 }
