@@ -1475,6 +1475,25 @@ The code is read from the model's route key column (`getRouteKeyName()`). Overri
 | `$model->uuidLink($content)` | An HTML link to the model. |
 | `$model->uuid32Column()` | The column the code is read from. |
 
+### HasUuid32Key Trait
+
+> Keys a model by a random Uuid32 code, generated on creation, instead of an auto-incrementing number.
+
+```php
+use InternetGuru\LaravelCommon\Traits\HasUuid32Key;
+
+class Order extends Model
+{
+    use HasUuid32Key;
+}
+```
+
+- The key column holds 26 characters: `$table->char('id', 26)->primary()`, and `$table->char('order_id', 26)` for a column that references it. `foreignIdFor()` would make a 36-character UUID column.
+- Codes are random, so two records created at once do not share a prefix, and a printed code does not give away the next one.
+- An older time-ordered key of the same format still counts as valid, so such records keep resolving from their routes.
+- Route model binding refuses a value that is not a code with a 404 before it queries the database.
+- Combine it with the `Uuid32` trait for the formats, links and URLs of the code.
+
 ### Uuid32 Support Class
 
 > `InternetGuru\LaravelCommon\Support\Uuid32` works with a code without a model.
