@@ -3,7 +3,6 @@
 namespace Tests\Unit\Support;
 
 use InternetGuru\LaravelCommon\Support\Uuid32;
-use Symfony\Component\Uid\Ulid;
 use Tests\TestCase;
 
 class Uuid32Test extends TestCase
@@ -12,6 +11,9 @@ class Uuid32Test extends TestCase
     private const UUID = '0c9b4b6e-5f1a-4d3b-9c2e-7a8f6e5d4c3b';
 
     private const CODE = '1jdmpvjz396kq71efa7pwqac7c';
+
+    // A key of the same format that starts with a timestamp, as older records hold
+    private const TIME_ORDERED_KEY = '01jmabcdefghjkmnpqrstvwxyz';
 
     public function test_generate_makes_a_valid_code_that_converts_back_and_forth()
     {
@@ -37,12 +39,9 @@ class Uuid32Test extends TestCase
         $this->assertNull(Uuid32::toUuid('00000000000000000000000000'));
     }
 
-    public function test_to_uuid_refuses_a_ulid_unless_its_bits_happen_to_fit()
+    public function test_to_uuid_refuses_a_time_ordered_key()
     {
-        $this->assertNull(Uuid32::toUuid('01jmabcdefghjkmnpqrstvwxyz'));
-        // About one ULID in 256 is indistinguishable from a generated code
-        $this->assertTrue(Ulid::isValid(strtoupper(self::CODE)));
-        $this->assertSame(self::UUID, Uuid32::toUuid(self::CODE));
+        $this->assertNull(Uuid32::toUuid(self::TIME_ORDERED_KEY));
     }
 
     public function test_from_uuid_refuses_anything_but_a_version_4_uuid()
@@ -52,10 +51,10 @@ class Uuid32Test extends TestCase
         $this->assertNull(Uuid32::fromUuid('0c9b4b6e-5f1a-4d3b-1c2e-7a8f6e5d4c3b'));
     }
 
-    public function test_is_valid_accepts_codes_and_ulids_only()
+    public function test_is_valid_accepts_codes_and_time_ordered_keys_only()
     {
         $this->assertTrue(Uuid32::isValid(self::CODE));
-        $this->assertTrue(Uuid32::isValid(strtolower((new Ulid)->toBase32())));
+        $this->assertTrue(Uuid32::isValid(self::TIME_ORDERED_KEY));
         $this->assertFalse(Uuid32::isValid(strtoupper(self::CODE)));
         $this->assertFalse(Uuid32::isValid(substr(self::CODE, 1)));
         $this->assertFalse(Uuid32::isValid('ilou' . substr(self::CODE, 4)));
@@ -83,7 +82,7 @@ class Uuid32Test extends TestCase
         foreach ($codes as $i => $code) {
             foreach (array_slice($codes, $i + 1) as $other) {
                 $differing = count(array_diff_assoc(str_split($code), str_split($other)));
-                // Random codes share about 1 position on average; consecutive ULIDs differ in 1 or 2
+                // Random codes share about 1 position on average; consecutive time-ordered keys differ in 1 or 2
                 $this->assertGreaterThanOrEqual(13, $differing, "$code and $other are too alike");
             }
         }

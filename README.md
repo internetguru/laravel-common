@@ -1501,13 +1501,13 @@ class Order extends Model
 | Method | Description |
 | --- | --- |
 | `Uuid32::generate()` | A new code: a random UUID in Crockford Base32, lowercase. |
-| `Uuid32::isValid($value)` | Whether the value is a code: 26 characters of `0-9` and `a-z` without `i`, `l`, `o` and `u`. A ULID as `HasUlids` stores it, lowercase, passes too. |
+| `Uuid32::isValid($value)` | Whether the value is a code: 26 characters of `0-9` and `a-z` without `i`, `l`, `o` and `u`. An older time-ordered key of the same format passes too. |
 | `Uuid32::normalize($value)` | A code typed by hand in its stored form: dashes, spaces and case dropped. |
 | `Uuid32::forHumans($value)`, `Uuid32::shortForHumans($value)` | The same as the trait's methods. |
 | `Uuid32::toUuid($value)` | The RFC 4122 UUID a code made by `generate()` encodes, or `null`. |
 | `Uuid32::fromUuid($uuid)` | The code of a version 4 UUID, or `null`. |
 
-`toUuid()` and `fromUuid()` convert only codes made by `generate()`: a Laravel ULID has the same format but its bits in other places, so `toUuid()` returns `null` for nearly all of them, and a wrong UUID for about one in 256. Convert a ULID with `Symfony\Component\Uid\Ulid::fromString($value)->toRfc4122()`.
+`toUuid()` and `fromUuid()` convert only codes made by `generate()`: a time-ordered key has the same format but its bits in other places, so `toUuid()` returns `null` for nearly all of them, and a wrong UUID for about one in 256.
 
 ## Rules
 

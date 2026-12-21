@@ -10,6 +10,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 - The `HasUuid32Key` trait keys a model by a random Uuid32 code generated on creation, and still accepts older time-ordered keys of the same format.
 
+### Removed
+
+- **Breaking:** The `ulid` sanitizer pipeline, and its use for fields validated with the `ulid` rule. Such a field now falls back like any undeclared one, which throws in debug mode: declare it in `ig-common.sanitize.types` to keep it.
+
 ## [13.0.0] - 2026-12-20
 
 _Stable release based on [13.0.0-rc.1]._
