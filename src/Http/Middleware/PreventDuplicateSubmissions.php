@@ -3,9 +3,11 @@
 namespace InternetGuru\LaravelCommon\Http\Middleware;
 
 use Closure;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Livewire\Livewire;
+use Symfony\Component\HttpFoundation\Response;
 
 class PreventDuplicateSubmissions
 {
@@ -37,7 +39,27 @@ class PreventDuplicateSubmissions
 
         cache()->put($requestKey, now()->getTimestamp(), now()->addSeconds($window));
 
-        return $next($request);
+        $response = $next($request);
+
+        // A submission that failed did nothing, so sending it again is a retry, not a duplicate
+        if ($this->failed($response)) {
+            cache()->forget($requestKey);
+        }
+
+        return $response;
+    }
+
+    private function failed(mixed $response): bool
+    {
+        if (! $response instanceof Response) {
+            return false;
+        }
+        if ($response->getStatusCode() >= 400) {
+            return true;
+        }
+
+        return $response instanceof RedirectResponse
+            && in_array('errors', (array) $response->getSession()?->get('_flash.new', []), true);
     }
 
     /**
@@ -65,8 +87,8 @@ class PreventDuplicateSubmissions
     {
         return (int) config("ig-common.duplicate_submissions.$key", match ($key) {
             'double_click' => 3,
-            'authenticated' => 10,
-            default => 60,
+            'authenticated' => 5,
+            default => 30,
         });
     }
 }

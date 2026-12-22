@@ -287,9 +287,11 @@ It is off by default: the line carries no request input, so it repeats the web s
 
 ### `PreventDuplicateSubmissions` Middleware
 
-> Prevents duplicate POST form submissions by caching a hashed request fingerprint (IP + path + input minus reCAPTCHA) for 1 minute. Livewire update requests are excluded.
+> Prevents duplicate POST form submissions by caching a hashed request fingerprint (IP, account or session, path, input minus reCAPTCHA). Livewire update requests are excluded.
 
-When a duplicate submission is detected, the user is redirected back with input and an error message.
+- **In the page:** the package script (`ig::common-js`) ignores a second submit of a POST form for 10 seconds or until the page changes, so a double click sends the form once and the person sees its result. Forms with another `target`, and forms another script stopped, are left alone.
+- **On the server:** an identical submission within 3 seconds goes back without a word; after that it goes back with its input and "Please wait between form resubmissions." for 5 seconds when signed in and 30 seconds as a guest (`ig-common.duplicate_submissions`).
+- **Failures do not count:** a submission answered with an error status or sent back with validation errors is forgotten, so it can be retried at once.
 
 ### `ReportImageProblems` Middleware
 

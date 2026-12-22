@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- A second click on a POST form is ignored in the page, so the form is sent once and the person sees what it did instead of being sent back to the form.
+- A submission that failed, with an error status or validation errors, can be sent again at once instead of being refused as a duplicate.
+- An identical submission is refused for 5 seconds when signed in and 30 as a guest, down from 10 and 60.
+
 ## [14.2.0] - 2026-12-21
 
 _Stable release based on [14.2.0-rc.1]._
