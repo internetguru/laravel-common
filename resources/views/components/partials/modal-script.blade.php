@@ -163,14 +163,14 @@
                         return;
                     }
                     open = ! open;
-                    // Read before the hash is set: a fragment navigation clears the focus
                     const focused = document.activeElement;
                     document.body.classList.toggle('modal-open', !! document.querySelector('.ig-modal:not(.d-none)'));
                     this.syncViewport();
 
                     if (options.hash) {
                         if (open) {
-                            window.location.hash = options.hash;
+                            // Not location.hash, which scrolls the page to where the modal stands in it
+                            history.replaceState(history.state, '', '#' + options.hash);
                         } else if (window.location.hash === '#' + options.hash) {
                             history.replaceState(null, null, ' ');
                         }

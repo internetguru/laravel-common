@@ -82,6 +82,9 @@ return [
     'copy_url.link' => 'Copy',
     'copy_url.error' => 'The link could not be copied to the clipboard.',
 
+    'native_share.link' => 'Share via…',
+    'native_share.error' => 'The link could not be shared.',
+
     'card.open' => 'Open',
 
     'card_row.label' => 'Cards',
