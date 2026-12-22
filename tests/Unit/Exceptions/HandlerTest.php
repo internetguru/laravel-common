@@ -399,16 +399,32 @@ class HandlerTest extends TestCase
         app()['env'] = 'testing';
     }
 
-    public function test_throttle_exception_without_json_redirects_back()
+    public function test_a_throttled_form_submission_goes_back_with_the_error()
     {
         app()['env'] = 'production';
 
-        $e = new HttpException(429);
+        $e = new HttpException(429, '', null, ['Retry-After' => 30]);
         session(['prevPage' => '/previous']);
 
-        $response = $this->handler->render($this->request, $e);
+        $response = $this->handler->render(Request::create('/contact', 'POST'), $e);
 
-        $this->assertTrue(method_exists($response, 'getTargetUrl'));
+        $this->assertInstanceOf(RedirectResponse::class, $response);
+        $this->assertSame('30', $response->headers->get('Retry-After'));
+
+        app()['env'] = 'testing';
+    }
+
+    public function test_a_throttled_page_view_shows_the_429_page_instead_of_going_back()
+    {
+        app()['env'] = 'production';
+
+        $e = new HttpException(429, '', null, ['Retry-After' => 30]);
+        session(['prevPage' => '/previous']);
+
+        $response = $this->handler->render(Request::create('/page'), $e);
+
+        $this->assertSame(429, $response->getStatusCode());
+        $this->assertSame('30', $response->headers->get('Retry-After'));
 
         app()['env'] = 'testing';
     }

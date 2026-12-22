@@ -24,6 +24,7 @@
   - [ReportImageProblems](#reportimageproblems-middleware)
   - [SetAppLocale](#setapplocale-middleware)
   - [SetPrevPage](#setprevpage-middleware)
+  - [ThrottleRequests](#throttlerequests-middleware)
   - [TimezoneMiddleware](#timezonemiddleware)
   - [VerifyCsrfToken](#verifycsrftoken)
 - [Sanitization](#sanitization)
@@ -345,6 +346,37 @@ A subclass can put a locale ahead of the session by overriding `preferredLocale(
 > Tracks the current and previous page URLs in the session for GET requests. Used internally by the exception handler to redirect users back to meaningful pages on errors.
 
 Ignores AJAX requests and image (`img/*`) requests. Prevents tracking the same URL consecutively.
+
+### `ThrottleRequests` Middleware
+
+> Counts every request against a per-minute budget, per account for a signed-in user and per address for a guest, and refuses it with 429 once the budget is spent.
+
+- **`read`** counts page views and Livewire requests that only sync typed values; **`write`** counts form submissions and Livewire actions. The background change checks of `<x-ig::watch />` and `<x-ig::page-watch />` never count.
+- **Mode** (`IG_THROTTLE_MODE`): `log` (the default) refuses no one and logs `Request throttled` once a minute per counter, to calibrate the limits from real traffic; `enforce` refuses; `off` counts nothing. Off in unit tests: a test switches it on with `config(['ig-common.throttle.mode' => 'enforce'])`.
+- **Limits** per minute: `read` 120 for a guest and 300 for a signed-in user, `write` 60 and 120 (`IG_THROTTLE_READ_GUEST`, `IG_THROTTLE_READ_USER`, `IG_THROTTLE_WRITE_GUEST`, `IG_THROTTLE_WRITE_USER`). They are a backstop against scripts, set well above what a person does.
+- **`except`** lists route names or paths that never count, such as payment webhooks and gateway callbacks.
+- **Named budgets** limit a page or a value more strictly. Declare one in `ig-common.throttle.budgets`; its routes spend from it, and so does code through `Throttle::exceeded()`, which counts one attempt and tells whether the budget is spent and enforced:
+
+```php
+// config/ig-common.php
+'budgets' => [
+    'gift-card-lookup' => ['limit' => 30, 'per' => 60, 'routes' => ['voucher.show', 'voucher.svg']],
+],
+
+// a typed code spends from the same budget as opening the page
+if (Throttle::exceeded('gift-card-lookup')) {
+    // refuse
+}
+```
+
+- **Exemptions:** register a closure once at boot to let some requests past a budget, e.g. staff past a lookup budget. It gets the request and the budget name; keep it free of request state of its own, since it lives as long as the worker.
+
+```php
+Throttle::exemptUsing(fn (Request $request, string $budget): bool => $budget === 'gift-card-lookup' && $request->user()?->isOperatorPlus());
+```
+
+- **Refused:** a page view gets the 429 error page, a form goes back with the error and its input, a Livewire request flashes the error and reloads, JSON gets a 429 message; each with `Retry-After`. A route's own `throttle:` middleware still applies on top.
+- Guests are counted by `$request->ip()`, so the proxy in front of the application must set `X-Forwarded-For` itself, or a guest picks a fresh address for every request.
 
 ### `TimezoneMiddleware`
 

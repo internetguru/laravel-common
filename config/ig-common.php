@@ -37,6 +37,29 @@ return [
         'guest' => env('IG_DUPLICATE_SUBMISSIONS_GUEST', 60),
     ],
 
+    // Request budgets per minute, counted per account, or per address for a
+    // guest. 'read' counts page views and Livewire requests that only sync
+    // typed values; 'write' counts form submissions and Livewire actions.
+    // Background change checks never count. 'mode' is 'log' (record who would
+    // be refused, refuse no one), 'enforce' (refuse with 429) or 'off'; off in
+    // unit tests. 'except' lists route names or paths that never count, such
+    // as payment webhooks. 'budgets' adds named ones: 'name' => ['limit' => 30,
+    // 'per' => 60, 'routes' => ['voucher.show']], spent by those routes and by
+    // Throttle::exceeded('name') in code.
+    'throttle' => [
+        'mode' => env('IG_THROTTLE_MODE', 'log'),
+        'read' => [
+            'guest' => (int) env('IG_THROTTLE_READ_GUEST', 120),
+            'user' => (int) env('IG_THROTTLE_READ_USER', 300),
+        ],
+        'write' => [
+            'guest' => (int) env('IG_THROTTLE_WRITE_GUEST', 60),
+            'user' => (int) env('IG_THROTTLE_WRITE_USER', 120),
+        ],
+        'except' => [],
+        'budgets' => [],
+    ],
+
     // Log 'Incoming request' at the debug level for every request except GETs
     // and Livewire refreshes (polls, refreshes on focus). Off by default: the
     // line repeats the web server's access log.

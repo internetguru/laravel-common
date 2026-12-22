@@ -14,9 +14,21 @@ class WatchRequest
 
     public static function is(Request $request): bool
     {
+        $methods = self::calledMethods($request);
+
+        return $methods !== [] && array_diff($methods, self::METHODS) === [];
+    }
+
+    /**
+     * The component methods a Livewire request calls, without `$commit`, which only syncs values.
+     *
+     * @return list<mixed>
+     */
+    public static function calledMethods(Request $request): array
+    {
         $components = $request->input('components');
-        if (! is_array($components) || $components === []) {
-            return false;
+        if (! is_array($components)) {
+            return [];
         }
 
         $methods = [];
@@ -25,8 +37,7 @@ class WatchRequest
                 $methods[] = is_array($call) ? ($call['method'] ?? null) : null;
             }
         }
-        $methods = array_values(array_diff($methods, ['$commit']));
 
-        return $methods !== [] && array_diff($methods, self::METHODS) === [];
+        return array_values(array_diff($methods, ['$commit']));
     }
 }
