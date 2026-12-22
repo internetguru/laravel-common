@@ -1,3 +1,5 @@
+import { forgetClientError, siteAnswers } from './site-check';
+
 // One clock for every watcher on the page; checks due in the same tick share one Livewire request
 const TICK_MS = 1000;
 const HIDDEN_FACTOR = 10;
@@ -11,6 +13,8 @@ const AUTO_CLOSE_MS = 8000;
 const LEAVING_MS = 30000;
 // Signed out, no access, record gone, page expired: the reload lets the server show which
 const REFUSED = new Set([401, 403, 404, 410, 419]);
+// A proxy answers this as well while the site restarts
+const NOT_FOUND = 404;
 const RELOADED_KEY = 'ig-watch-reloaded';
 const RESTORED = { template: 'success', testid: 'watch-restored' };
 const UPDATED = { template: 'info', testid: 'watch-updated' };
@@ -100,6 +104,7 @@ async function run(watcher) {
     }, CHECK_TIMEOUT_MS);
     try {
         await watcher.check();
+        forgetClientError();
         watcher.failures = 0;
         watcher.succeeded = true;
         clearReloadGuardOnceAllSucceeded();
@@ -107,9 +112,12 @@ async function run(watcher) {
             connectionRestored();
         }
     } catch (error) {
-        if (REFUSED.has(error?.status)) {
-            refuse();
-        } else if (navigator.onLine) {
+        if (await isRefusal(error?.status)) {
+            // The page may have been left for another while the site was checked
+            if (watchers.has(watcher)) {
+                refuse();
+            }
+        } else if (navigator.onLine && watcher.token === token) {
             countFailure(watcher);
         }
     } finally {
@@ -124,6 +132,14 @@ async function run(watcher) {
             run(watcher);
         }
     }
+}
+
+async function isRefusal(status) {
+    if (status === NOT_FOUND) {
+        return siteAnswers();
+    }
+    forgetClientError();
+    return REFUSED.has(status);
 }
 
 // Checks failing while the browser says it is online mean the server cannot be reached

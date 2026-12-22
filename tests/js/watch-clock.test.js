@@ -92,7 +92,21 @@ function fakeLivewire() {
     };
 }
 
+// What the home page answers when a 404 is checked against it; an Error stands for a network failure
+function siteAnswer(answer) {
+    window.fetch = vi.fn(async () => {
+        if (answer instanceof Error) {
+            throw answer;
+        }
+        return { ok: answer >= 200 && answer < 300, status: answer, type: 'basic' };
+    });
+    return window.fetch;
+}
+
+const realFetch = window.fetch;
+
 beforeEach(async () => {
+    siteAnswer(200);
     vi.useFakeTimers({ now: START });
     vi.spyOn(Math, 'random').mockReturnValue(0);
     renderMessages();
@@ -111,6 +125,7 @@ afterEach(() => {
     setProperty(window, 'scrollY', 0);
     delete document.readyState;
     delete window.Livewire;
+    window.fetch = realFetch;
     delete document.hidden;
     delete navigator.onLine;
     vi.useRealTimers();
@@ -239,6 +254,81 @@ describe('refusing', () => {
         await flush();
         expect(check).toHaveBeenCalledTimes(1);
         window.removeEventListener('ig-watch:stopped', stopped);
+    });
+
+    it('checks the home page on a 404 only, once for watchers sharing a request', async () => {
+        const fetch = siteAnswer(200);
+        watch({ check: refusing(404) });
+        watch({ check: refusing(404) });
+
+        clock.checkAll();
+        await flush();
+
+        expect(fetch).toHaveBeenCalledOnce();
+        expect(fetch).toHaveBeenCalledWith('/', expect.objectContaining({ cache: 'no-store', redirect: 'manual' }));
+        expect(reloaded()).toBe(true);
+    });
+
+    it('trusts a 404 when the home page redirects', async () => {
+        window.fetch = vi.fn(async () => ({ ok: false, status: 0, type: 'opaqueredirect' }));
+        watch({ check: refusing(404) });
+
+        clock.checkAll();
+        await flush();
+
+        expect(reloaded()).toBe(true);
+    });
+
+    it.each([503, 502, new Error('unreachable')])('keeps the page over a 404 while the home page fails (%s), and recovers', async (answer) => {
+        siteAnswer(answer);
+        let restarting = true;
+        watch({ check: vi.fn(async () => restarting ? Promise.reject({ status: 404 }) : undefined) });
+
+        await vi.advanceTimersByTimeAsync(105_000);
+        expect(reloaded()).toBe(false);
+        expect(notice().textContent).toContain('Offline');
+
+        restarting = false;
+        await vi.advanceTimersByTimeAsync(15_000);
+        expect(reloaded()).toBe(false);
+        expect(notice()).toBeNull();
+        expect(restored().textContent).toContain('Online');
+    });
+
+    it('reloads on a 404 once the home page has answered the same for 30 s', async () => {
+        siteAnswer(404);
+        watch({ check: refusing(404) });
+
+        await vi.advanceTimersByTimeAsync(30_000);
+        expect(reloaded()).toBe(false);
+
+        await vi.advanceTimersByTimeAsync(30_000);
+        expect(reloaded()).toBe(true);
+    });
+
+    it('starts the 30 s again after another failure in between', async () => {
+        siteAnswer(404);
+        const statuses = [404, 503, 404];
+        const check = watch({ check: vi.fn(async () => Promise.reject({ status: statuses.shift() ?? 503 })) });
+
+        await vi.advanceTimersByTimeAsync(120_000);
+
+        expect(check.mock.calls.length).toBeGreaterThanOrEqual(3);
+        expect(reloaded()).toBe(false);
+    });
+
+    it('does not reload another page the user went to while the home page was checked', async () => {
+        let answer;
+        window.fetch = vi.fn(() => new Promise((resolve) => (answer = resolve)));
+        watch({ check: refusing(404) });
+        clock.checkAll();
+        await flush();
+
+        handles.splice(0).forEach((handle) => handle.unregister());
+        answer({ ok: true, status: 200, type: 'basic' });
+        await flush();
+
+        expect(reloaded()).toBe(false);
     });
 
     it('reloads over an edit and in a hidden tab', async () => {

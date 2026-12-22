@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 let failHandler;
 const reload = vi.fn();
+const realFetch = window.fetch;
 
 function request(payload = JSON.stringify({ components: [{ calls: [{ method: 'save' }] }] })) {
     window.Livewire.hookCallback({ payload, fail: (handler) => (failHandler = handler) });
@@ -25,6 +26,7 @@ beforeEach(async () => {
 
 afterEach(() => {
     delete window.Livewire;
+    window.fetch = realFetch;
     document.body.innerHTML = '';
     reload.mockReset();
     vi.restoreAllMocks();
@@ -46,6 +48,26 @@ describe('failed Livewire request', () => {
         failHandler({ status: 401, content: '{"message":"Unauthenticated."}', preventDefault: () => {} });
 
         expect(reload).toHaveBeenCalledTimes(1);
+        expect(document.querySelector('[data-testid=watch-notice]')).toBeNull();
+    });
+
+    it.each([404, 502])('keeps the page on a proxy\'s %i while the site restarts', async (status) => {
+        window.fetch = vi.fn(async () => ({ ok: false, status, type: 'basic' }));
+        request();
+
+        failHandler({ status, content: 'plain text of a proxy', preventDefault: () => {} });
+
+        await vi.waitFor(() => expect(document.querySelector('[data-testid=watch-notice]').textContent).toContain('Offline page'));
+        expect(reload).not.toHaveBeenCalled();
+    });
+
+    it.each([404, 500])('reloads on a %i without a page to show when the site answers', async (status) => {
+        window.fetch = vi.fn(async () => ({ ok: true, status: 200, type: 'basic' }));
+        request();
+
+        failHandler({ status, content: '{"message":"Error"}', preventDefault: () => {} });
+
+        await vi.waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
         expect(document.querySelector('[data-testid=watch-notice]')).toBeNull();
     });
 });

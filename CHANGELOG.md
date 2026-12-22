@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- An open page no longer ends on a proxy's 404 or 502 while the site restarts: it checks the home page first, as the 503 page does, and until the site answers it stays, says the connection is lost and recovers on its own.
+
 ## [14.3.0] - 2026-12-21
 
 _Stable release based on [14.3.0-rc.1]._
@@ -3051,6 +3057,7 @@ _Stable release based on [0.1.0-rc.1]._
 
 ## [0.0.0] - 2024-09-12
 
+[Unreleased]: https://github.com/internetguru/laravel-common/compare/staging...dev
 [14.3.0]: https://github.com/internetguru/laravel-common/compare/v14.2.0...v14.3.0
 [14.3.0-rc.1]: https://github.com/internetguru/laravel-common/compare/v14.2.0...staging
 [14.2.0]: https://github.com/internetguru/laravel-common/compare/v14.1.0...v14.2.0
