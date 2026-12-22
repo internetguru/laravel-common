@@ -13,7 +13,7 @@
             $route = Route::getRoutes()->match(request()->create($action, $method));
             $testid = 'external';
             if ($route) {
-                $testid = $route->getName();
+                $testid = $route->getName() ?: 'unnamed';
             }
         } catch (\Exception $e) {
             // If we can't determine the route, we will use 'external' as a fallback

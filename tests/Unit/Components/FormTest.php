@@ -33,6 +33,13 @@ class FormTest extends TestCase
         $this->assertCount(2, array_unique($ids[1]));
     }
 
+    public function test_a_form_for_an_unnamed_route_still_has_an_action()
+    {
+        Route::post('/unnamed', fn () => '');
+
+        $this->assertStringContainsString("{action: 'unnamed'}", Blade::render('<x-ig::form action="/unnamed" />'));
+    }
+
     public function test_a_livewire_form_gets_no_recaptcha_field()
     {
         $html = Blade::render('<x-ig::form wire:submit.prevent="send" />');
