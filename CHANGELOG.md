@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- `x-ig::form` names its reCAPTCHA action after the form's route, without a random ending, so a controller can check it and Google's statistics add up; e.g. `pin_login_form` for `pin-login.form`.
+- `x-ig::form` with `wire:submit` renders no reCAPTCHA field, which Livewire never read; use `@recaptchaLivewire`.
+- A second click on a POST form is ignored in the page, so the form is sent once and the person sees what it did instead of being sent back to the form.
+- A submission that failed, with an error status or validation errors, can be sent again at once instead of being refused as a duplicate.
+- An identical submission is refused for 5 seconds when signed in and 30 as a guest, down from 10 and 60.
+
 ## [14.2.0] - 2026-12-21
 
 _Stable release based on [14.2.0-rc.1]._
@@ -3037,6 +3047,7 @@ _Stable release based on [0.1.0-rc.1]._
 
 ## [0.0.0] - 2024-09-12
 
+[Unreleased]: https://github.com/internetguru/laravel-common/compare/staging...dev
 [14.2.0]: https://github.com/internetguru/laravel-common/compare/v14.1.0...v14.2.0
 [14.2.0-rc.1]: https://github.com/internetguru/laravel-common/compare/v14.1.0...staging
 [14.1.0]: https://github.com/internetguru/laravel-common/compare/v14.0.0...v14.1.0

@@ -29,11 +29,41 @@ class PreventDuplicateSubmissionsTest extends TestCase
      * before running middleware — `Livewire::isLivewireRequest()` resolves the
      * request via the `request()` helper, not the $request handed to handle().
      */
-    private function handle(Request $request)
+    private function handle(Request $request, ?\Closure $next = null)
     {
         $this->app->instance('request', $request);
 
-        return $this->middleware->handle($request, $this->next());
+        return $this->middleware->handle($request, $next ?? $this->next());
+    }
+
+    public function test_lets_a_failed_submission_be_sent_again_at_once()
+    {
+        $request = Request::create('/contact', 'POST', ['name' => 'Jane']);
+
+        $this->handle($request, fn () => response('Server Error', 500));
+        $this->travel(5)->seconds();
+
+        $this->assertEquals('OK', $this->handle($request)->getContent());
+    }
+
+    public function test_lets_a_submission_refused_by_validation_be_sent_again_at_once()
+    {
+        $request = Request::create('/contact', 'POST', ['name' => 'Jane']);
+
+        $this->handle($request, fn () => back()->withErrors(['name' => 'Taken']));
+        $this->travel(5)->seconds();
+
+        $this->assertEquals('OK', $this->handle($request)->getContent());
+    }
+
+    public function test_still_refuses_a_repeat_after_a_redirect_without_errors()
+    {
+        $request = Request::create('/contact', 'POST', ['name' => 'Jane']);
+
+        $this->handle($request, fn () => back()->with('success', 'Sent'));
+        $this->travel(5)->seconds();
+
+        $this->assertTrue($this->handle($request)->isRedirect());
     }
 
     public function test_blocks_an_identical_repeat_post_within_the_ttl()
@@ -66,9 +96,9 @@ class PreventDuplicateSubmissionsTest extends TestCase
         $this->be(new class extends User {});
 
         $this->handle($request);
-        $this->travel(15)->seconds();
+        $this->travel(10)->seconds();
 
-        // Past the ten seconds someone signed in gets, well inside the minute a guest gets.
+        // Past the five seconds someone signed in gets, well inside the thirty a guest gets.
         $this->assertEquals('OK', $this->handle($request)->getContent());
     }
 
