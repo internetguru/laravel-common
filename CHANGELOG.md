@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `ig-common:prune-file-cache` deletes expired entries from the rate limiter's file cache store, scheduled hourly, so guests' throttle counters do not pile up.
+
 ## [14.1.0] - 2026-12-21
 
 _Stable release based on [14.1.0-rc.1]._
@@ -3027,6 +3033,7 @@ _Stable release based on [0.1.0-rc.1]._
 
 ## [0.0.0] - 2024-09-12
 
+[Unreleased]: https://github.com/internetguru/laravel-common/compare/staging...dev
 [14.1.0]: https://github.com/internetguru/laravel-common/compare/v14.0.0...v14.1.0
 [14.1.0-rc.1]: https://github.com/internetguru/laravel-common/compare/v14.0.0...staging
 [14.0.0]: https://github.com/internetguru/laravel-common/compare/v13.0.0...v14.0.0

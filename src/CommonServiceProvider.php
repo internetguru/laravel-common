@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Number;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Validator as ValidatorInstance;
+use InternetGuru\LaravelCommon\Console\PruneFileCache;
 use InternetGuru\LaravelCommon\Contracts\ProvidesAppIcons;
 use InternetGuru\LaravelCommon\Exceptions\Handler;
 use InternetGuru\LaravelCommon\Http\Controllers\ManifestController;
@@ -118,7 +119,19 @@ class CommonServiceProvider extends ServiceProvider
         $this->registerMacros();
         $this->registerFeedbackFields();
         $this->registerMailLogPruning();
+        $this->registerFileCachePruning();
         $this->ensureQueueIsNotSync();
+    }
+
+    private function registerFileCachePruning(): void
+    {
+        if ($this->app->runningInConsole()) {
+            $this->commands([PruneFileCache::class]);
+        }
+
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule) {
+            $schedule->command('ig-common:prune-file-cache')->hourly();
+        });
     }
 
     private function registerMailLogPruning(): void
