@@ -52,6 +52,8 @@ class CommonServiceProvider extends ServiceProvider
 {
     /** @var list<class-string> */
     protected array $webMiddleware = [
+        // First, so a refused request costs nothing else, such as a slot in the duplicate check
+        ThrottleRequests::class,
         CheckPostItemNames::class,
         InjectMetaRobots::class,
         InjectUmamiScript::class,
@@ -59,7 +61,6 @@ class CommonServiceProvider extends ServiceProvider
         PreventDuplicateSubmissions::class,
         ReportImageProblems::class,
         SetPrevPage::class,
-        ThrottleRequests::class,
         TimezoneMiddleware::class,
         VerifyCsrfToken::class,
     ];
@@ -83,6 +84,7 @@ class CommonServiceProvider extends ServiceProvider
 
         $this->applySqliteDefaults();
         $this->maskQueryBindings();
+        $this->mergeThrottleConfig();
         $this->switchOffThrottleInUnitTests();
 
         // Scoped, not singleton: the sanitizer remembers which keys it has
@@ -244,14 +246,6 @@ class CommonServiceProvider extends ServiceProvider
      *
      * Skipped in unit tests, where a failed query's values help find the cause.
      */
-    // A test that checks throttling switches it on again with config()
-    private function switchOffThrottleInUnitTests(): void
-    {
-        if ($this->app->runningUnitTests()) {
-            config(['ig-common.throttle.mode' => 'off']);
-        }
-    }
-
     private function maskQueryBindings(): void
     {
         $config = config();
@@ -494,6 +488,21 @@ class CommonServiceProvider extends ServiceProvider
     {
         if (config()->get('queue.default') === 'sync' && ! $this->app->runningUnitTests()) {
             throw new \Exception('Queue connection is set to sync. Please change it to a different connection.');
+        }
+    }
+
+    // An application setting only its budgets keeps the package's mode and limits
+    private function mergeThrottleConfig(): void
+    {
+        $defaults = (require __DIR__ . '/../config/ig-common.php')['throttle'];
+        config(['ig-common.throttle' => array_replace_recursive($defaults, (array) config('ig-common.throttle', []))]);
+    }
+
+    // A test that checks throttling switches it on again with config()
+    private function switchOffThrottleInUnitTests(): void
+    {
+        if ($this->app->runningUnitTests()) {
+            config(['ig-common.throttle.mode' => 'off']);
         }
     }
 }

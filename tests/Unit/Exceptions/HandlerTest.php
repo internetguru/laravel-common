@@ -414,6 +414,35 @@ class HandlerTest extends TestCase
         app()['env'] = 'testing';
     }
 
+    public function test_a_throttled_livewire_request_gets_the_429_page_rather_than_a_reload()
+    {
+        app()['env'] = 'production';
+
+        $request = Request::create('/livewire/update', 'POST');
+        $request->headers->set('X-Livewire', '1');
+        $response = $this->handler->render($request, new HttpException(429, '', null, ['Retry-After' => 30]));
+
+        $this->assertSame(429, $response->getStatusCode());
+        $this->assertStringStartsWith('<', ltrim((string) $response->getContent()));
+        $this->assertSame('30', $response->headers->get('Retry-After'));
+
+        app()['env'] = 'testing';
+    }
+
+    public function test_a_throttled_json_request_carries_retry_after()
+    {
+        app()['env'] = 'production';
+
+        $request = Request::create('/api', 'POST');
+        $request->headers->set('Accept', 'application/json');
+        $response = $this->handler->render($request, new HttpException(429, '', null, ['Retry-After' => 30]));
+
+        $this->assertInstanceOf(JsonResponse::class, $response);
+        $this->assertSame('30', $response->headers->get('Retry-After'));
+
+        app()['env'] = 'testing';
+    }
+
     public function test_a_throttled_page_view_shows_the_429_page_instead_of_going_back()
     {
         app()['env'] = 'production';

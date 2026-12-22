@@ -19,10 +19,11 @@ class WatchRequest
         return $methods !== [] && array_diff($methods, self::METHODS) === [];
     }
 
+    /** Livewire's own calls that run no component method, only sync or re-render. */
+    public const MAGIC_ACTIONS = ['$commit', '$refresh', '$set', '$sync'];
+
     /**
-     * The component methods a Livewire request calls, without `$commit`, which only syncs values.
-     *
-     * @return list<mixed>
+     * @return list<string> the component methods called, an unreadable one as ''
      */
     public static function calledMethods(Request $request): array
     {
@@ -34,10 +35,11 @@ class WatchRequest
         $methods = [];
         foreach ($components as $component) {
             foreach ((array) ($component['calls'] ?? []) as $call) {
-                $methods[] = is_array($call) ? ($call['method'] ?? null) : null;
+                $method = is_array($call) ? ($call['method'] ?? null) : null;
+                $methods[] = is_string($method) ? $method : '';
             }
         }
 
-        return array_values(array_diff($methods, ['$commit']));
+        return array_values(array_diff($methods, self::MAGIC_ACTIONS));
     }
 }

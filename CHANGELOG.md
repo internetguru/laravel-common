@@ -8,11 +8,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Added
 
-- Every request is counted per account or guest address in a `read` and a `write` budget, with stricter named budgets for pages or values (`ig-common.throttle`, `Throttle::exceeded()`, `Throttle::exemptUsing()`). It only logs whom it would refuse until `IG_THROTTLE_MODE=enforce`.
+- Every request is counted per account or guest address in a `read` and a `write` budget, with stricter named budgets for pages or values (`ig-common.throttle`, `Throttle::exceeded()`, `Throttle::exemptUsing()`). It only logs whom it would refuse until `IG_THROTTLE_MODE=enforce`; a named budget may enforce on its own.
 
 ### Fixed
 
-- A page view refused for its rate gets the 429 page with `Retry-After` instead of being sent back, where it would count again.
+- A page view or Livewire request refused for its rate gets the 429 page with `Retry-After`, instead of being sent back or reloaded, where it would count again.
 
 ## [14.0.0] - 2026-12-20
 

@@ -144,8 +144,9 @@ class Handler extends ExceptionHandler
             if ($statusCode == 429) {
                 $headers = $e->getHeaders();
 
+                // The page, not a reload: a component that calls an action on load would be refused again at once
                 if ($isLivewireRequest) {
-                    return $this->flashErrorAndReload(__('ig-common::errors.ratelimit'), 429)->withHeaders($headers);
+                    return $this->errorPage($request, $e, 429);
                 }
 
                 if ($request->expectsJson()) {

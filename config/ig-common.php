@@ -37,15 +37,12 @@ return [
         'guest' => env('IG_DUPLICATE_SUBMISSIONS_GUEST', 60),
     ],
 
-    // Request budgets per minute, counted per account, or per address for a
-    // guest. 'read' counts page views and Livewire requests that only sync
-    // typed values; 'write' counts form submissions and Livewire actions.
-    // Background change checks never count. 'mode' is 'log' (record who would
-    // be refused, refuse no one), 'enforce' (refuse with 429) or 'off'; off in
-    // unit tests. 'except' lists route names or paths that never count, such
-    // as payment webhooks. 'budgets' adds named ones: 'name' => ['limit' => 30,
-    // 'per' => 60, 'routes' => ['voucher.show']], spent by those routes and by
-    // Throttle::exceeded('name') in code.
+    // Request budgets per minute, per account or guest address: 'read' for page
+    // views and typing, 'write' for submissions and Livewire actions. 'mode' is
+    // log (refuse no one), enforce or off; off in unit tests. 'except' lists
+    // routes that never count, such as webhooks. 'budgets' adds named ones:
+    // 'name' => ['limit' => 30, 'per' => 60, 'routes' => [...], 'mode' => ...],
+    // spent by their routes and by Throttle::exceeded('name').
     'throttle' => [
         'mode' => env('IG_THROTTLE_MODE', 'log'),
         'read' => [

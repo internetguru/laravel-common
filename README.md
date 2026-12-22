@@ -351,16 +351,18 @@ Ignores AJAX requests and image (`img/*`) requests. Prevents tracking the same U
 
 > Counts every request against a per-minute budget, per account for a signed-in user and per address for a guest, and refuses it with 429 once the budget is spent.
 
-- **`read`** counts page views and Livewire requests that only sync typed values; **`write`** counts form submissions and Livewire actions. The background change checks of `<x-ig::watch />` and `<x-ig::page-watch />` never count.
-- **Mode** (`IG_THROTTLE_MODE`): `log` (the default) refuses no one and logs `Request throttled` once a minute per counter, to calibrate the limits from real traffic; `enforce` refuses; `off` counts nothing. Off in unit tests: a test switches it on with `config(['ig-common.throttle.mode' => 'enforce'])`.
+- **`read`** counts page views and Livewire requests that only sync or re-render (`$commit`, `$refresh`, `$set`, `$sync`); **`write`** counts form submissions, PUT, PATCH and DELETE, and Livewire requests that call a component method. A request counts as Livewire only when it is a POST to Livewire's update route. The background change checks of `<x-ig::watch />` and `<x-ig::page-watch />` never count.
+- **Mode** (`IG_THROTTLE_MODE`): `log` (the default) refuses no one and logs `Request throttled` once per counter and window, to calibrate the limits from real traffic; `enforce` refuses; `off` counts nothing. Off in unit tests: a test switches it on with `config(['ig-common.throttle.mode' => 'enforce'])`.
 - **Limits** per minute: `read` 120 for a guest and 300 for a signed-in user, `write` 60 and 120 (`IG_THROTTLE_READ_GUEST`, `IG_THROTTLE_READ_USER`, `IG_THROTTLE_WRITE_GUEST`, `IG_THROTTLE_WRITE_USER`). They are a backstop against scripts, set well above what a person does.
 - **`except`** lists route names or paths that never count, such as payment webhooks and gateway callbacks.
-- **Named budgets** limit a page or a value more strictly. Declare one in `ig-common.throttle.budgets`; its routes spend from it, and so does code through `Throttle::exceeded()`, which counts one attempt and tells whether the budget is spent and enforced:
+- **Named budgets** limit a page or a value more strictly. Declare one under `throttle.budgets`; an application's `throttle` keys are merged into the package's, so the rest keeps its defaults. Its routes spend from it, and so does code through `Throttle::exceeded()`, which counts one attempt and tells whether the budget is spent and enforced. A named budget follows the global mode unless it sets its own, so a strict limit can enforce while `read` and `write` still only log. The names `read` and `write` are taken.
 
 ```php
 // config/ig-common.php
-'budgets' => [
-    'gift-card-lookup' => ['limit' => 30, 'per' => 60, 'routes' => ['voucher.show', 'voucher.svg']],
+'throttle' => [
+    'budgets' => [
+        'gift-card-lookup' => ['limit' => 30, 'per' => 60, 'routes' => ['voucher.show', 'voucher.svg'], 'mode' => 'enforce'],
+    ],
 ],
 
 // a typed code spends from the same budget as opening the page
@@ -369,13 +371,15 @@ if (Throttle::exceeded('gift-card-lookup')) {
 }
 ```
 
+  Code that calls `Throttle::exceeded()` on a route the budget already lists spends twice per request.
 - **Exemptions:** register a closure once at boot to let some requests past a budget, e.g. staff past a lookup budget. It gets the request and the budget name; keep it free of request state of its own, since it lives as long as the worker.
 
 ```php
 Throttle::exemptUsing(fn (Request $request, string $budget): bool => $budget === 'gift-card-lookup' && $request->user()?->isOperatorPlus());
 ```
 
-- **Refused:** a page view gets the 429 error page, a form goes back with the error and its input, a Livewire request flashes the error and reloads, JSON gets a 429 message; each with `Retry-After`. A route's own `throttle:` middleware still applies on top.
+- **Refused:** a page view and a Livewire request get the 429 error page, a form goes back with the error and its input, JSON gets a 429 message; each with `Retry-After`. The middleware runs before the package's others, so a refused form takes no slot in the duplicate check. A route's own `throttle:` middleware still applies on top.
+- **Counters** live in the `cache.limiter` store, the default cache store unless set. With the file store, every guest address leaves small files that are deleted only when read again; set `cache.limiter` to a database or redis store on a busy public site.
 - Guests are counted by `$request->ip()`, so the proxy in front of the application must set `X-Forwarded-For` itself, or a guest picks a fresh address for every request.
 
 ### `TimezoneMiddleware`
@@ -1785,6 +1789,7 @@ Changes worth considering that were not carried out yet: what to do and why.
 - **MCP server for customers' AI assistants.** Let a customer's AI assistant use an application the way the customer would in the browser, for example to book a table or buy a gift card. Each application registers its customer actions as MCP tools that reuse the existing validation, permissions and checkout. The assistant signs in as the customer (for example through OAuth), and payments and other binding steps still need the customer's confirmation. Remove any application endpoints built only for AI or chatbot access once it is in place.
 - **JS API to embed the frontend on third-party websites.** Provide a small JS loader and API so a third-party website can show a tailored part of an application, such as a widget, form or listing, with its own configuration, sign-in and styling. Settle CORS and CSRF on foreign domains, and consider sharing action definitions with the MCP server so each customer flow is described once. Replace any iframe or copy-paste embeds in applications once it is in place; laravel-scripts may take the bundle's build step.
 - **Modal: let a pop-up attached to `<body>` keep the focus.** The modal keeps Tab inside the topmost open modal, so a date picker, Tom Select or Popper dropdown that a widget inside a modal renders at the end of `<body>` has its focus pulled back to the modal's first control. Nothing in the packages does this yet. When an application needs such a widget, add an opt-out the Tab handler in `modal-script.blade.php` respects, such as a `data-ig-modal-focus` attribute on the pop-up, document it in the modal section, and drop any workaround the application added.
+- **Throttle: prune the counters in the file cache.** With the file store, `ThrottleRequests` leaves a counter, a timer and possibly a `:reported` file per guest address and budget, deleted only when the same key is read again. Ship a scheduled prune of expired `ig-throttle:*` entries, or have docker-ansible set `cache.limiter` to a database or redis store, before the global budgets run on busy public sites.
 - **Toasts: a subtle type icon in the background.** The letter-sized type icon before a toast's message was dropped in favor of the colored border alone. Consider instead a big, dark icon of the type (a check in a circle for success, an exclamation mark in a triangle for an error or warning) drawn faintly in the toast's background, perhaps only part of it, cut off by the toast's edge, so the type reads at a glance without taking space from the text. The dropped version, in `resources/sass/_messages.scss` up to 10.12.0, has the Font Awesome shapes cropped to their bounds and drawn as a CSS mask, which a background icon could reuse.
 
 ## License & Commercial Terms
