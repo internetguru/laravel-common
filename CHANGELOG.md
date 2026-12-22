@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `<x-ig::native-share>` opens the device's own share menu where the browser supports it; rebuild the application's assets to get its script.
+
 ## [14.4.0] - 2026-12-22
 
 _Stable release based on [14.4.0-rc.1]._

@@ -42,6 +42,7 @@
   - [Footer](#footer-blade-component)
   - [Modal](#modal-blade-component)
   - [Share Page](#share-page-blade-component)
+  - [Native Share](#native-share-blade-component)
   - [Copy URL](#copy-url-blade-component)
   - [Card](#card-blade-component)
   - [Card Row](#card-row-blade-component)
@@ -961,6 +962,23 @@ An open modal follows the **visual** viewport. iOS positions `fixed` elements ag
 | `id` | slug of the title | Modal id, also the URL fragment opening it. |
 
 Links with an icon get the `link-ico` class, which positions the icon outside the link box so the link underline runs under the text only. The QR code is rendered server-side as an inline SVG, and the modal is the [modal component](#modal-blade-component), so it opens on the first click without waiting for a bundle to load, and linking to `#share-page` opens it on page load. The [copy URL](#copy-url-blade-component) button copies the URL to the clipboard, and the URL below it wraps over as many lines as it needs.
+
+### Native Share Blade Component
+
+> Renders a link that opens the share menu of the device, with the applications installed on it.
+
+```html
+<x-ig::native-share />
+<x-ig::native-share url="https://example.com/menu" title="Lunch menu" />
+```
+
+| Prop | Default | Description |
+| --- | --- | --- |
+| `url` | current URL | Shared URL. |
+| `title` | page title | Shared title; pass an empty string for none. |
+| `icon` | `fa-solid fa-fw fa-arrow-up-from-bracket` | Icon class, pass an empty string to omit. |
+
+The link is shown only where the browser supports sharing, which takes a secure context (HTTPS or localhost); desktop Firefox, for example, does not. It needs the `nativeShare` Alpine.js component, which `ig::common-js` registers.
 
 ### Copy URL Blade Component
 
