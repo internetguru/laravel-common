@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - `<x-ig::share-button>` opens the share modal from anywhere on the page, as a full button or an icon only.
 - `<x-ig::share-page>` takes `share-title`, `link` and `page` props.
 
+### Fixed
+
+- Opening a modal that has a URL fragment no longer scrolls the page to where the modal stands in it, such as the footer.
+
 ## [14.4.0] - 2026-12-22
 
 _Stable release based on [14.4.0-rc.1]._
