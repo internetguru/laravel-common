@@ -21,14 +21,17 @@
         }
     }
 
-    $recaptchaAction = str_replace(['.', '-'], '_', $testid) . '_' . substr(uniqid(), -6);
+    // A Livewire form never sends the field; it takes its token from @recaptchaLivewire
+    $recaptcha = $recaptcha && $attributes->whereStartsWith('wire:submit')->isEmpty();
+    $recaptchaAction = preg_replace('/[^A-Za-z0-9_\/]/', '_', $testid);
+    $recaptchaId = $recaptchaAction . '_' . substr(uniqid(), -6);
 @endphp
 
 <form method="{{ $method }}" {{ $attributes }} data-testid="form-{{ $testid }}">
     @csrf
     @if ($recaptcha)
-        @recaptchaField($recaptchaAction)
-        @recaptchaScript($recaptchaAction)
+        @recaptchaField($recaptchaAction, $recaptchaId)
+        @recaptchaScript($recaptchaAction, $recaptchaId)
     @endif
     {{ $slot }}
 </form>

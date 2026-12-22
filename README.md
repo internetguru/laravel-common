@@ -819,7 +819,7 @@ A toast is as wide as its text, between `$ig-toast-min-width` and `$ig-toast-max
 
 Notes:
 
-- The [Google reCAPTCHA V3](https://developers.google.com/recaptcha/docs/v3) service is enabled by default. To disable it, set the `recaptcha` attribute to `false`.
+- The [Google reCAPTCHA V3](https://developers.google.com/recaptcha/docs/v3) service is enabled by default. To disable it, set the `recaptcha` attribute to `false`. The action is the name of the form's route with `_` for other characters than letters and digits, e.g. `pin_login_form` for `pin-login.form`; pass it to the validation rule: `'recaptchav3:pin_login_form'`. A form with `wire:submit` gets no field: add `@recaptchaLivewire('action_name')` to it.
 - `tooltip="…"` on `x-ig::input` puts an info icon after the label, which shows the text in a tooltip on hover, focus or tap. The icon is an outlined question mark rendered by `x-ig::icon`; the application initializes Bootstrap tooltips on `[data-bs-toggle="tooltip"]`.
 - `:defaultToday="true"` on an empty `type="date"` input of `x-ig::input` shows today's date (in the display timezone). It has no effect with `wire:model`, where Livewire sets the value; fill the property instead.
 
