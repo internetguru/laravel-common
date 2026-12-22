@@ -8,6 +8,8 @@ describe('isUnwatched', () => {
     it.each([
         '/app/resources/js/app.js',
         '/app/vendor',
+        '/app/vendor/internetguru',
+        '/app/vendor/internetguru/laravel-common',
         '/app/vendor/internetguru/laravel-common/resources/sass/_chip.scss',
         '/app/storage/app/public/images/logo.png',
         '/app/storage',

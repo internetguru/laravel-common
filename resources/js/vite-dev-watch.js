@@ -48,6 +48,10 @@ export function isUnwatched(file, root) {
         return false;
     }
     const igVendorDir = path.join(root, 'vendor', 'internetguru') + path.sep;
+    // The watcher asks about the directory itself first and never enters an ignored one
+    if (file + path.sep === igVendorDir) {
+        return false;
+    }
     if (!file.startsWith(igVendorDir)) {
         return true;
     }

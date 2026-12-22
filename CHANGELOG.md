@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ### Fixed
 
 - A page left open across two restarts of the site no longer reloads onto a proxy's 404 in the second one.
+- The Vite dev server notices changes in the Internet Guru packages again, such as in one mounted over `vendor/`; restart it once.
 
 ## [14.5.0] - 2026-12-22
 
