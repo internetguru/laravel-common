@@ -82,6 +82,9 @@ return [
     'copy_url.link' => 'Kopiér',
     'copy_url.error' => 'Linket kunne ikke kopieres til udklipsholderen.',
 
+    'native_share.link' => 'Del via…',
+    'native_share.error' => 'Linket kunne ikke deles.',
+
     'card.open' => 'Åbn',
 
     'card_row.label' => 'Kort',

@@ -66,6 +66,13 @@ class SharePageTest extends TestCase
         $html->assertSee(__('ig-common::layouts.copy_url.link'));
     }
 
+    public function test_the_device_menu_gets_the_title_of_the_page_only_when_the_page_is_shared()
+    {
+        $this->blade('<x-ig::share-page />')->assertDontSee('data-share-title', false);
+        $this->blade('<x-ig::share-page url="https://example.com/page" />')->assertSee('data-share-title=""', false);
+        $this->blade('<x-ig::share-page url="https://example.com/page" share-title="Menu" />')->assertSee('data-share-title="Menu"', false);
+    }
+
     public function test_icon_is_rendered_in_the_link()
     {
         $html = $this->blade('<x-ig::share-page />');

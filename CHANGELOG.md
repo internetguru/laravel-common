@@ -4,6 +4,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- The share modal offers the device's own share menu where the browser supports it, also available alone as `<x-ig::native-share>`; rebuild the application's assets to get its script.
+- `ShareMenu::register()` and `ShareMenu::order()` add, replace, move and hide the items of every share modal; `<x-ig::share-item>` and `<x-ig::share-order>` do so for one page. `'...'` in an order stands for the items it does not name.
+- `<x-ig::share-button>` opens the share modal from anywhere on the page, as a full button or an icon only.
+- `<x-ig::share-page>` takes `share-title`, `link` and `page` props.
+
+### Fixed
+
+- Opening a modal that has a URL fragment no longer scrolls the page to where the modal stands in it, such as the footer.
+
 ## [14.4.0] - 2026-12-22
 
 _Stable release based on [14.4.0-rc.1]._
@@ -3061,6 +3074,7 @@ _Stable release based on [0.1.0-rc.1]._
 
 ## [0.0.0] - 2024-09-12
 
+[Unreleased]: https://github.com/internetguru/laravel-common/compare/staging...dev
 [14.4.0]: https://github.com/internetguru/laravel-common/compare/v14.3.0...v14.4.0
 [14.4.0-rc.1]: https://github.com/internetguru/laravel-common/compare/v14.3.0...staging
 [14.3.0]: https://github.com/internetguru/laravel-common/compare/v14.2.0...v14.3.0

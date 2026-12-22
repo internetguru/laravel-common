@@ -42,6 +42,8 @@
   - [Footer](#footer-blade-component)
   - [Modal](#modal-blade-component)
   - [Share Page](#share-page-blade-component)
+  - [Share Button](#share-button-blade-component)
+  - [Native Share](#native-share-blade-component)
   - [Copy URL](#copy-url-blade-component)
   - [Card](#card-blade-component)
   - [Card Row](#card-row-blade-component)
@@ -913,7 +915,7 @@ Anything passed to the slot is rendered at the top of the footer, above the link
 | `complaints-locations` | `[]` | Location names rendered as a required select; the field is omitted when empty. |
 | `feedback-icon` | none | Optional technical feedback link icon class. |
 | `complaints-icon` | none | Optional complaints link icon class. |
-| `share` | `true` | Render the share page link. |
+| `share` | `true` | Render the share page link and its modal, which [share buttons](#share-button-blade-component) open too. |
 | `lang-switch` | `true` | Render the language switch. |
 | `generated` | `false` | Render the page generation time in the display timezone. |
 
@@ -945,22 +947,88 @@ An open modal follows the **visual** viewport. iOS positions `fixed` elements ag
 
 ### Share Page Blade Component
 
-> Renders a link that opens a modal with a QR code of the current page URL, a copy button and the full URL below it, so the page can be opened on a phone or passed on.
+> Renders a link that opens a modal for passing the page on: a QR code of its URL, a copy button, the device's own share menu and the full URL.
 
 ```html
 <x-ig::share-page />
-<x-ig::share-page url="https://example.com/menu" title="Share the menu" :size="320">Menu QR</x-ig::share-page>
+<x-ig::share-page url="https://example.com/menu" title="Share the menu" share-title="Lunch menu" :size="320">Menu QR</x-ig::share-page>
 ```
 
 | Prop | Default | Description |
 | --- | --- | --- |
 | `url` | current URL | Encoded and shared content. |
 | `title` | `ig-common::layouts.share.title` | Modal title. |
-| `icon` | `fa-regular fa-fw fa-share-from-square` | Link icon class, pass an empty string to omit. |
+| `share-title` | page title, none for another `url` | Title handed to the device's share menu. |
+| `icon` | `fa-solid fa-fw fa-share-nodes` | Link icon class, pass an empty string to omit. |
 | `size` | `240` | SVG size in pixels. |
 | `id` | slug of the title | Modal id, also the URL fragment opening it. |
+| `link` | `true` | Render the link; without it, only the modal for [share buttons](#share-button-blade-component). |
+| `page` | `true` without a `url` | Whether the current page is shared, with its title and the items and order it sets. Set it to `true` when the `url` is just another address of the current page. |
 
 Links with an icon get the `link-ico` class, which positions the icon outside the link box so the link underline runs under the text only. The QR code is rendered server-side as an inline SVG, and the modal is the [modal component](#modal-blade-component), so it opens on the first click without waiting for a bundle to load, and linking to `#share-page` opens it on page load. The [copy URL](#copy-url-blade-component) button copies the URL to the clipboard, and the URL below it wraps over as many lines as it needs.
+
+#### Items of the share modal
+
+The modal is a list of named items: `qr`, `copy`, `native` ([the device's share menu](#native-share-blade-component)) and `url`. An application adds its own to every share modal, or changes their order, in the `boot()` method of a service provider:
+
+```php
+use InternetGuru\LaravelCommon\Support\ShareMenu;
+
+ShareMenu::register('newsletter', 'partials.share.newsletter');
+ShareMenu::order(['native', 'copy', '...', 'qr']);
+```
+
+The view of an item gets `$url`, `$svg` (the QR code) and `$shareTitle`. A page adds items and sets the order for itself, anywhere in its view:
+
+```blade
+<x-ig::share-item name="csv"><a href="{{ $csvUrl }}">Download CSV</a></x-ig::share-item>
+<x-ig::share-order :items="['csv', '...']" />
+```
+
+- Without an order, the built-in items come first, then the global ones, then those of the page.
+- `'...'` in an order stands for every item the order does not name; in the order of a page, for those the global order shows. Keep it in unless you mean to hide the rest, as packages add items too.
+- An order without `'...'` is complete: an item it leaves out is hidden, including a built-in one a later version adds. Only an item the page adds is still shown, last, when just the global order leaves it out.
+- The order of the page wins over the global one. Names no item has are skipped, so an order can name an item only some pages add.
+- A package adding an item for the page asks `app(ShareMenu::class)->isOnPage('name')` first, so it does not replace one the page added itself.
+- An item registered under a name already taken, a built-in one included, replaces that item.
+- Items sit side by side and wrap; give one the `w-100` class for a line of its own. Other attributes of `x-ig::share-item` go on its wrapper too.
+- The page has to be rendered before the modal, as it is when the modal is in the layout, such as in the footer. The items are collected when the page loads, so a Livewire update does not change them, a modal inside a Livewire component loses them when that component re-renders, and `wire:` attributes in them do not reach the component they were written in; use a Livewire component as the item instead.
+
+### Share Button Blade Component
+
+> Renders a button that opens the share modal from anywhere on the page, such as next to the menu icon. The page has one modal and any number of buttons.
+
+```html
+<x-ig::share-button />
+<x-ig::share-button icon-only />
+<x-ig::share-button for="share-the-menu">Share the menu</x-ig::share-button>
+```
+
+| Prop | Default | Description |
+| --- | --- | --- |
+| `for` | modal of a plain `x-ig::share-page` | Id of the modal to open. |
+| `icon` | `fa-solid fa-fw fa-share-nodes` | Icon class, pass an empty string to omit. |
+| `icon-only` | `false` | Show the icon alone; the text stays for screen readers. |
+| `button-class` | `btn btn-ico btn-outline-primary` | Classes of the button, without `btn-ico` when `icon-only`. |
+
+The button needs the modal on the page. The [footer](#footer-blade-component) renders it unless `share` is `false`; a layout without it places `<x-ig::share-page :link="false" />` once.
+
+### Native Share Blade Component
+
+> Renders a link that opens the share menu of the device, with the applications installed on it.
+
+```html
+<x-ig::native-share />
+<x-ig::native-share url="https://example.com/menu" title="Lunch menu" />
+```
+
+| Prop | Default | Description |
+| --- | --- | --- |
+| `url` | current URL | Shared URL. |
+| `title` | page title | Shared title; pass an empty string for none. |
+| `icon` | `fa-solid fa-fw fa-arrow-up-from-bracket` | Icon class, pass an empty string to omit. |
+
+The link is shown only where the browser supports sharing, which takes a secure context (HTTPS or localhost); desktop Firefox, for example, does not. It needs the `nativeShare` Alpine.js component, which `ig::common-js` registers.
 
 ### Copy URL Blade Component
 
@@ -1787,7 +1855,7 @@ Changes worth considering that were not carried out yet: what to do and why.
 - **Mail log: store the bare address.** `LogSentNotification` stores the whole header in `mail_logs.to` and `replyto`, e.g. `To: jane@example.com`. Store only the addresses, from `getAddresses()`, and decide whether to strip the prefix from the rows already stored.
 - **Applications: update to 9.6.2 or later.** Apps on an older version still log names, e-mail addresses and form input on every line, and keep e-mail texts with sign-in PINs. giftcarder, steakgrill and martapavelka are updated; the other apps deployed by docker-ansible (moss, petrolbusiness, cut-tech, ak-beranek, vokom and the rest in its `group_vars`) are not. Each needs `migrate` in the same deploy as the update, since mail fails without the `notification` column; do not publish the migrations, `migrate` runs the package's own.
 - **Security: keep values out of database error texts in the log.** Query values are masked in the SQL of a failed query since 14.0.0, but MySQL and MariaDB quote the value in their own error text (`Duplicate entry 'jane@example.com' for key 'users_email_unique'`), and PostgreSQL does too (`Key (email)=(…) already exists`). Mask quoted values in the message of a `QueryException` and of the driver exception it wraps in `RedactingJsonFormatter` and `RedactSecrets`, keeping the constraint name. Nothing in the applications to remove.
-- **Generalize the share button.** `share-page` always opens the same modal: a QR code and the page URL to copy. Turn it into a share menu that projects and individual pages add their own items to, through a slot, a stack or a registry, so laravel-model-browser can offer its exports (CSV download, copying the current page) there instead of in buttons of its own. Allow placing it anywhere, as a full button or as an icon only, for example next to the hamburger menu icon, and keep the footer link as it is when nothing is added.
+- **Applications: try the device's share menu on real phones.** Automated tests replace `navigator.share`, so the real menu was never opened. Once an application runs this version over HTTPS, open "Share via…" on an iPhone and an Android phone, check the shared title and URL, and that closing the menu shows no error. Nothing in the applications to remove.
 - **Remember a guest's language.** laravel-user's `SetAppLocale` keeps a guest's chosen language only in the session, so it is lost when the session expires or the browser closes, and the guest gets the browser-detected language again. Also store it in a long-lived cookie (for example five years, renewed on each switch), read it after the session and before browser detection, and keep it out of cookie encryption if it should be readable without the app key. Signed-in users already keep theirs in `users.lang` and are not affected.
 - **MCP server for customers' AI assistants.** Let a customer's AI assistant use an application the way the customer would in the browser, for example to book a table or buy a gift card. Each application registers its customer actions as MCP tools that reuse the existing validation, permissions and checkout. The assistant signs in as the customer (for example through OAuth), and payments and other binding steps still need the customer's confirmation. Remove any application endpoints built only for AI or chatbot access once it is in place.
 - **JS API to embed the frontend on third-party websites.** Provide a small JS loader and API so a third-party website can show a tailored part of an application, such as a widget, form or listing, with its own configuration, sign-in and styling. Settle CORS and CSRF on foreign domains, and consider sharing action definitions with the MCP server so each customer flow is described once. Replace any iframe or copy-paste embeds in applications once it is in place; laravel-scripts may take the bundle's build step.

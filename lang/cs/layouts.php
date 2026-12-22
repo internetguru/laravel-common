@@ -82,6 +82,9 @@ return [
     'copy_url.link' => 'Kopírovat',
     'copy_url.error' => 'Odkaz se nepodařilo zkopírovat do schránky.',
 
+    'native_share.link' => 'Sdílet přes…',
+    'native_share.error' => 'Odkaz se nepodařilo sdílet.',
+
     'card.open' => 'Otevřít',
 
     'card_row.label' => 'Karty',

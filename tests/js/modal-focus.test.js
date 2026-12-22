@@ -253,6 +253,22 @@ describe('modal Tab cycle', () => {
         expect(document.activeElement).toBe(byId('f-last'));
     });
 
+    it('puts its fragment in the URL without navigating to it, which would scroll the page', async () => {
+        document.body.innerHTML = `<button type="button" data-testid="trigger">Open</button>${modal('h')}`;
+        window.igModal.register('h', { hash: 'h' });
+        const entries = history.length;
+        await openFromTrigger('h');
+
+        expect(window.location.hash).toBe('#h');
+        expect(history.length).toBe(entries);
+
+        window.igModal.close('h');
+        await settle();
+
+        expect(window.location.hash).toBe('');
+        expect(document.activeElement).toBe(byId('trigger'));
+    });
+
     it('leaves Tab alone once every modal is closed', async () => {
         window.igModal.close('m');
         await settle();
