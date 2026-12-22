@@ -142,15 +142,23 @@ class Handler extends ExceptionHandler
 
             // throttle handling
             if ($statusCode == 429) {
+                $headers = $e->getHeaders();
+
+                // The page, not a reload: a component that calls an action on load would be refused again at once
                 if ($isLivewireRequest) {
-                    return $this->flashErrorAndReload(__('ig-common::errors.ratelimit'), 429);
+                    return $this->errorPage($request, $e, 429);
                 }
 
                 if ($request->expectsJson()) {
-                    return response()->json(['message' => __('ig-common::errors.ratelimit')], 429);
+                    return response()->json(['message' => __('ig-common::errors.ratelimit')], 429, $headers);
                 }
 
-                return $this->back()->withErrors([__('ig-common::errors.ratelimit')]);
+                // Sending a page view back would count it again, so it gets the page saying when to retry
+                if ($request->isMethodSafe()) {
+                    return $this->errorPage($request, $e, 429);
+                }
+
+                return $this->back()->withErrors([__('ig-common::errors.ratelimit')])->withHeaders($headers);
             }
 
             // expired session
@@ -213,7 +221,7 @@ class Handler extends ExceptionHandler
         );
 
         $headers = $e instanceof HttpExceptionInterface ? $e->getHeaders() : [];
-        if ($statusCode === 503 && isset($headers['Retry-After'])) {
+        if (in_array($statusCode, [429, 503], true) && isset($headers['Retry-After'])) {
             $response->header('Retry-After', (string) $headers['Retry-After']);
         }
 

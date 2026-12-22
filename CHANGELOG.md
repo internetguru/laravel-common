@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Every request is counted per account or guest address in a `read` and a `write` budget, with stricter named budgets for pages or values (`ig-common.throttle`, `Throttle::exceeded()`, `Throttle::exemptUsing()`). It only logs whom it would refuse until `IG_THROTTLE_MODE=enforce`; a named budget may enforce on its own.
+
+### Fixed
+
+- A page view or Livewire request refused for its rate gets the 429 page with `Retry-After`, instead of being sent back or reloaded, where it would count again.
+
 ## [14.0.0] - 2026-12-20
 
 _Stable release based on [14.0.0-rc.1]._
@@ -3013,6 +3023,7 @@ _Stable release based on [0.1.0-rc.1]._
 
 ## [0.0.0] - 2024-09-12
 
+[Unreleased]: https://github.com/internetguru/laravel-common/compare/staging...dev
 [14.0.0]: https://github.com/internetguru/laravel-common/compare/v13.0.0...v14.0.0
 [14.0.0-rc.1]: https://github.com/internetguru/laravel-common/compare/v13.0.0...staging
 [13.0.0]: https://github.com/internetguru/laravel-common/compare/v12.8.1...v13.0.0
