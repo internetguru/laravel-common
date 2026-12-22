@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- A page left open across two restarts of the site no longer reloads onto a proxy's 404 in the second one.
+
 ## [14.5.0] - 2026-12-22
 
 _Stable release based on [14.5.0-rc.1]._
