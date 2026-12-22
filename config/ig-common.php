@@ -25,16 +25,18 @@ return [
         'horizon',
     ],
 
-    // Refuse an identical POST that arrives again too soon. Three windows, in
-    // seconds: a repeat inside 'double_click' is the browser, not the person,
-    // and is dropped without an error; after that the submission is refused
-    // with one, for as long as 'guest' or 'authenticated' says. Someone signed
-    // in repeats identical actions as a matter of course, so their window is
-    // the shorter of the two.
+    // Refuse an identical POST that arrives again too soon after one that went
+    // through; a failed one may be retried at once. Three windows, in seconds:
+    // a repeat inside 'double_click' is the browser, not the person, and is
+    // dropped without an error; after that the submission is refused with one,
+    // for as long as 'guest' or 'authenticated' says. The package's script
+    // already stops a second click in the page, so these only catch a resend
+    // by reload or the back button. Someone signed in repeats identical actions
+    // as a matter of course, so their window is the shorter of the two.
     'duplicate_submissions' => [
         'double_click' => env('IG_DUPLICATE_SUBMISSIONS_DOUBLE_CLICK', 3),
-        'authenticated' => env('IG_DUPLICATE_SUBMISSIONS_AUTHENTICATED', 10),
-        'guest' => env('IG_DUPLICATE_SUBMISSIONS_GUEST', 60),
+        'authenticated' => env('IG_DUPLICATE_SUBMISSIONS_AUTHENTICATED', 5),
+        'guest' => env('IG_DUPLICATE_SUBMISSIONS_GUEST', 30),
     ],
 
     // Request budgets per minute, per account or guest address: 'read' for page

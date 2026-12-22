@@ -5,6 +5,7 @@ import cardRow from './card-row';
 import tagCloud from './tag-cloud';
 import registerLivewireErrorHandling from './livewire-error-handling';
 import registerDatePlaceholders from './date-placeholder';
+import registerSubmitGuard from './submit-guard';
 import watch from './watch';
 import pageWatch, { ownChange } from './page-watch';
 import fitToasts from './fit-toasts';
@@ -26,6 +27,7 @@ window.igWatch = { isWatchRequest, addWatchMethods, allowReload, checkAll: check
 
 registerLivewireErrorHandling();
 registerDatePlaceholders();
+registerSubmitGuard();
 fitToasts();
 
 export { initEditable, print, clearable, cardRow, tagCloud, watch, pageWatch };
