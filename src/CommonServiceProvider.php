@@ -41,6 +41,7 @@ use InternetGuru\LaravelCommon\Support\ConfigAppIcons;
 use InternetGuru\LaravelCommon\Support\LabelGroups;
 use InternetGuru\LaravelCommon\Support\PhoneNumber;
 use InternetGuru\LaravelCommon\Support\Sanitizer;
+use InternetGuru\LaravelCommon\Support\ShareMenu;
 use InternetGuru\LaravelCommon\Support\Uuid32;
 use InternetGuru\LaravelCommon\Support\WatchedPage;
 use InternetGuru\LaravelFeedback\FeedbackServiceProvider;
@@ -93,6 +94,7 @@ class CommonServiceProvider extends ServiceProvider
         // between requests under Octane.
         $this->app->scoped(Sanitizer::class);
         $this->app->scoped(LabelGroups::class);
+        $this->app->scoped(ShareMenu::class);
         $this->app->scoped(WatchedPage::class);
         // Scoped: an application's icons may come from settings that change while a worker lives
         $this->app->scopedIf(ProvidesAppIcons::class, ConfigAppIcons::class);

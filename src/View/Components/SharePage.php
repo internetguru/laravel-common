@@ -5,6 +5,7 @@ namespace InternetGuru\LaravelCommon\View\Components;
 use Illuminate\View\Component;
 use Illuminate\View\View;
 use InternetGuru\LaravelCommon\Support\QrCode;
+use InternetGuru\LaravelCommon\Support\ShareMenu;
 
 class SharePage extends Component
 {
@@ -14,21 +15,37 @@ class SharePage extends Component
 
     public string $id;
 
+    public bool $page;
+
+    /**
+     * @param  string|null  $shareTitle  Title handed to the device's share menu; the page's own by default, none for another URL
+     * @param  bool|null  $page  Whether the current page is shared, with its own items and order; by default when no URL is given
+     */
     public function __construct(
         ?string $url = null,
         public ?string $title = null,
         public string $icon = 'fa-solid fa-fw fa-share-nodes',
         int $size = 240,
         ?string $id = null,
+        public ?string $shareTitle = null,
+        ?bool $page = null,
     ) {
         $this->url = $url ?? url()->full();
+        $this->page = $page ?? $url === null;
         $this->title = $title ?? __('ig-common::layouts.share.title');
+        $this->shareTitle = $shareTitle ?? ($this->page ? null : '');
         $this->svg = QrCode::svg($this->url, $size);
         $this->id = $id ?? Modal::idFor($this->title);
     }
 
     public function render(): View
     {
-        return view('ig-common::components.share-page');
+        return view('ig-common::components.share-page', [
+            'items' => app(ShareMenu::class)->items([
+                'url' => $this->url,
+                'svg' => $this->svg,
+                'shareTitle' => $this->shareTitle,
+            ], $this->page),
+        ]);
     }
 }
