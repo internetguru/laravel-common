@@ -10,7 +10,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 - The share modal offers the device's own share menu where the browser supports it, also available alone as `<x-ig::native-share>`; rebuild the application's assets to get its script.
 - `ShareMenu::register()` and `ShareMenu::order()` add, replace, move and hide the items of every share modal; `<x-ig::share-item>` and `<x-ig::share-order>` do so for one page.
-- `<x-ig::share-page>` takes `share-title` and `page` props.
+- `<x-ig::share-button>` opens the share modal from anywhere on the page, as a full button or an icon only.
+- `<x-ig::share-page>` takes `share-title`, `link` and `page` props.
 
 ## [14.4.0] - 2026-12-22
 

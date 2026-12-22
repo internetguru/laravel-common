@@ -42,6 +42,7 @@
   - [Footer](#footer-blade-component)
   - [Modal](#modal-blade-component)
   - [Share Page](#share-page-blade-component)
+  - [Share Button](#share-button-blade-component)
   - [Native Share](#native-share-blade-component)
   - [Copy URL](#copy-url-blade-component)
   - [Card](#card-blade-component)
@@ -914,7 +915,7 @@ Anything passed to the slot is rendered at the top of the footer, above the link
 | `complaints-locations` | `[]` | Location names rendered as a required select; the field is omitted when empty. |
 | `feedback-icon` | none | Optional technical feedback link icon class. |
 | `complaints-icon` | none | Optional complaints link icon class. |
-| `share` | `true` | Render the share page link. |
+| `share` | `true` | Render the share page link and its modal, which [share buttons](#share-button-blade-component) open too. |
 | `lang-switch` | `true` | Render the language switch. |
 | `generated` | `false` | Render the page generation time in the display timezone. |
 
@@ -961,6 +962,7 @@ An open modal follows the **visual** viewport. iOS positions `fixed` elements ag
 | `icon` | `fa-solid fa-fw fa-share-nodes` | Link icon class, pass an empty string to omit. |
 | `size` | `240` | SVG size in pixels. |
 | `id` | slug of the title | Modal id, also the URL fragment opening it. |
+| `link` | `true` | Render the link; without it, only the modal for [share buttons](#share-button-blade-component). |
 | `page` | `true` without a `url` | Whether the current page is shared, with its title and the items and order it sets. Set it to `true` when the `url` is just another address of the current page. |
 
 Links with an icon get the `link-ico` class, which positions the icon outside the link box so the link underline runs under the text only. The QR code is rendered server-side as an inline SVG, and the modal is the [modal component](#modal-blade-component), so it opens on the first click without waiting for a bundle to load, and linking to `#share-page` opens it on page load. The [copy URL](#copy-url-blade-component) button copies the URL to the clipboard, and the URL below it wraps over as many lines as it needs.
@@ -989,6 +991,25 @@ The view of an item gets `$url`, `$svg` (the QR code) and `$shareTitle`. A page 
 - An item registered under a name already taken, a built-in one included, replaces that item.
 - Items sit side by side and wrap; give one the `w-100` class for a line of its own. Other attributes of `x-ig::share-item` go on its wrapper too.
 - The page has to be rendered before the modal, as it is when the modal is in the layout, such as in the footer. The items are collected when the page loads, so a Livewire update does not change them, a modal inside a Livewire component loses them when that component re-renders, and `wire:` attributes in them do not reach the component they were written in; use a Livewire component as the item instead.
+
+### Share Button Blade Component
+
+> Renders a button that opens the share modal from anywhere on the page, such as next to the menu icon. The page has one modal and any number of buttons.
+
+```html
+<x-ig::share-button />
+<x-ig::share-button icon-only />
+<x-ig::share-button for="share-the-menu">Share the menu</x-ig::share-button>
+```
+
+| Prop | Default | Description |
+| --- | --- | --- |
+| `for` | modal of a plain `x-ig::share-page` | Id of the modal to open. |
+| `icon` | `fa-solid fa-fw fa-share-nodes` | Icon class, pass an empty string to omit. |
+| `icon-only` | `false` | Show the icon alone; the text stays for screen readers. |
+| `button-class` | `btn btn-ico btn-outline-primary` | Classes of the button, without `btn-ico` when `icon-only`. |
+
+The button needs the modal on the page. The [footer](#footer-blade-component) renders it unless `share` is `false`; a layout without it places `<x-ig::share-page :link="false" />` once.
 
 ### Native Share Blade Component
 
