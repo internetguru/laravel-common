@@ -6,6 +6,19 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `title` on `<x-ig::share-item>` renames the share modal, its link and its buttons while the item is shown.
+- `icon-only` on `<x-ig::copy-url>` shows the icon alone.
+
+### Changed
+
+- The share modal shows the copy button as an icon after the URL, which now stands above the device's share menu.
+
+### Removed
+
+- The `copy` item of the share modal, now part of `url`; replace it in an order that names it.
+
 ### Fixed
 
 - A page left open across two restarts of the site no longer reloads onto a proxy's 404 in the second one.

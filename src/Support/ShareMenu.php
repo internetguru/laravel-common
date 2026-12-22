@@ -16,9 +16,8 @@ class ShareMenu
 {
     public const BUILT_IN = [
         'qr' => 'ig-common::components.partials.share.qr',
-        'copy' => 'ig-common::components.partials.share.copy',
-        'native' => 'ig-common::components.partials.share.native',
         'url' => 'ig-common::components.partials.share.url',
+        'native' => 'ig-common::components.partials.share.native',
     ];
 
     /** Stands in an order for every item the order does not name. */
@@ -32,6 +31,9 @@ class ShareMenu
 
     /** @var array<string, Htmlable> */
     protected array $pageItems = [];
+
+    /** @var array<string, string> */
+    protected array $pageTitles = [];
 
     /** @var array<int, string>|null */
     protected ?array $pageOrder = null;
@@ -63,9 +65,27 @@ class ShareMenu
         static::$order = null;
     }
 
-    public function addToPage(string $name, Htmlable $content): void
+    /** @param  string|null  $title  What the modal is called while it shows the item */
+    public function addToPage(string $name, Htmlable $content, ?string $title = null): void
     {
         $this->pageItems[$name] = $content;
+        unset($this->pageTitles[$name]);
+
+        if ($title !== null) {
+            $this->pageTitles[$name] = $title;
+        }
+    }
+
+    /** What the first shown item bringing a title calls the modal of the page, if any. */
+    public function title(): ?string
+    {
+        foreach ($this->names(array_keys($this->pageItems), $this->pageOrder) as $name) {
+            if (isset($this->pageTitles[$name])) {
+                return $this->pageTitles[$name];
+            }
+        }
+
+        return null;
     }
 
     /** Whether the page has added an item of the name so far. */

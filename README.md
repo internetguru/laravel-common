@@ -947,7 +947,7 @@ An open modal follows the **visual** viewport. iOS positions `fixed` elements ag
 
 ### Share Page Blade Component
 
-> Renders a link that opens a modal for passing the page on: a QR code of its URL, a copy button, the device's own share menu and the full URL.
+> Renders a link that opens a modal for passing the page on: a QR code of its URL, the full URL with a copy icon and the device's own share menu.
 
 ```html
 <x-ig::share-page />
@@ -957,25 +957,25 @@ An open modal follows the **visual** viewport. iOS positions `fixed` elements ag
 | Prop | Default | Description |
 | --- | --- | --- |
 | `url` | current URL | Encoded and shared content. |
-| `title` | `ig-common::layouts.share.title` | Modal title. |
+| `title` | title an [item](#items-of-the-share-modal) brings, or `ig-common::layouts.share.title` | Modal title. |
 | `share-title` | page title, none for another `url` | Title handed to the device's share menu. |
 | `icon` | `fa-solid fa-fw fa-share-nodes` | Link icon class, pass an empty string to omit. |
 | `size` | `240` | SVG size in pixels. |
-| `id` | slug of the title | Modal id, also the URL fragment opening it. |
+| `id` | slug of a given `title`, or of the default one | Modal id, also the URL fragment opening it. |
 | `link` | `true` | Render the link; without it, only the modal for [share buttons](#share-button-blade-component). |
 | `page` | `true` without a `url` | Whether the current page is shared, with its title and the items and order it sets. Set it to `true` when the `url` is just another address of the current page. |
 
-Links with an icon get the `link-ico` class, which positions the icon outside the link box so the link underline runs under the text only. The QR code is rendered server-side as an inline SVG, and the modal is the [modal component](#modal-blade-component), so it opens on the first click without waiting for a bundle to load, and linking to `#share-page` opens it on page load. The [copy URL](#copy-url-blade-component) button copies the URL to the clipboard, and the URL below it wraps over as many lines as it needs.
+Links with an icon get the `link-ico` class, which positions the icon outside the link box so the link underline runs under the text only. The QR code is rendered server-side as an inline SVG, and the modal is the [modal component](#modal-blade-component), so it opens on the first click without waiting for a bundle to load, and linking to `#share-page` opens it on page load. The URL wraps over as many lines as it needs, and the [copy](#copy-url-blade-component) icon after it copies it to the clipboard.
 
 #### Items of the share modal
 
-The modal is a list of named items: `qr`, `copy`, `native` ([the device's share menu](#native-share-blade-component)) and `url`. An application adds its own to every share modal, or changes their order, in the `boot()` method of a service provider:
+The modal is a list of named items: `qr`, `url` (with the copy icon) and `native` ([the device's share menu](#native-share-blade-component)). An application adds its own to every share modal, or changes their order, in the `boot()` method of a service provider:
 
 ```php
 use InternetGuru\LaravelCommon\Support\ShareMenu;
 
 ShareMenu::register('newsletter', 'partials.share.newsletter');
-ShareMenu::order(['native', 'copy', '...', 'qr']);
+ShareMenu::order(['native', 'url', '...', 'qr']);
 ```
 
 The view of an item gets `$url`, `$svg` (the QR code) and `$shareTitle`. A page adds items and sets the order for itself, anywhere in its view:
@@ -991,6 +991,7 @@ The view of an item gets `$url`, `$svg` (the QR code) and `$shareTitle`. A page 
 - The order of the page wins over the global one. Names no item has are skipped, so an order can name an item only some pages add.
 - A package adding an item for the page asks `app(ShareMenu::class)->isOnPage('name')` first, so it does not replace one the page added itself.
 - An item registered under a name already taken, a built-in one included, replaces that item.
+- `title` on `x-ig::share-item` renames the modal, its link and the buttons opening it while the item is shown, such as `title="Share and export"`. The modal keeps its id. The first shown item with a title wins, and a `title` of `x-ig::share-page` wins over the items. A button placed before the item keeps the default text.
 - Items sit side by side and wrap; give one the `w-100` class for a line of its own. Other attributes of `x-ig::share-item` go on its wrapper too.
 - The page has to be rendered before the modal, as it is when the modal is in the layout, such as in the footer. The items are collected when the page loads, so a Livewire update does not change them, a modal inside a Livewire component loses them when that component re-renders, and `wire:` attributes in them do not reach the component they were written in; use a Livewire component as the item instead.
 
@@ -1028,7 +1029,7 @@ The button needs the modal on the page. The [footer](#footer-blade-component) re
 | `title` | page title | Shared title; pass an empty string for none. |
 | `icon` | `fa-solid fa-fw fa-arrow-up-from-bracket` | Icon class, pass an empty string to omit. |
 
-The link is shown only where the browser supports sharing, which takes a secure context (HTTPS or localhost); desktop Firefox, for example, does not. It needs the `nativeShare` Alpine.js component, which `ig::common-js` registers.
+The link is shown only where the browser supports sharing; desktop Firefox, for example, does not. Browsers offer it in a secure context only (HTTPS or localhost), so a phone opening a development site at `http://192.168.…` never shows the link. It needs the `nativeShare` Alpine.js component, which `ig::common-js` registers.
 
 ### Copy URL Blade Component
 
@@ -1044,6 +1045,7 @@ The link is shown only where the browser supports sharing, which takes a secure 
 | `url` | current URL | Copied value and `href` fallback. |
 | `icon` | `fa-regular fa-fw fa-copy` | Idle icon class, pass an empty string to omit both icons. |
 | `copied-icon` | `fa-solid fa-fw fa-check` | Icon shown for two seconds after copying. |
+| `icon-only` | `false` | Show the icon alone; the text becomes its tooltip and stays for screen readers. |
 
 Clipboard access requires a secure context (HTTPS or localhost); when it is unavailable the failure is reported as an error message.
 

@@ -13,6 +13,7 @@ class CopyUrl extends Component
         ?string $url = null,
         public string $icon = 'fa-regular fa-fw fa-copy',
         public string $copiedIcon = 'fa-solid fa-fw fa-check',
+        public bool $iconOnly = false,
     ) {
         $this->url = $url ?? url()->full();
     }
