@@ -53,9 +53,11 @@ class ThrottleRequestsTest extends TestCase
         $this->assertSame('off', Throttle::mode());
     }
 
-    public function test_off_counts_nothing()
+    public function test_off_counts_nothing_even_where_a_budget_would_enforce()
     {
-        config(['ig-common.throttle.mode' => 'off']);
+        config(['ig-common.throttle.mode' => 'off', 'ig-common.throttle.budgets.card-lookup.mode' => 'enforce']);
+        $this->get('/card/a')->assertOk();
+        $this->get('/card/b')->assertOk();
 
         foreach (range(1, 5) as $_) {
             $this->get('/page')->assertOk();

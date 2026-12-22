@@ -36,12 +36,13 @@ class Throttle
         self::$exemption = $exemption;
     }
 
-    // A named budget may enforce while read and write only log, so a strict limit needs no calibration
+    // A named budget may enforce while read and write only log, so a strict limit needs no calibration; a global off still stops all
     public static function mode(?string $budget = null): string
     {
-        $mode = $budget !== null && ! self::isGlobal($budget)
-            ? config("ig-common.throttle.budgets.$budget.mode", config('ig-common.throttle.mode'))
-            : config('ig-common.throttle.mode');
+        $global = config('ig-common.throttle.mode');
+        $mode = $global !== 'off' && $budget !== null && ! self::isGlobal($budget)
+            ? config("ig-common.throttle.budgets.$budget.mode", $global)
+            : $global;
 
         return in_array($mode, self::MODES, true) ? $mode : 'log';
     }
