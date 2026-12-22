@@ -75,6 +75,21 @@ class ShareMenuTest extends TestCase
             ->assertDontSee('data-testid="copy-url"', false);
     }
 
+    public function test_dots_in_the_global_order_stand_for_the_items_it_does_not_name()
+    {
+        ShareMenu::register('newsletter', 'stubs::share-item');
+        ShareMenu::order(['native', '...', 'qr']);
+
+        $this->assertShown(['native', 'copy', 'url', 'newsletter', 'csv', 'qr'], '<x-ig::share-item name="csv">CSV</x-ig::share-item>');
+    }
+
+    public function test_dots_in_the_page_order_stand_for_what_the_global_order_shows()
+    {
+        ShareMenu::order(['copy', 'qr']);
+
+        $this->assertShown(['qr', 'copy', 'csv'], '<x-ig::share-item name="csv">CSV</x-ig::share-item><x-ig::share-order :items="[\'qr\', \'...\']" />');
+    }
+
     public function test_unknown_and_repeated_names_are_skipped()
     {
         ShareMenu::order(['copy', 'missing', 'qr', 'copy']);

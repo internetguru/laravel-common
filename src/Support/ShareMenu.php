@@ -21,6 +21,9 @@ class ShareMenu
         'url' => 'ig-common::components.partials.share.url',
     ];
 
+    /** Stands in an order for every item the order does not name. */
+    public const REST = '...';
+
     /** @var array<string, view-string> */
     protected static array $views = self::BUILT_IN;
 
@@ -44,7 +47,7 @@ class ShareMenu
     }
 
     /**
-     * The items to show and their order; an item left out is hidden.
+     * The items to show and their order; an item left out is hidden, unless `...` stands for the rest.
      *
      * @param  array<int, string>  $names
      */
@@ -65,6 +68,12 @@ class ShareMenu
         $this->pageItems[$name] = $content;
     }
 
+    /** Whether the page has added an item of the name so far. */
+    public function isOnPage(string $name): bool
+    {
+        return isset($this->pageItems[$name]);
+    }
+
     /** @param  array<int, string>  $names */
     public function orderPage(array $names): void
     {
@@ -81,7 +90,7 @@ class ShareMenu
         $pageItems = $page ? $this->pageItems : [];
         $items = [];
 
-        foreach ($this->names($pageItems, $page ? $this->pageOrder : null) as $name) {
+        foreach ($this->names(array_keys($pageItems), $page ? $this->pageOrder : null) as $name) {
             $item = $pageItems[$name] ?? null;
 
             if ($item === null && isset(static::$views[$name])) {
@@ -96,15 +105,30 @@ class ShareMenu
     }
 
     /**
-     * @param  array<string, Htmlable>  $pageItems
+     * @param  array<int, string>  $pageNames
      * @param  array<int, string>|null  $pageOrder
      * @return array<int, string>
      */
-    protected function names(array $pageItems, ?array $pageOrder): array
+    protected function names(array $pageNames, ?array $pageOrder): array
     {
-        return $pageOrder ?? [
-            ...(static::$order ?? array_keys(static::$views)),
-            ...array_keys($pageItems),
-        ];
+        $all = [...array_keys(static::$views), ...$pageNames];
+        $names = [...$this->fillRest(static::$order ?? $all, $all), ...$pageNames];
+
+        return $pageOrder === null ? $names : $this->fillRest($pageOrder, $names);
+    }
+
+    /**
+     * @param  array<int, string>  $order
+     * @param  array<int, string>  $names  What the placeholder stands for, less what the order names itself
+     * @return array<int, string>
+     */
+    protected function fillRest(array $order, array $names): array
+    {
+        $position = array_search(self::REST, $order, true);
+        if ($position !== false) {
+            array_splice($order, (int) $position, 1, array_diff($names, $order));
+        }
+
+        return $order;
     }
 }

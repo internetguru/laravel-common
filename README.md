@@ -975,19 +975,21 @@ The modal is a list of named items: `qr`, `copy`, `native` ([the device's share 
 use InternetGuru\LaravelCommon\Support\ShareMenu;
 
 ShareMenu::register('newsletter', 'partials.share.newsletter');
-ShareMenu::order(['native', 'copy', 'newsletter', 'qr']);
+ShareMenu::order(['native', 'copy', '...', 'qr']);
 ```
 
 The view of an item gets `$url`, `$svg` (the QR code) and `$shareTitle`. A page adds items and sets the order for itself, anywhere in its view:
 
 ```blade
 <x-ig::share-item name="csv"><a href="{{ $csvUrl }}">Download CSV</a></x-ig::share-item>
-<x-ig::share-order :items="['csv', 'copy', 'qr']" />
+<x-ig::share-order :items="['csv', '...']" />
 ```
 
 - Without an order, the built-in items come first, then the global ones, then those of the page.
-- An order is complete: an item it leaves out is hidden, including a built-in one a later version adds. Only an item the page adds is still shown, last, when just the global order leaves it out.
+- `'...'` in an order stands for every item the order does not name; in the order of a page, for those the global order shows. Keep it in unless you mean to hide the rest, as packages add items too.
+- An order without `'...'` is complete: an item it leaves out is hidden, including a built-in one a later version adds. Only an item the page adds is still shown, last, when just the global order leaves it out.
 - The order of the page wins over the global one. Names no item has are skipped, so an order can name an item only some pages add.
+- A package adding an item for the page asks `app(ShareMenu::class)->isOnPage('name')` first, so it does not replace one the page added itself.
 - An item registered under a name already taken, a built-in one included, replaces that item.
 - Items sit side by side and wrap; give one the `w-100` class for a line of its own. Other attributes of `x-ig::share-item` go on its wrapper too.
 - The page has to be rendered before the modal, as it is when the modal is in the layout, such as in the footer. The items are collected when the page loads, so a Livewire update does not change them, a modal inside a Livewire component loses them when that component re-renders, and `wire:` attributes in them do not reach the component they were written in; use a Livewire component as the item instead.
@@ -1854,7 +1856,6 @@ Changes worth considering that were not carried out yet: what to do and why.
 - **Applications: update to 9.6.2 or later.** Apps on an older version still log names, e-mail addresses and form input on every line, and keep e-mail texts with sign-in PINs. giftcarder, steakgrill and martapavelka are updated; the other apps deployed by docker-ansible (moss, petrolbusiness, cut-tech, ak-beranek, vokom and the rest in its `group_vars`) are not. Each needs `migrate` in the same deploy as the update, since mail fails without the `notification` column; do not publish the migrations, `migrate` runs the package's own.
 - **Security: keep values out of database error texts in the log.** Query values are masked in the SQL of a failed query since 14.0.0, but MySQL and MariaDB quote the value in their own error text (`Duplicate entry 'jane@example.com' for key 'users_email_unique'`), and PostgreSQL does too (`Key (email)=(…) already exists`). Mask quoted values in the message of a `QueryException` and of the driver exception it wraps in `RedactingJsonFormatter` and `RedactSecrets`, keeping the constraint name. Nothing in the applications to remove.
 - **Applications: try the device's share menu on real phones.** Automated tests replace `navigator.share`, so the real menu was never opened. Once an application runs this version over HTTPS, open "Share via…" on an iPhone and an Android phone, check the shared title and URL, and that closing the menu shows no error. Nothing in the applications to remove.
-- **laravel-model-browser: offer the exports in the share menu.** Move the CSV download and copying the current page from the browser's own buttons to `x-ig::share-item`, so a page has one place for passing its content on. An action that calls the component needs a Livewire component as the item, since `wire:` attributes do not work in the modal. Remove those buttons there once it is done.
 - **Remember a guest's language.** laravel-user's `SetAppLocale` keeps a guest's chosen language only in the session, so it is lost when the session expires or the browser closes, and the guest gets the browser-detected language again. Also store it in a long-lived cookie (for example five years, renewed on each switch), read it after the session and before browser detection, and keep it out of cookie encryption if it should be readable without the app key. Signed-in users already keep theirs in `users.lang` and are not affected.
 - **MCP server for customers' AI assistants.** Let a customer's AI assistant use an application the way the customer would in the browser, for example to book a table or buy a gift card. Each application registers its customer actions as MCP tools that reuse the existing validation, permissions and checkout. The assistant signs in as the customer (for example through OAuth), and payments and other binding steps still need the customer's confirmation. Remove any application endpoints built only for AI or chatbot access once it is in place.
 - **JS API to embed the frontend on third-party websites.** Provide a small JS loader and API so a third-party website can show a tailored part of an application, such as a widget, form or listing, with its own configuration, sign-in and styling. Settle CORS and CSRF on foreign domains, and consider sharing action definitions with the MCP server so each customer flow is described once. Replace any iframe or copy-paste embeds in applications once it is in place; laravel-scripts may take the bundle's build step.
