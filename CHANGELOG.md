@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- An open page no longer ends on a proxy's 404 or 502 while the site restarts: it checks the home page first, as the 503 page does, and until the site answers it stays, says the connection is lost and recovers on its own.
+
 ## [14.3.0] - 2026-12-21
 
 _Stable release based on [14.3.0-rc.1]._

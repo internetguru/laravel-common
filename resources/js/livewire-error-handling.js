@@ -1,4 +1,17 @@
+import { siteAnswers } from './site-check';
 import { isWatchRequest, showConnectionLost } from './watch-clock';
+
+// A proxy answers with these as well while the site restarts
+const mayComeFromProxy = (status) => status === 404 || status >= 500;
+
+async function reloadOnceSiteAnswers() {
+    const { href } = window.location;
+    if (!await siteAnswers()) {
+        showConnectionLost();
+    } else if (window.location.href === href) {
+        window.location.reload();
+    }
+}
 
 // A failed Livewire request (e.g. an upstream timeout) is shown by Livewire as a
 // raw HTML overlay on top of the current page by default. The backend Handler
@@ -35,6 +48,11 @@ export default function registerLivewireErrorHandling() {
                 document.open();
                 document.write(content);
                 document.close();
+                return;
+            }
+
+            if (mayComeFromProxy(status)) {
+                reloadOnceSiteAnswers();
                 return;
             }
 
