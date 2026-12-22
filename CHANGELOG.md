@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `ig-common:prune-file-cache` deletes expired entries from the rate limiter's file cache store, scheduled hourly, so guests' throttle counters do not pile up.
+
 ## [14.1.0] - 2026-12-21
 
 _Stable release based on [14.1.0-rc.1]._
