@@ -15,9 +15,9 @@ use Illuminate\Support\HtmlString;
 class ShareMenu
 {
     public const BUILT_IN = [
-        'qr' => 'ig-common::components.partials.share.qr',
-        'url' => 'ig-common::components.partials.share.url',
         'native' => 'ig-common::components.partials.share.native',
+        'url' => 'ig-common::components.partials.share.url',
+        'qr' => 'ig-common::components.partials.share.qr',
     ];
 
     /** Stands in an order for every item the order does not name. */

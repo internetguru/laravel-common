@@ -28,7 +28,7 @@ class SharePage extends Component
         ?string $url = null,
         public ?string $title = null,
         public string $icon = 'fa-solid fa-fw fa-share-nodes',
-        int $size = 240,
+        int $size = 200,
         ?string $id = null,
         public ?string $shareTitle = null,
         public bool $link = true,
@@ -58,6 +58,7 @@ class SharePage extends Component
                 'svg' => $this->svg,
                 'shareTitle' => $this->shareTitle,
             ], $this->page),
+            'isBuiltIn' => fn (string $name): bool => isset(ShareMenu::BUILT_IN[$name]),
         ]);
     }
 }

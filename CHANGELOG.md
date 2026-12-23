@@ -10,10 +10,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 - `title` on `<x-ig::share-item>` renames the share modal, its link and its buttons while the item is shown.
 - `icon-only` on `<x-ig::copy-url>` shows the icon alone.
+- `title-tag` on `<x-ig::modal>` sets the element of its title, `h5` by default.
 
 ### Changed
 
-- The share modal shows the copy button as an icon after the URL, which now stands above the device's share menu.
+- The share modal starts with the device's share menu as a button, then comes the URL with a copy icon and a smaller QR code with a caption. The items an application or a package adds follow under a line.
+- The title of the share modal is an `h2` with the application's heading styles.
 - `igDevWatch()` serves the assets of the Vite dev server from `APP_WWW` of the `.env`, so local pages also work on external devices; drop `server.host` and `server.hmr` from `vite.config.js`.
 
 ### Removed

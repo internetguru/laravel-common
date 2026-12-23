@@ -78,6 +78,7 @@ return [
 
     'share.link' => 'Share page',
     'share.title' => 'Share page',
+    'share.scan' => 'Scan to open on another device',
 
     'copy_url.link' => 'Copy',
     'copy_url.error' => 'The link could not be copied to the clipboard.',

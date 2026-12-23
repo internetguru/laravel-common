@@ -25,6 +25,7 @@ class Modal extends Component
         public bool $centered = false,
         public ?string $hash = null,
         public ?string $wireOpen = null,
+        public string $titleTag = 'h5',
     ) {
         $this->id = $id ?? self::idFor($title);
     }

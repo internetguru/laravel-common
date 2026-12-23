@@ -939,9 +939,10 @@ The technical feedback form declares an optional `attachments` field, so users c
 | `id` | slug of the title | Wrapper id, passed to `window.igModal` to open and close it. |
 | `title` | `null` | Modal title, next to the close button. |
 | `open` | `false` | Render it visible right away. |
-| `centered` | `false` | Vertically centre the dialog. |
+| `centered` | `false` | Vertically center the dialog. |
 | `hash` | `null` | URL fragment opening the modal on page load; the fragment then follows it. |
 | `wire-open` | `null` | Livewire property mirroring the open state, kept in sync so a re-render does not close the modal. |
+| `title-tag` | `h5` | Element of the title, sized as the application styles that heading. |
 
 Additional attributes are merged onto the wrapper. The wrapper carries the `ig-modal` class and is hidden with `d-none`; `window.igModal.open(id)`, `close(id)` and `closeAll()` toggle it, the escape key and a click on the backdrop close it. An opened modal takes the keyboard focus, onto the element marked `autofocus` or else the dialog itself, so a phone's keyboard stays shut; Tab and Shift+Tab cycle inside the topmost open modal, and closing it gives the focus back to the element that held it before, unless the focus has moved on, such as into another modal. Every modal registers itself and is watched for class changes, so a Livewire re-render that opens or closes it is handled the same way as a click; opening and closing emit the bubbling `ig-modal-opened` and `ig-modal-closed` events. The helper is a small inline script, free of Alpine.js and Livewire, so the modal responds to the first click without waiting for a bundle to load.
 
@@ -949,7 +950,7 @@ An open modal follows the **visual** viewport. iOS positions `fixed` elements ag
 
 ### Share Page Blade Component
 
-> Renders a link that opens a modal for passing the page on: a QR code of its URL, the full URL with a copy icon and the device's own share menu.
+> Renders a link that opens a modal for passing the page on: the device's own share menu, the full URL with a copy icon and a QR code of it.
 
 ```html
 <x-ig::share-page />
@@ -962,7 +963,7 @@ An open modal follows the **visual** viewport. iOS positions `fixed` elements ag
 | `title` | title an [item](#items-of-the-share-modal) brings, or `ig-common::layouts.share.title` | Modal title. |
 | `share-title` | page title, none for another `url` | Title handed to the device's share menu. |
 | `icon` | `fa-solid fa-fw fa-share-nodes` | Link icon class, pass an empty string to omit. |
-| `size` | `240` | SVG size in pixels. |
+| `size` | `200` | SVG size in pixels. |
 | `id` | slug of a given `title`, or of the default one | Modal id, also the URL fragment opening it. |
 | `link` | `true` | Render the link; without it, only the modal for [share buttons](#share-button-blade-component). |
 | `page` | `true` without a `url` | Whether the current page is shared, with its title and the items and order it sets. Set it to `true` when the `url` is just another address of the current page. |
@@ -971,13 +972,13 @@ Links with an icon get the `link-ico` class, which positions the icon outside th
 
 #### Items of the share modal
 
-The modal is a list of named items: `qr`, `url` (with the copy icon) and `native` ([the device's share menu](#native-share-blade-component)). An application adds its own to every share modal, or changes their order, in the `boot()` method of a service provider:
+The modal is a list of named items: `native` ([the device's share menu](#native-share-blade-component)), `url` (with the copy icon) and `qr`. An application adds its own to every share modal, or changes their order, in the `boot()` method of a service provider:
 
 ```php
 use InternetGuru\LaravelCommon\Support\ShareMenu;
 
 ShareMenu::register('newsletter', 'partials.share.newsletter');
-ShareMenu::order(['native', 'url', '...', 'qr']);
+ShareMenu::order(['qr', 'native', 'url', '...']);
 ```
 
 The view of an item gets `$url`, `$svg` (the QR code) and `$shareTitle`. A page adds items and sets the order for itself, anywhere in its view:
@@ -987,7 +988,7 @@ The view of an item gets `$url`, `$svg` (the QR code) and `$shareTitle`. A page 
 <x-ig::share-order :items="['csv', '...']" />
 ```
 
-- Without an order, the built-in items come first, then the global ones, then those of the page.
+- Without an order, the built-in items come first, then the global ones, then those of the page. A line parts the built-in items from the others wherever they meet; keep `native` next to another built-in item, as it is hidden where the browser has no share menu.
 - `'...'` in an order stands for every item the order does not name; in the order of a page, for those the global order shows. Keep it in unless you mean to hide the rest, as packages add items too.
 - An order without `'...'` is complete: an item it leaves out is hidden, including a built-in one a later version adds. Only an item the page adds is still shown, last, when just the global order leaves it out.
 - The order of the page wins over the global one. Names no item has are skipped, so an order can name an item only some pages add.
@@ -1859,7 +1860,8 @@ Changes worth considering that were not carried out yet: what to do and why.
 - **Mail log: store the bare address.** `LogSentNotification` stores the whole header in `mail_logs.to` and `replyto`, e.g. `To: jane@example.com`. Store only the addresses, from `getAddresses()`, and decide whether to strip the prefix from the rows already stored.
 - **Applications: update to 9.6.2 or later.** Apps on an older version still log names, e-mail addresses and form input on every line, and keep e-mail texts with sign-in PINs. giftcarder, steakgrill and martapavelka are updated; the other apps deployed by docker-ansible (moss, petrolbusiness, cut-tech, ak-beranek, vokom and the rest in its `group_vars`) are not. Each needs `migrate` in the same deploy as the update, since mail fails without the `notification` column; do not publish the migrations, `migrate` runs the package's own.
 - **Security: keep values out of database error texts in the log.** Query values are masked in the SQL of a failed query since 14.0.0, but MySQL and MariaDB quote the value in their own error text (`Duplicate entry 'jane@example.com' for key 'users_email_unique'`), and PostgreSQL does too (`Key (email)=(…) already exists`). Mask quoted values in the message of a `QueryException` and of the driver exception it wraps in `RedactingJsonFormatter` and `RedactSecrets`, keeping the constraint name. Nothing in the applications to remove.
-- **Applications: try the device's share menu on real phones.** Automated tests replace `navigator.share`, so the real menu was never opened. Once an application runs this version over HTTPS, open "Share via…" on an iPhone and an Android phone, check the shared title and URL, and that closing the menu shows no error. Nothing in the applications to remove.
+- **Applications: try the device's share menu on an Android phone.** Automated tests replace `navigator.share`, and only an iPhone has opened the real menu so far. Over HTTPS, open "Share via…" on Android, check the shared title and URL, and that closing the menu shows no error. Nothing in the applications to remove.
+- **giftcarder_www: keep the footer's link styles off buttons.** Its `resources/sass/layout/_footer.scss` styles every link in the footer (`.site-footer a`, `.frow a`), which holds the share modal too, so the "Share via…" button would get dark text on blue, aligned left. Scope both rules to `a:not(.btn)` when that application updates to the version with the button.
 - **Remember a guest's language.** laravel-user's `SetAppLocale` keeps a guest's chosen language only in the session, so it is lost when the session expires or the browser closes, and the guest gets the browser-detected language again. Also store it in a long-lived cookie (for example five years, renewed on each switch), read it after the session and before browser detection, and keep it out of cookie encryption if it should be readable without the app key. Signed-in users already keep theirs in `users.lang` and are not affected.
 - **MCP server for customers' AI assistants.** Let a customer's AI assistant use an application the way the customer would in the browser, for example to book a table or buy a gift card. Each application registers its customer actions as MCP tools that reuse the existing validation, permissions and checkout. The assistant signs in as the customer (for example through OAuth), and payments and other binding steps still need the customer's confirmation. Remove any application endpoints built only for AI or chatbot access once it is in place.
 - **JS API to embed the frontend on third-party websites.** Provide a small JS loader and API so a third-party website can show a tailored part of an application, such as a widget, form or listing, with its own configuration, sign-in and styling. Settle CORS and CSRF on foreign domains, and consider sharing action definitions with the MCP server so each customer flow is described once. Replace any iframe or copy-paste embeds in applications once it is in place; laravel-scripts may take the bundle's build step.

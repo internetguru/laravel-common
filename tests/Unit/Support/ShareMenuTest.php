@@ -25,14 +25,14 @@ class ShareMenuTest extends TestCase
 
     public function test_shows_the_built_in_items_by_default()
     {
-        $this->assertShown(['qr', 'url', 'native']);
+        $this->assertShown(['native', 'url', 'qr']);
     }
 
     public function test_global_items_follow_the_built_in_ones_and_page_items_come_last()
     {
         ShareMenu::register('newsletter', 'stubs::share-item');
 
-        $this->assertShown(['qr', 'url', 'native', 'newsletter', 'csv'], '<x-ig::share-item name="csv">CSV</x-ig::share-item>');
+        $this->assertShown(['native', 'url', 'qr', 'newsletter', 'csv'], '<x-ig::share-item name="csv">CSV</x-ig::share-item>');
     }
 
     public function test_the_global_order_moves_and_hides_items()
@@ -70,7 +70,7 @@ class ShareMenuTest extends TestCase
 
     public function test_a_page_item_replaces_the_built_in_one_of_the_same_name_in_its_place()
     {
-        $this->assertShown(['qr', 'url', 'native'], '<x-ig::share-item name="url">Mine</x-ig::share-item>');
+        $this->assertShown(['native', 'url', 'qr'], '<x-ig::share-item name="url">Mine</x-ig::share-item>');
         $this->blade('<x-ig::share-page />')
             ->assertSee('Mine')
             ->assertDontSee('data-testid="copy-url"', false);
@@ -102,7 +102,7 @@ class ShareMenuTest extends TestCase
     {
         ShareMenu::register('url', 'stubs::share-item');
 
-        $this->assertShown(['qr', 'url', 'native']);
+        $this->assertShown(['native', 'url', 'qr']);
         $this->blade('<x-ig::share-page url="https://example.com/page" />')
             ->assertSee('Send https://example.com/page')
             ->assertDontSee('data-testid="copy-url"', false);
@@ -136,7 +136,7 @@ class ShareMenuTest extends TestCase
 
         $this->blade('<x-ig::share-item name="csv" title="Share and export">CSV</x-ig::share-item>');
         $this->blade('<x-ig::share-button /><x-ig::share-page />')
-            ->assertSeeInOrder(['Share and export</span></button>', 'Share and export</a>', '<div id="' . Str::slug($default) . '"', 'Share and export</h5>'], false)
+            ->assertSeeInOrder(['Share and export</span></button>', 'Share and export</a>', '<div id="' . Str::slug($default) . '"', 'Share and export</h2>'], false)
             ->assertDontSee($default);
         $this->blade('<x-ig::share-page title="Mine" />')->assertDontSee('Share and export');
         $this->blade('<x-ig::share-page url="https://example.com/page" />')->assertDontSee('Share and export');
@@ -146,13 +146,22 @@ class ShareMenuTest extends TestCase
         $this->blade('<x-ig::share-button /><x-ig::share-page />')->assertDontSee('Share and export');
     }
 
+    public function test_a_line_parts_the_items_added_from_the_built_in_ones()
+    {
+        $this->blade('<x-ig::share-page />')->assertDontSee('<hr', false);
+
+        $html = $this->blade('<x-ig::share-item name="csv">CSV</x-ig::share-item><x-ig::share-item name="pdf">PDF</x-ig::share-item><x-ig::share-page />');
+        $html->assertSeeInOrder(['data-testid="native-share"', 'data-testid="share-page-url"', __('ig-common::layouts.share.scan'), '<hr', 'CSV', 'PDF'], false);
+        $this->assertSame(1, substr_count((string) $html, '<hr'));
+    }
+
     public function test_page_items_are_gone_with_the_next_request()
     {
         $this->blade('<x-ig::share-item name="csv">CSV</x-ig::share-item><x-ig::share-order :items="[\'csv\']" />');
 
         $this->app->forgetScopedInstances();
 
-        $this->assertShown(['qr', 'url', 'native']);
+        $this->assertShown(['native', 'url', 'qr']);
     }
 
     /** @param  array<int, string>  $names */
