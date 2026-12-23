@@ -968,7 +968,7 @@ An open modal follows the **visual** viewport. iOS positions `fixed` elements ag
 | `link` | `true` | Render the link; without it, only the modal for [share buttons](#share-button-blade-component). |
 | `page` | `true` without a `url` | Whether the current page is shared, with its title and the items and order it sets. Set it to `true` when the `url` is just another address of the current page. |
 
-Links with an icon get the `link-ico` class, which positions the icon outside the link box so the link underline runs under the text only. The QR code is rendered server-side as an inline SVG, and the modal is the [modal component](#modal-blade-component), so it opens on the first click without waiting for a bundle to load, and linking to `#share-page` opens it on page load. The URL wraps over as many lines as it needs, and the [copy](#copy-url-blade-component) icon after it copies it to the clipboard.
+Links with an icon get the `link-ico` class, which positions the icon outside the link box so the link underline runs under the text only. The QR code is rendered server-side as an inline SVG, and the modal is the [modal component](#modal-blade-component), so it opens on the first click without waiting for a bundle to load, and linking to `#share-page` opens it on page load. The URL stays on one line, cut with an ellipsis and shown in full on hover, and the [copy](#copy-url-blade-component) icon after it copies it to the clipboard.
 
 #### Items of the share modal
 

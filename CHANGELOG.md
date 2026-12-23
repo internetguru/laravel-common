@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- The URL in the share modal stays on one line, cut with an ellipsis; the copy icon still copies it in full.
+
 ## [14.6.0] - 2026-12-22
 
 _Stable release based on [14.6.0-rc.1]._
