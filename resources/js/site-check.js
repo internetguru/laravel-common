@@ -1,6 +1,8 @@
 // Tells an answer of the application from one of a proxy while the site restarts, by the same rules as the 503 page
 const TIMEOUT_MS = 4000;
 const CLIENT_ERROR_MS = 30000;
+// Longer than the slowest retry of a watcher; an error last seen before that belongs to an earlier restart
+const FORGET_MS = 360000;
 
 let clientError = null;
 let running = null;
@@ -26,10 +28,12 @@ async function check() {
         forgetClientError();
         return false;
     }
-    if (clientError?.status !== response.status) {
-        clientError = { status: response.status, since: Date.now() };
+    const now = Date.now();
+    if (clientError?.status !== response.status || now - clientError.seenAt > FORGET_MS) {
+        clientError = { status: response.status, since: now };
     }
-    return Date.now() - clientError.since >= CLIENT_ERROR_MS;
+    clientError.seenAt = now;
+    return now - clientError.since >= CLIENT_ERROR_MS;
 }
 
 // Whether a reload would show the application's own page; requests failing together share one check

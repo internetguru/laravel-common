@@ -78,6 +78,7 @@ return [
 
     'share.link' => 'Sdílet stránku',
     'share.title' => 'Sdílet stránku',
+    'share.scan' => 'Naskenujte a otevřete na jiném zařízení',
 
     'copy_url.link' => 'Kopírovat',
     'copy_url.error' => 'Odkaz se nepodařilo zkopírovat do schránky.',

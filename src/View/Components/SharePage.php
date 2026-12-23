@@ -17,6 +17,8 @@ class SharePage extends Component
 
     public bool $page;
 
+    public string $linkText;
+
     /**
      * @param  string|null  $shareTitle  Title handed to the device's share menu; the page's own by default, none for another URL
      * @param  bool  $link  Render the link; without it, only the modal for share buttons elsewhere
@@ -26,7 +28,7 @@ class SharePage extends Component
         ?string $url = null,
         public ?string $title = null,
         public string $icon = 'fa-solid fa-fw fa-share-nodes',
-        int $size = 240,
+        int $size = 200,
         ?string $id = null,
         public ?string $shareTitle = null,
         public bool $link = true,
@@ -34,10 +36,12 @@ class SharePage extends Component
     ) {
         $this->url = $url ?? url()->full();
         $this->page = $page ?? $url === null;
-        $this->title = $title ?? __('ig-common::layouts.share.title');
+        $itemTitle = $this->page && $title === null ? app(ShareMenu::class)->title() : null;
+        $this->title = $title ?? $itemTitle ?? __('ig-common::layouts.share.title');
+        $this->linkText = $itemTitle ?? __('ig-common::layouts.share.link');
         $this->shareTitle = $shareTitle ?? ($this->page ? null : '');
         $this->svg = QrCode::svg($this->url, $size);
-        $this->id = $id ?? Modal::idFor($this->title);
+        $this->id = $id ?? ($title === null ? self::defaultId() : Modal::idFor($title));
     }
 
     /** Id of the modal a share button opens unless told otherwise. */
@@ -54,6 +58,7 @@ class SharePage extends Component
                 'svg' => $this->svg,
                 'shareTitle' => $this->shareTitle,
             ], $this->page),
+            'isBuiltIn' => fn (string $name): bool => isset(ShareMenu::BUILT_IN[$name]),
         ]);
     }
 }

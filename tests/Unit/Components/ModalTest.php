@@ -61,6 +61,7 @@ class ModalTest extends TestCase
 
         $html->assertSee('.ig-modal .modal {', false);
         $html->assertSee('overscroll-behavior: contain;', false);
+        $html->assertSee('html:has(.ig-modal:not(.d-none)) {', false);
     }
 
     public function test_it_registers_itself_without_options()
@@ -94,5 +95,11 @@ class ModalTest extends TestCase
 
         $html->assertSee('data-testid="my-testid"', false);
         $html->assertSee('class="ig-modal d-none extra"', false);
+    }
+
+    public function test_the_title_is_an_h5_unless_another_element_is_asked_for()
+    {
+        $this->blade('<x-ig::modal title="Menu" />')->assertSee('<h5 class="modal-title" id="menu-label">Menu</h5>', false);
+        $this->blade('<x-ig::modal title="Menu" title-tag="h2" />')->assertSee('<h2 class="modal-title" id="menu-label">Menu</h2>', false);
     }
 }
