@@ -993,6 +993,20 @@ describe('component watch', () => {
         expect(updated()).toBeNull();
     });
 
+    it('says nothing when only the action sent along with the check changed the component', async () => {
+        const { wire } = watchComponent();
+        const { watchRefresh } = wire;
+        wire.watchRefresh = vi.fn(async () => {
+            await watchRefresh();
+            return false;
+        });
+
+        await checkNow();
+
+        expect(wire.watchedFingerprint).toBe('b');
+        expect(updated()).toBeNull();
+    });
+
     it('says nothing after an update of a component that announces changes itself', async () => {
         watchComponent({ updatedText: null });
 

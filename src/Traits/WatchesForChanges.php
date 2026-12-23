@@ -19,27 +19,36 @@ trait WatchesForChanges // @phpstan-ignore trait.unused (used by the application
 
     private bool $watchSkippedRender = false;
 
+    private bool $watchFollowsAction = false;
+
     abstract protected function watchFingerprint(): string;
 
-    public function watchRefresh(): void
+    // Whether it found a change, other than one made by the user's action sent in the same request
+    public function watchRefresh(): bool
     {
+        if ($this->watchFollowsAction) {
+            return false;
+        }
+
         if ($this->currentWatchFingerprint() !== $this->watchedFingerprint) {
             $this->watchChanged();
 
-            return;
+            return true;
         }
 
         if (! $this->watchMustRender) {
             $this->skipRender();
             $this->watchSkippedRender = true;
         }
+
+        return false;
     }
 
     // Asked instead of watchRefresh() when redrawing would disturb the user
     #[Renderless]
     public function watchHasChanged(): bool
     {
-        return $this->currentWatchFingerprint() !== $this->watchedFingerprint;
+        return ! $this->watchFollowsAction && $this->currentWatchFingerprint() !== $this->watchedFingerprint;
     }
 
     public function updatingWatchesForChanges(): void
@@ -54,6 +63,11 @@ trait WatchesForChanges // @phpstan-ignore trait.unused (used by the application
         }
 
         $this->watchMustRender = true;
+        // Livewire's own calls, such as $commit, change nothing the fingerprint covers
+        if (! str_starts_with($methodName, '$')) {
+            $this->watchFollowsAction = true;
+            $this->currentWatchFingerprint = null;
+        }
         if ($this->watchSkippedRender) {
             store($this)->unset('skipRender');
             $this->watchSkippedRender = false;
