@@ -23,8 +23,9 @@ export default ({ interval = 15, messages = {}, updated = null, stale = null } =
             return;
         }
         const before = this.$wire.watchedFingerprint;
-        await this.$wire.watchRefresh();
-        if (this.$wire.watchedFingerprint !== before) {
+        const found = await this.$wire.watchRefresh();
+        // The user's own action sent along with the check changes the fingerprint as well
+        if (found !== false && this.$wire.watchedFingerprint !== before) {
             showUpdated(updated);
         }
     },
