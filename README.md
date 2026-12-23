@@ -861,7 +861,15 @@ Complete example:
 
 ```html
 <x-ig::print-button />
+<x-ig::print-button selector="#invoice" text="Print the invoice" button-class="dropdown-item" />
 ```
+
+| Prop | Default | Description |
+| --- | --- | --- |
+| `selector` | `#print-content` | Selector of the element to print. |
+| `text` | `ig-common::layouts.print` | Button text. |
+| `icon` | `fa-solid fa-fw fa-print` | Icon class. |
+| `button-class` | `btn btn-ico btn-outline-primary` | Classes of the button; those in `class` are added to them. |
 
 ### Footer Copy Blade Component
 
