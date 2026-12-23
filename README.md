@@ -105,6 +105,8 @@ plugins: [laravel({ ... }), igDevWatch()],
 
 The dev server then skips what it never bundles: `vendor/` apart from the Internet Guru packages, and `storage/framework` and `storage/logs`. Watching them uses up the Linux limit on watched files that every application on the machine shares. A build never loads the plugin.
 
+Pages load their styles and scripts from the address in `APP_WWW` of the local `.env`, or from `localhost` without it, so they also work on a phone in the same network. An application needs no `server` block for that; its own `server.hmr.host` still wins.
+
 ## Run Tests Locally
 
 To run the tests manually, you can use the following command:

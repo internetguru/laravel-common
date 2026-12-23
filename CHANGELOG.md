@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ### Changed
 
 - The share modal shows the copy button as an icon after the URL, which now stands above the device's share menu.
+- `igDevWatch()` serves the assets of the Vite dev server from `APP_WWW` of the `.env`, so local pages also work on external devices; drop `server.host` and `server.hmr` from `vite.config.js`.
 
 ### Removed
 
