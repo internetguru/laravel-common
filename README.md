@@ -22,6 +22,7 @@
   - [InjectUmamiScript](#injectumamiscript-middleware)
   - [PreventDuplicateSubmissions](#preventduplicatesubmissions-middleware)
   - [ReportImageProblems](#reportimageproblems-middleware)
+  - [SecurityHeaders](#securityheaders-middleware)
   - [SetAppLocale](#setapplocale-middleware)
   - [SetPrevPage](#setprevpage-middleware)
   - [ThrottleRequests](#throttlerequests-middleware)
@@ -314,6 +315,23 @@ It is off by default: the line carries no request input, so it repeats the web s
 - The critical check runs only where laravel-images is installed. It covers photos bundled by Vite (`Vite::asset()`) too, and skips SVGs, other hosts and `data:` URIs.
 - `/image-check` shows one image of each kind, as a quick look at the outlines.
 - Turn it off with `IG_IMAGE_WARNINGS=false`.
+
+### `SecurityHeaders` Middleware
+
+> Sets baseline security headers on every web response.
+
+- Registered in the `web` group, so every response (including the 404 fallback page) carries the headers. Sent:
+
+| Header | Default | Config key |
+| :-- | :-- | :-- |
+| `X-Content-Type-Options` | `nosniff` | `x_content_type_options` |
+| `X-Frame-Options` | `SAMEORIGIN` | `x_frame_options` |
+| `Referrer-Policy` | `strict-origin-when-cross-origin` | `referrer_policy` |
+| `Strict-Transport-Security` | `max-age=31536000` (HTTPS only) | `hsts` |
+
+- Values live under `ig-common.security_headers` (env: `IG_HEADER_NOSNIFF`, `IG_HEADER_FRAME_OPTIONS`, `IG_HEADER_REFERRER_POLICY`, `IG_HEADER_HSTS`). Set a value to `null` or `''` to drop that header — for example `x_frame_options` when the app is embedded in a third-party iframe.
+- HSTS is sent only over HTTPS. The default omits `includeSubDomains`, since it is cached for the full `max-age` and would force every sibling subdomain onto HTTPS; add it only where every subdomain is served over TLS.
+- A Content-Security-Policy is deliberately not set here; add one per application (report-only first), as its directives depend on the app's inline scripts.
 
 ### `SetAppLocale` Middleware
 

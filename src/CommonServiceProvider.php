@@ -26,6 +26,7 @@ use InternetGuru\LaravelCommon\Http\Middleware\KeepOutOfHistory;
 use InternetGuru\LaravelCommon\Http\Middleware\LogRequest;
 use InternetGuru\LaravelCommon\Http\Middleware\PreventDuplicateSubmissions;
 use InternetGuru\LaravelCommon\Http\Middleware\ReportImageProblems;
+use InternetGuru\LaravelCommon\Http\Middleware\SecurityHeaders;
 use InternetGuru\LaravelCommon\Http\Middleware\SetPrevPage;
 use InternetGuru\LaravelCommon\Http\Middleware\ThrottleRequests;
 use InternetGuru\LaravelCommon\Listeners\LogSentNotification;
@@ -54,7 +55,10 @@ class CommonServiceProvider extends ServiceProvider
 {
     /** @var list<class-string> */
     protected array $webMiddleware = [
-        // First, so a refused request costs nothing else, such as a slot in the duplicate check
+        // First of the package's middleware, so a response a later one short-circuits (429, 419) or the
+        // 404 fallback still carries the headers; it only post-processes and never overrides an existing one
+        SecurityHeaders::class,
+        // Next, so a refused request costs nothing else, such as a slot in the duplicate check
         ThrottleRequests::class,
         CheckPostItemNames::class,
         InjectMetaRobots::class,

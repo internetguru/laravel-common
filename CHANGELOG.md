@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- A `SecurityHeaders` middleware sets baseline response headers as defaults on every web response: `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`, and HSTS over HTTPS. It never overrides a header a route or proxy already set. Each is configurable under `ig-common.security_headers`, and setting one to null drops it — for example `x_frame_options` for an app that must be framed cross-origin. `X-Frame-Options: SAMEORIGIN` is new and blocks cross-origin framing by default.
+
 ## [14.8.0] - 2026-12-22
 
 _Stable release based on [14.8.0-rc.1]._
