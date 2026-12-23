@@ -36,6 +36,10 @@
         .ig-modal .modal {
             overscroll-behavior: contain;
         }
+
+        .ig-share-modal .modal {
+            --bs-modal-width: 25rem;
+        }
     </style>
 
     <script data-testid="ig-modal-script">
