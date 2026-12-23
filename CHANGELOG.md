@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Changed
 
-- The share modal starts with the device's share menu as a button, then comes the URL with a copy icon and a smaller QR code with a caption. The items an application or a package adds follow under a line.
+- The share modal starts with the device's share menu as a button, then comes the URL with a copy icon and a smaller QR code with a caption, in a narrower modal. The items an application or a package adds follow under a line.
 - The title of the share modal is an `h2` with the application's heading styles.
 - `igDevWatch()` serves the assets of the Vite dev server from `APP_WWW` of the `.env`, so local pages also work on external devices; drop `server.host` and `server.hmr` from `vite.config.js`.
 

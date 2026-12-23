@@ -8,7 +8,7 @@
         >@if ($icon)<x-ig::icon :name="$icon" />@endif{{ $slot->isNotEmpty() ? $slot : $linkText }}</a>
     @endif
 
-    <x-ig::modal :id="$id" :title="$title" :hash="$id" title-tag="h2" centered data-testid="share-page-modal">
+    <x-ig::modal :id="$id" :title="$title" :hash="$id" title-tag="h2" centered class="ig-share-modal" data-testid="share-page-modal">
         <div class="d-flex flex-wrap column-gap-4 row-gap-3" data-testid="share-page-items">
             @foreach ($items as $name => $item)
                 @if (! $loop->first && $isBuiltIn($name) !== $isBuiltIn($previous))

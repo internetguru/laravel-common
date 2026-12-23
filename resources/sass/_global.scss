@@ -47,6 +47,10 @@ a.link-ico {
     }
 }
 
+.ig-share-modal .modal {
+    --bs-modal-width: 25rem;
+}
+
 // The padding makes the icon easy to tap, the margin keeps it from spacing out the lines
 a.link-ico-only[href] {
     display: inline-block;
