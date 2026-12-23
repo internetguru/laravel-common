@@ -7,6 +7,7 @@ use Livewire\Attributes\Renderless;
 use Livewire\Component;
 use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class WatchesForChangesTest extends TestCase
@@ -108,11 +109,60 @@ class WatchesForChangesTest extends TestCase
         $this->assertArrayNotHasKey('html', $component->effects);
     }
 
+    #[DataProvider('checksBundledWithAnAction')]
+    public function test_a_change_made_by_a_bundled_action_is_not_reported(array $methods)
+    {
+        $component = Livewire::test(WatchedCounter::class);
+
+        $component->update(calls: $this->calls($methods));
+
+        $component->assertSee('Value 2')->assertSet('changedCalls', 0);
+        $this->assertNotContains(true, $component->effects['returns']);
+        $component->call('watchRefresh')->assertReturned(false)->assertSet('changedCalls', 0);
+    }
+
+    public static function checksBundledWithAnAction(): array
+    {
+        return [
+            'check after the action' => [['increment', 'watchRefresh']],
+            'check before the action' => [['watchRefresh', 'increment']],
+            'renderless check after the action' => [['increment', 'watchHasChanged']],
+            'renderless check before the action' => [['watchHasChanged', 'increment']],
+        ];
+    }
+
+    public function test_a_change_made_elsewhere_is_reported_before_a_bundled_action()
+    {
+        $component = Livewire::test(WatchedCounter::class);
+        WatchedCounter::$value = 5;
+
+        $component->update(calls: $this->calls(['watchRefresh', 'increment']));
+
+        $component->assertSee('Value 6')->assertSet('changedCalls', 1);
+        $this->assertTrue($component->effects['returns'][0]);
+    }
+
+    public function test_a_change_made_elsewhere_is_reported_with_a_bundled_commit()
+    {
+        $component = Livewire::test(WatchedCounter::class);
+        WatchedCounter::$value = 2;
+
+        $component->update(calls: $this->calls(['$commit', 'watchRefresh']), updates: ['note' => 'typed']);
+
+        $component->assertSee('Value 2')->assertSet('changedCalls', 1);
+    }
+
     public function test_the_stored_fingerprint_cannot_be_set_from_the_browser()
     {
         $this->expectException(CannotUpdateLockedPropertyException::class);
 
         Livewire::test(WatchedCounter::class)->set('watchedFingerprint', 'forged');
+    }
+
+    /** @param list<string> $methods */
+    private function calls(array $methods): array
+    {
+        return array_map(fn (string $method) => ['method' => $method, 'params' => [], 'metadata' => []], $methods);
     }
 }
 
@@ -131,6 +181,11 @@ class WatchedCounter extends Component
     public function rename(string $note): void
     {
         $this->note = $note;
+    }
+
+    public function increment(): void
+    {
+        self::$value++;
     }
 
     #[Renderless]

@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- A `WatchesForChanges` component no longer reports the user's own action as a change made elsewhere when a check is sent along with it, such as right after confirming a `wire:confirm` dialog; rebuild the application's assets.
+
 ## [14.7.0] - 2026-12-22
 
 _Stable release based on [14.7.0-rc.1]._
