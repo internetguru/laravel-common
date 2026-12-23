@@ -43,6 +43,15 @@ class ShareMenuTest extends TestCase
         $this->assertShown(['native', 'url']);
     }
 
+    public function test_an_order_naming_the_former_copy_item_shows_the_url_once()
+    {
+        ShareMenu::order(['native', 'copy', 'url', '...']);
+        $this->assertShown(['native', 'url', 'qr']);
+
+        ShareMenu::order(['qr', 'copy']);
+        $this->assertShown(['qr', 'url']);
+    }
+
     public function test_the_global_order_does_not_hide_an_item_the_page_adds()
     {
         ShareMenu::order(['url']);

@@ -23,6 +23,9 @@ class ShareMenu
     /** Stands in an order for every item the order does not name. */
     public const REST = '...';
 
+    /** Former names of built-in items, still accepted in an order. */
+    protected const RENAMED = ['copy' => 'url'];
+
     /** @var array<string, view-string> */
     protected static array $views = self::BUILT_IN;
 
@@ -144,6 +147,10 @@ class ShareMenu
      */
     protected function fillRest(array $order, array $names): array
     {
+        $order = array_values(array_unique(array_map(
+            fn (string $name): string => in_array($name, $names, true) ? $name : (self::RENAMED[$name] ?? $name),
+            $order,
+        )));
         $position = array_search(self::REST, $order, true);
         if ($position !== false) {
             array_splice($order, (int) $position, 1, array_diff($names, $order));
