@@ -10,7 +10,7 @@ use Illuminate\View\View;
  */
 class ShareItem extends Component
 {
-    public function __construct(public string $name) {}
+    public function __construct(public string $name, public ?string $title = null) {}
 
     public function render(): View
     {

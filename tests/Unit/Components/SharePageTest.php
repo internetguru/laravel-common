@@ -42,7 +42,7 @@ class SharePageTest extends TestCase
         $html->assertSee(__('ig-common::layouts.share.link'));
         $html->assertSee('<svg', false);
         $html->assertSee('data-testid="share-page-url"', false);
-        $html->assertSee('>https://example.com/page</div>', false);
+        $html->assertSee('>https://example.com/page</span>', false);
     }
 
     public function test_modal_is_opened_with_plain_javascript_and_can_be_linked_to()
@@ -57,11 +57,12 @@ class SharePageTest extends TestCase
         $html->assertDontSee('x-show="open"', false);
     }
 
-    public function test_modal_contains_the_copy_link()
+    public function test_the_url_is_followed_by_an_icon_copying_it()
     {
         $html = $this->blade('<x-ig::share-page url="https://example.com/page" />');
 
-        $html->assertSee('data-testid="copy-url"', false);
+        $html->assertSeeInOrder(['data-testid="share-page-url"', 'data-testid="copy-url"'], false);
+        $html->assertSee('<span class="visually-hidden">' . __('ig-common::layouts.copy_url.link') . '</span>', false);
         $html->assertSee('fa-copy', false);
         $html->assertSee(__('ig-common::layouts.copy_url.link'));
     }

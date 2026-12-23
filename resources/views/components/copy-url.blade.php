@@ -21,5 +21,5 @@
         },
     }"
     x-on:click.prevent="copy()"
-    {{ $attributes }}
->@if ($icon)<x-ig::icon :name="$icon" x-show="! copied" /><x-ig::icon :name="$copiedIcon" x-show="copied" x-cloak /> @endif{{ $slot->isNotEmpty() ? $slot : __('ig-common::layouts.copy_url.link') }}</a>
+    {{ $attributes->merge($iconOnly ? ['title' => __('ig-common::layouts.copy_url.link'), 'class' => 'link-ico-only'] : []) }}
+>@if ($icon)<x-ig::icon :name="$icon" x-show="! copied" /><x-ig::icon :name="$copiedIcon" x-show="copied" x-cloak /> @endif<span @class(['visually-hidden' => $iconOnly])>{{ $slot->isNotEmpty() ? $slot : __('ig-common::layouts.copy_url.link') }}</span></a>

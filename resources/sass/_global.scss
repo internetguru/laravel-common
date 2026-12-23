@@ -47,6 +47,14 @@ a.link-ico {
     }
 }
 
+// The padding makes the icon easy to tap, the margin keeps it from spacing out the lines
+a.link-ico-only[href] {
+    display: inline-block;
+    border-bottom: 0;
+    padding: 0.25em;
+    margin-block: -0.25em;
+}
+
 .provider-ico {
     color: $provider-ico-color;
 

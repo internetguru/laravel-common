@@ -12,7 +12,7 @@
             <div class="modal-content">
                 <div class="modal-body">
                     <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h5 class="modal-title" id="{{ $id }}-label">{{ $title }}</h5>
+                        <{{ $titleTag }} class="modal-title" id="{{ $id }}-label">{{ $title }}</{{ $titleTag }}>
                         <button
                             type="button"
                             class="btn-close"

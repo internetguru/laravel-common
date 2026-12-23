@@ -4,6 +4,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `title` on `<x-ig::share-item>` renames the share modal, its link and its buttons while the item is shown.
+- `icon-only` on `<x-ig::copy-url>` shows the icon alone.
+- `title-tag` on `<x-ig::modal>` sets the element of its title, `h5` by default.
+
+### Changed
+
+- The share modal starts with the device's share menu as a button, then comes the URL with a copy icon and a smaller QR code with a caption, in a narrower modal. The items an application or a package adds follow under a line.
+- The title of the share modal is an `h2` with the application's heading styles.
+- `igDevWatch()` serves the assets of the Vite dev server from `APP_WWW` of the `.env`, so local pages also work on external devices; drop `server.host` and `server.hmr` from `vite.config.js`.
+- The `copy` item of the share modal is part of `url`; an order that names `copy` shows `url` in its place.
+
+### Fixed
+
+- The page behind an open modal no longer scrolls on a phone, and does not shift on a computer.
+- A page left open across two restarts of the site no longer reloads onto a proxy's 404 in the second one.
+- The Vite dev server notices changes in the Internet Guru packages again, such as in one mounted over `vendor/`; restart it once.
+
 ## [14.5.0] - 2026-12-22
 
 _Stable release based on [14.5.0-rc.1]._
@@ -3078,6 +3099,7 @@ _Stable release based on [0.1.0-rc.1]._
 
 ## [0.0.0] - 2024-09-12
 
+[Unreleased]: https://github.com/internetguru/laravel-common/compare/staging...dev
 [14.5.0]: https://github.com/internetguru/laravel-common/compare/v14.4.0...v14.5.0
 [14.5.0-rc.1]: https://github.com/internetguru/laravel-common/compare/v14.4.0...staging
 [14.4.0]: https://github.com/internetguru/laravel-common/compare/v14.3.0...v14.4.0

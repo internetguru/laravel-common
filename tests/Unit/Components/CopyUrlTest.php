@@ -38,6 +38,15 @@ class CopyUrlTest extends TestCase
         $html->assertDontSee('<svg', false);
     }
 
+    public function test_icon_only_keeps_the_text_for_screen_readers_and_as_a_tooltip()
+    {
+        $text = __('ig-common::layouts.copy_url.link');
+
+        $this->blade('<x-ig::copy-url icon-only />')
+            ->assertSee('title="' . $text . '"', false)
+            ->assertSee('<span class="visually-hidden">' . $text . '</span>', false);
+    }
+
     public function test_slot_overrides_the_link_text()
     {
         $html = $this->blade('<x-ig::copy-url>Duplicate the link</x-ig::copy-url>');
