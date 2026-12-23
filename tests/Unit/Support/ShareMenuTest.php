@@ -43,6 +43,14 @@ class ShareMenuTest extends TestCase
         $this->assertShown(['native', 'url']);
     }
 
+    public function test_a_title_shared_with_every_view_does_not_rename_the_modal()
+    {
+        View::share('title', 'Orders | My App');
+
+        $this->blade('<x-ig::share-item name="csv">CSV</x-ig::share-item><x-ig::share-page />')
+            ->assertDontSee('Orders | My App');
+    }
+
     public function test_an_order_naming_the_former_copy_item_shows_the_url_once()
     {
         ShareMenu::order(['native', 'copy', 'url', '...']);
