@@ -61,6 +61,7 @@ class ModalTest extends TestCase
 
         $html->assertSee('.ig-modal .modal {', false);
         $html->assertSee('overscroll-behavior: contain;', false);
+        $html->assertSee('html:has(.ig-modal:not(.d-none)) {', false);
     }
 
     public function test_it_registers_itself_without_options()

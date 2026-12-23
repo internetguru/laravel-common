@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Fixed
 
+- The page behind an open modal no longer scrolls on a phone, and does not shift on a computer.
 - A page left open across two restarts of the site no longer reloads onto a proxy's 404 in the second one.
 - The Vite dev server notices changes in the Internet Guru packages again, such as in one mounted over `vendor/`; restart it once.
 

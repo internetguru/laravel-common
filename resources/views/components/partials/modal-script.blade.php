@@ -26,7 +26,13 @@
             height: var(--ig-modal-height, 100vh);
         }
 
-        /* The dialog layer covers the screen, so no scroll over it reaches the page behind. */
+        /* The page behind stands still; the padding takes the place of its scrollbar. */
+        html:has(.ig-modal:not(.d-none)) {
+            overflow: hidden;
+            padding-right: var(--ig-modal-scrollbar, 0);
+        }
+
+        /* A dialog scrolled to its end does not hand the scroll over to the page. */
         .ig-modal .modal {
             overscroll-behavior: contain;
         }
@@ -69,6 +75,39 @@
                         root.style.removeProperty(name);
                     }
                 });
+            },
+            // The width of the page's scrollbar, which the lock hides, so the page does not shift
+            syncScrollbar() {
+                const root = document.documentElement;
+                root.style.removeProperty('--ig-modal-scrollbar');
+                if (! document.querySelector('.ig-modal:not(.d-none)')) {
+                    return;
+                }
+                root.style.overflow = 'auto';
+                const width = window.innerWidth - root.clientWidth;
+                root.style.removeProperty('overflow');
+                root.style.setProperty('--ig-modal-scrollbar', width + 'px');
+            },
+            // iOS may drag the page in spite of `overflow: hidden`, so a swipe is stopped
+            // unless it has something to scroll in the modal, zooms, or moves a slider.
+            holdSwipe(event, modal) {
+                if (! event.cancelable || event.touches.length > 1 || (window.visualViewport?.scale ?? 1) > 1) {
+                    return;
+                }
+                for (let element = event.target; element && element !== modal; element = element.parentElement) {
+                    if (element.matches('input[type="range"]') || this.isScrollable(element)) {
+                        return;
+                    }
+                }
+                event.preventDefault();
+            },
+            isScrollable(element) {
+                const { overflowX, overflowY } = getComputedStyle(element);
+                const scrolls = (overflow) => ['auto', 'scroll'].includes(overflow);
+
+                return (scrolls(overflowY) && element.scrollHeight > element.clientHeight)
+                    || (scrolls(overflowX) && element.scrollWidth > element.clientWidth)
+                    || (element.matches('textarea') && element.scrollHeight > element.clientHeight);
             },
             returnTargets: new WeakMap(),
             focusInside(modal) {
@@ -156,6 +195,7 @@
                     return;
                 }
                 modal.dataset.igModal = '1';
+                modal.addEventListener('touchmove', (event) => this.holdSwipe(event, modal), { passive: false });
 
                 let open = this.isOpen(id);
                 const sync = () => {
@@ -165,6 +205,7 @@
                     open = ! open;
                     const focused = document.activeElement;
                     document.body.classList.toggle('modal-open', !! document.querySelector('.ig-modal:not(.d-none)'));
+                    this.syncScrollbar();
                     this.syncViewport();
 
                     if (options.hash) {
@@ -209,6 +250,7 @@
 
                 // A modal rendered open never passes through the observer above
                 if (open) {
+                    this.syncScrollbar();
                     this.syncViewport();
                     this.focusInside(modal);
                 }
