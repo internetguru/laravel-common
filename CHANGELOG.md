@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [14.8.0] - 2026-12-22
+
+_Stable release based on [14.8.0-rc.1]._
+
 ## [14.8.0-rc.1] - 2026-12-22
 
 ### Fixed
@@ -3123,6 +3127,7 @@ _Stable release based on [0.1.0-rc.1]._
 
 ## [0.0.0] - 2024-09-12
 
+[14.8.0]: https://github.com/internetguru/laravel-common/compare/v14.7.0...v14.8.0
 [14.8.0-rc.1]: https://github.com/internetguru/laravel-common/compare/v14.7.0...staging
 [14.7.0]: https://github.com/internetguru/laravel-common/compare/v14.6.0...v14.7.0
 [14.7.0-rc.1]: https://github.com/internetguru/laravel-common/compare/v14.6.0...staging
