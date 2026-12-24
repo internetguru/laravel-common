@@ -43,6 +43,7 @@ Shared foundation of every Internet Guru application: Blade components, input sa
   - Limit a page or value more strictly with a named budget in `ig-common.throttle.budgets`: its `routes`, `Throttle::exceeded('name')` in code, and its own `mode` to enforce before the global budgets do.
   - Let staff past one with `Throttle::exemptUsing()` at boot, and list webhooks in `ig-common.throttle.except`.
   - Never re-enable an application `throttle:web` limiter.
+- **Security headers:** `SecurityHeaders` sets `X-Content-Type-Options`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy` and HSTS (HTTPS only) on every web response, configurable under `ig-common.security_headers` (set a key to null to drop that header, e.g. `x_frame_options` for an app embedded in a third-party iframe). It does not set a Content-Security-Policy; add one per application. Don't add an application security-headers middleware on top.
 - **Logging:** `LogRequest` logs every non-GET request at debug when `IG_LOG_REQUESTS=true`, and is off by default.
   - Log what happened as an audit line instead (`Log::info('Order paid', ['order' => $order->id])`), with ids rather than names, e-mails or input, since `JsonDailyLogger` adds only the user id, a session hash, IP, method, path, host, branch and commit.
   - `JsonDailyLogger` masks only secret URL query parameters (`key`, `*_key`, `*token`, `*secret`, `*password`, `*signature`, `code`, `pin`) in messages and exception messages, so never put other secrets into a log message.

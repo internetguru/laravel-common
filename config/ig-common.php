@@ -59,6 +59,16 @@ return [
         'budgets' => [],
     ],
 
+    // Baseline response security headers, set on every web response. Set a value to null or '' to
+    // drop that header (for example x_frame_options when an app is embedded in a third-party iframe).
+    // HSTS is sent only over HTTPS; keep includeSubDomains off unless every subdomain is served over TLS.
+    'security_headers' => [
+        'x_content_type_options' => env('IG_HEADER_NOSNIFF', 'nosniff'),
+        'x_frame_options' => env('IG_HEADER_FRAME_OPTIONS', 'SAMEORIGIN'),
+        'referrer_policy' => env('IG_HEADER_REFERRER_POLICY', 'strict-origin-when-cross-origin'),
+        'hsts' => env('IG_HEADER_HSTS', 'max-age=31536000'),
+    ],
+
     // Log 'Incoming request' at the debug level for every request except GETs
     // and Livewire refreshes (polls, refreshes on focus). Off by default: the
     // line repeats the web server's access log.
