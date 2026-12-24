@@ -19,6 +19,7 @@ class SecurityHeadersTest extends TestCase
             'x_content_type_options' => 'nosniff',
             'x_frame_options' => 'SAMEORIGIN',
             'referrer_policy' => 'strict-origin-when-cross-origin',
+            'permissions_policy' => 'camera=(), microphone=(), geolocation=()',
             'hsts' => 'max-age=31536000',
         ]]);
     }
@@ -35,6 +36,7 @@ class SecurityHeadersTest extends TestCase
         $this->assertSame('nosniff', $response->headers->get('X-Content-Type-Options'));
         $this->assertSame('SAMEORIGIN', $response->headers->get('X-Frame-Options'));
         $this->assertSame('strict-origin-when-cross-origin', $response->headers->get('Referrer-Policy'));
+        $this->assertSame('camera=(), microphone=(), geolocation=()', $response->headers->get('Permissions-Policy'));
     }
 
     public function test_a_header_set_to_null_is_not_sent()

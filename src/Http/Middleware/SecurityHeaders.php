@@ -13,6 +13,7 @@ class SecurityHeaders
         'X-Content-Type-Options' => 'x_content_type_options',
         'X-Frame-Options' => 'x_frame_options',
         'Referrer-Policy' => 'referrer_policy',
+        'Permissions-Policy' => 'permissions_policy',
     ];
 
     /** @return SymfonyResponse */

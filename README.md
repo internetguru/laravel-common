@@ -327,9 +327,11 @@ It is off by default: the line carries no request input, so it repeats the web s
 | `X-Content-Type-Options` | `nosniff` | `x_content_type_options` |
 | `X-Frame-Options` | `SAMEORIGIN` | `x_frame_options` |
 | `Referrer-Policy` | `strict-origin-when-cross-origin` | `referrer_policy` |
+| `Permissions-Policy` | `camera=(), microphone=(), geolocation=()` | `permissions_policy` |
 | `Strict-Transport-Security` | `max-age=31536000` (HTTPS only) | `hsts` |
 
-- Values live under `ig-common.security_headers` (env: `IG_HEADER_NOSNIFF`, `IG_HEADER_FRAME_OPTIONS`, `IG_HEADER_REFERRER_POLICY`, `IG_HEADER_HSTS`). Set a value to `null` or `''` to drop that header — for example `x_frame_options` when the app is embedded in a third-party iframe.
+- Values live under `ig-common.security_headers` (env: `IG_HEADER_NOSNIFF`, `IG_HEADER_FRAME_OPTIONS`, `IG_HEADER_REFERRER_POLICY`, `IG_HEADER_PERMISSIONS_POLICY`, `IG_HEADER_HSTS`). Set a value to `null` or `''` to drop that header — for example `x_frame_options` when the app is embedded in a third-party iframe.
+- `Permissions-Policy` denies the camera, microphone and geolocation by default. An app that uses one of them allows it instead of dropping the header — app-wide via `IG_HEADER_PERMISSIONS_POLICY` (for example `camera=(self), microphone=(), geolocation=()`), or on just the routes that need it by setting the header there (the middleware is set-if-absent, so it leaves a route's own value alone).
 - HSTS is sent only over HTTPS. The default omits `includeSubDomains`, since it is cached for the full `max-age` and would force every sibling subdomain onto HTTPS; add it only where every subdomain is served over TLS.
 - A Content-Security-Policy is deliberately not set here; add one per application (report-only first), as its directives depend on the app's inline scripts.
 
