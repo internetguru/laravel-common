@@ -59,13 +59,17 @@ return [
         'budgets' => [],
     ],
 
-    // Baseline response security headers, set on every web response. Set a value to null or '' to
-    // drop that header (for example x_frame_options when an app is embedded in a third-party iframe).
-    // HSTS is sent only over HTTPS; keep includeSubDomains off unless every subdomain is served over TLS.
+    // Baseline response security headers, set on every web response as defaults (never overriding a
+    // value a route or proxy already set). Set a value to null or '' to drop that header (for example
+    // x_frame_options when an app is embedded in a third-party iframe). permissions_policy denies the
+    // camera, microphone and geolocation by default; an app that uses one allows it, app-wide here or
+    // per route, with for example camera=(self). HSTS is sent only over HTTPS; keep includeSubDomains
+    // off unless every subdomain is served over TLS.
     'security_headers' => [
         'x_content_type_options' => env('IG_HEADER_NOSNIFF', 'nosniff'),
         'x_frame_options' => env('IG_HEADER_FRAME_OPTIONS', 'SAMEORIGIN'),
         'referrer_policy' => env('IG_HEADER_REFERRER_POLICY', 'strict-origin-when-cross-origin'),
+        'permissions_policy' => env('IG_HEADER_PERMISSIONS_POLICY', 'camera=(), microphone=(), geolocation=()'),
         'hsts' => env('IG_HEADER_HSTS', 'max-age=31536000'),
     ],
 
