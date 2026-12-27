@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- The demo/mail bar is now localhost-aware: on a local instance it shows a blue info notice when mail is captured ("Running on localhost…") and a warning when mail would be delivered to real addresses. Capturing on a non-demo, non-local host still warns.
+
 ## [14.11.1] - 2026-12-26
 
 ### Changed

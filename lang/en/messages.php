@@ -5,6 +5,7 @@ return [
     'inbox' => 'Inbox',
     'duplicate_submission' => 'Please wait between form resubmissions.',
     'demo.warning' => '**Demo mode**: All data is for illustration only and may be changed or reset at any time.',
+    'mail.local' => 'Running on localhost.',
     'mail.captured' => 'E-mails are [captured here](:url) and not delivered.',
     'mail.delivered' => 'E-mails are delivered to real addresses.',
 
