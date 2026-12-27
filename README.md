@@ -622,6 +622,8 @@ Available methods:
 | `parseUrlPath($homeRoute, $skipFirst)` | Parses the current URL path into breadcrumb segments with translations. |
 | `createTitle($separator, $homeRoute)` | Generates a page title from breadcrumb segments (reversed, separated). |
 | `getEmailClientLink()` | Returns a link to the Mailpit inbox when using Mailpit mailer. |
+| `isMailCaptured()` | Whether outgoing mail is caught by Mailpit instead of delivered. |
+| `mailpitInboxUrl()` | The Mailpit inbox URL for this instance, or `null` when mail is not captured. |
 | `verifyRequestSignature(Request $request)` | Verifies HMAC-SHA256 request signature (`X-Signature` + `X-Timestamp` headers). |
 
 For full implementation details, see the [Helpers](src/Support/Helpers.php) class.
@@ -1333,11 +1335,13 @@ Styles come from `ig::common/label`. Labels, card badges and tag cloud chips are
 
 ### Demo Info Blade Component
 
-> Renders a demo mode warning banner informing users that displayed information is illustrative and may reset.
+> Renders the demo/mail notice bar above the header. On a demo (`APP_DEMO`) it warns that the data is illustrative and may reset. It also reflects mail delivery: when Mailpit catches outgoing mail (`MAIL_HOST=mailpit`) it adds that mail is captured, with the word "captured" linking to the inbox (`Helpers::mailpitInboxUrl()`). The bar is info only when a demo catches its mail, and a warning on any mismatch — a demo that still sends real mail, or a live site that silently catches it. It renders nothing on a live site that delivers mail.
 
 ```html
 <x-ig::demo-info />
 ```
+
+Place it unconditionally; it decides on its own what, if anything, to show. Wrapping it in `@if (config('app.demo'))` suppresses the mail-only warning on non-demo instances.
 
 ### Read-Only Mode Info Blade Component
 

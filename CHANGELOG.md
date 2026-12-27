@@ -6,6 +6,14 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `Helpers::isMailCaptured()` and `Helpers::mailpitInboxUrl()` report whether outgoing mail is caught by Mailpit and give the inbox URL.
+
+### Changed
+
+- `<x-ig::demo-info>` also reports when Mailpit catches outgoing mail, linking the word "captured" to the inbox, and turns into a warning when that disagrees with the demo flag. It now shows on non-demo instances that capture mail. Adds `messages.mail.captured` and `messages.mail.delivered`.
+
 ## [14.10.0] - 2026-12-24
 
 _Stable release based on [14.10.0-rc.1]._
