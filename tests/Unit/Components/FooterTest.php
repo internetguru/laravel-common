@@ -2,6 +2,7 @@
 
 namespace Tests\Unit\Components;
 
+use Illuminate\Support\Facades\Route;
 use InternetGuru\LaravelCommon\Testing\CommonTests;
 use InternetGuru\LaravelCommon\View\Components\Footer;
 use InternetGuru\LaravelRecaptchaV3\RecaptchaV3;
@@ -191,7 +192,7 @@ class FooterTest extends TestCase
 
         $this->assertStringContainsString('data-testid="recaptcha-notice"', $html);
         $this->assertStringContainsString('reCAPTCHA protects this site', $html);
-        $this->assertCount(1, CommonTests::fromHtml($html)->query(CommonTests::VISIBLE_RECAPTCHA_NOTICE), 'The reCAPTCHA notice is present but hidden.');
+        $this->assertCount(1, CommonTests::fromHtml($html)->query(CommonTests::visible('recaptcha-notice')), 'The reCAPTCHA notice is present but hidden.');
     }
 
     public function test_recaptcha_notice_is_absent_when_recaptcha_is_inactive()
@@ -212,7 +213,27 @@ class FooterTest extends TestCase
 
         $this->assertStringContainsString('data-testid="recaptcha-notice"', $html);
         $this->assertStringContainsString(__('recaptchav3::messages.notice'), $html);
-        $this->assertCount(1, CommonTests::fromHtml($html)->query(CommonTests::VISIBLE_RECAPTCHA_NOTICE), 'The reCAPTCHA notice is present but hidden.');
+        $this->assertCount(1, CommonTests::fromHtml($html)->query(CommonTests::visible('recaptcha-notice')), 'The reCAPTCHA notice is present but hidden.');
+    }
+
+    public function test_privacy_link_is_shown_and_visible_when_the_privacy_page_is_enabled()
+    {
+        config(['ig-common.privacy.enabled' => true]);
+        Route::get('/privacy', fn () => '')->name('privacy');
+
+        $html = (string) $this->blade('<x-ig::footer />');
+
+        $this->assertStringContainsString('data-testid="footer-privacy"', $html);
+        $this->assertStringContainsString(__('ig-common::privacy.title'), $html);
+        $this->assertCount(1, CommonTests::fromHtml($html)->query(CommonTests::visible('footer-privacy')), 'The privacy link is present but hidden.');
+    }
+
+    public function test_privacy_link_is_absent_when_the_privacy_page_is_disabled()
+    {
+        config(['ig-common.privacy.enabled' => false]);
+
+        $this->blade('<x-ig::footer />')
+            ->assertDontSee('data-testid="footer-privacy"', false);
     }
 
     public function test_feedback_forms_are_omitted_without_the_feedback_package()

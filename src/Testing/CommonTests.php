@@ -20,8 +20,9 @@ class CommonTests
      * @param  list<string>  $languages  the languages the switch offers
      * @param  string|null  $subpage  a page one breadcrumb level below the homepage
      * @param  bool  $breadcrumb  false for a site designed without a breadcrumb
+     * @param  bool  $privacy  true when the application enables the /privacy page and footer link
      */
-    public static function register(array $languages = ['en', 'cs'], bool $demo = false, ?string $subpage = '/login', bool $breadcrumb = true): void
+    public static function register(array $languages = ['en', 'cs'], bool $demo = false, ?string $subpage = '/login', bool $breadcrumb = true, bool $privacy = false): void
     {
         describe('laravel-common layout', function () {
             it('renders the header, main and footer with the required meta tags', function () {
@@ -53,9 +54,20 @@ class CommonTests
 
                 expect($page->query('//*[@data-testid="recaptcha-notice"]'))->toHaveCount(1)
                     ->and($page->text('//*[@data-testid="recaptcha-notice"]'))->toContain('__recaptcha_notice__')
-                    ->and($page->query(CommonTests::VISIBLE_RECAPTCHA_NOTICE))->toHaveCount(1);
+                    ->and($page->query(CommonTests::visible('recaptcha-notice')))->toHaveCount(1);
             });
         });
+
+        if ($privacy) {
+            describe('laravel-common privacy link', function () {
+                it('shows a visible privacy link in the footer', function () {
+                    $page = CommonTests::page($this->get('/')->assertOk());
+
+                    expect($page->query('//*[@data-testid="footer-privacy"]'))->toHaveCount(1)
+                        ->and($page->query(CommonTests::visible('footer-privacy')))->toHaveCount(1);
+                });
+            });
+        }
 
         if ($breadcrumb) {
             describe('laravel-common breadcrumb', function () use ($subpage) {
@@ -169,8 +181,19 @@ class CommonTests
 
     public const BREADCRUMB_ITEMS = '//*[@data-testid="breadcrumb"]//li[contains(@class, "breadcrumb-item")]';
 
-    // Visible = present and not hidden; static HTML has no computed styles, so this catches only @hidden, d-none/visually-hidden/invisible and inline display:none/visibility:hidden
-    public const VISIBLE_RECAPTCHA_NOTICE = '//*[@data-testid="recaptcha-notice"][not(ancestor-or-self::*[@hidden or contains(concat(" ", normalize-space(@class), " "), " d-none ") or contains(concat(" ", normalize-space(@class), " "), " visually-hidden ") or contains(concat(" ", normalize-space(@class), " "), " invisible ") or contains(translate(normalize-space(@style), " ", ""), "display:none") or contains(translate(normalize-space(@style), " ", ""), "visibility:hidden")])]';
+    // Matches the element only when neither it nor an ancestor is hidden; static HTML has no computed styles, so this catches only @hidden, d-none/visually-hidden/invisible and inline display:none/visibility:hidden
+    public static function visible(string $testid): string
+    {
+        return sprintf(
+            '//*[@data-testid="%s"][not(ancestor-or-self::*[@hidden'
+            . ' or contains(concat(" ", normalize-space(@class), " "), " d-none ")'
+            . ' or contains(concat(" ", normalize-space(@class), " "), " visually-hidden ")'
+            . ' or contains(concat(" ", normalize-space(@class), " "), " invisible ")'
+            . ' or contains(translate(normalize-space(@style), " ", ""), "display:none")'
+            . ' or contains(translate(normalize-space(@style), " ", ""), "visibility:hidden")])]',
+            $testid
+        );
+    }
 
     public static function page(TestResponse $response): self
     {
