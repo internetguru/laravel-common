@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- The demo bar's mail-capture notice links the words "captured here" to the inbox, instead of only "captured".
+
 ## [14.11.0] - 2026-12-26
 
 _Stable release based on [14.11.0-rc.1]._
