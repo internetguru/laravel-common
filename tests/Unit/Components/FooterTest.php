@@ -3,6 +3,7 @@
 namespace Tests\Unit\Components;
 
 use InternetGuru\LaravelCommon\View\Components\Footer;
+use InternetGuru\LaravelRecaptchaV3\RecaptchaV3;
 use Tests\TestCase;
 
 class FooterTest extends TestCase
@@ -177,6 +178,24 @@ class FooterTest extends TestCase
         $this->blade('<x-ig::footer :generated="true" />')
             ->assertSee('data-testid="footer-generated"', false)
             ->assertSee('Europe/Prague');
+    }
+
+    public function test_recaptcha_notice_is_shown_when_recaptcha_is_active()
+    {
+        $this->mock(RecaptchaV3::class, function ($mock) {
+            $mock->shouldReceive('notice')->andReturn('reCAPTCHA protects this site');
+        });
+
+        $this->blade('<x-ig::footer />')
+            ->assertSee('data-testid="recaptcha-notice"', false)
+            ->assertSee('reCAPTCHA protects this site', false);
+    }
+
+    public function test_recaptcha_notice_is_absent_when_recaptcha_is_inactive()
+    {
+        // reCAPTCHA is disabled in the testing environment, so notice() is empty
+        $this->blade('<x-ig::footer />')
+            ->assertDontSee('data-testid="recaptcha-notice"', false);
     }
 
     public function test_feedback_forms_are_omitted_without_the_feedback_package()
