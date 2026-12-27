@@ -3,6 +3,7 @@
 namespace Tests\Unit;
 
 use Illuminate\Support\Facades\Log;
+use InternetGuru\LaravelCommon\Support\PrivacyPolicy;
 use Tests\TestCase;
 
 class PrivacyPageTest extends TestCase
@@ -17,6 +18,13 @@ class PrivacyPageTest extends TestCase
         $app['config']->set('mail.from.address', 'from@example.com');
     }
 
+    protected function tearDown(): void
+    {
+        PrivacyPolicy::resolveEmailUsing(null);
+
+        parent::tearDown();
+    }
+
     public function test_privacy_page_renders_the_registered_sections(): void
     {
         config(['ig-common.privacy.email' => 'dpo@example.com']);
@@ -26,6 +34,27 @@ class PrivacyPageTest extends TestCase
             ->assertSee('Privacy Policy')
             ->assertSee('Data we process to run the site')
             ->assertSee('Your rights')
+            ->assertSee('dpo@example.com');
+    }
+
+    public function test_application_resolver_supplies_the_contact_email(): void
+    {
+        config(['ig-common.privacy.email' => 'dpo@example.com']);
+        PrivacyPolicy::resolveEmailUsing(fn () => 'owner@shop.example');
+
+        $this->get('/privacy')
+            ->assertOk()
+            ->assertSee('owner@shop.example')
+            ->assertDontSee('dpo@example.com');
+    }
+
+    public function test_resolver_without_a_value_falls_back_to_the_config_email(): void
+    {
+        config(['ig-common.privacy.email' => 'dpo@example.com']);
+        PrivacyPolicy::resolveEmailUsing(fn () => null);
+
+        $this->get('/privacy')
+            ->assertOk()
             ->assertSee('dpo@example.com');
     }
 

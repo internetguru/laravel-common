@@ -5,13 +5,14 @@ namespace InternetGuru\LaravelCommon\Http\Controllers;
 use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 use InternetGuru\LaravelCommon\Exceptions\ShownHttpException;
+use InternetGuru\LaravelCommon\Support\PrivacyPolicy;
 
 class PrivacyController
 {
     public function __invoke(): View
     {
         [$email, $emailProvided] = $this->requiredValue(
-            config('ig-common.privacy.email'),
+            PrivacyPolicy::email(),
             'ig-common.privacy.email',
             __('ig-common::privacy.missing_email'),
             __('ig-common::privacy.email_unknown'),

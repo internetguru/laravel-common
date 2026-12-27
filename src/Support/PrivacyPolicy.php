@@ -2,6 +2,8 @@
 
 namespace InternetGuru\LaravelCommon\Support;
 
+use Closure;
+
 /**
  * The sections of the shared privacy policy page and their order.
  *
@@ -16,6 +18,9 @@ class PrivacyPolicy
     protected static array $sections = [];
 
     protected static int $nextSeq = 0;
+
+    /** @var (Closure(): ?string)|null */
+    protected static ?Closure $emailResolver = null;
 
     /**
      * Add a section to the privacy page, or replace the one of the same key.
@@ -41,10 +46,39 @@ class PrivacyPolicy
         return array_values(array_map(fn ($section) => $section['view'], $sections));
     }
 
-    /** Forget every section, for tests. */
+    /**
+     * Let the application resolve the contact email at request time, e.g. from the
+     * account that owns the installation rather than a static config value. Called
+     * lazily on each render, so it always reflects the current data.
+     *
+     * @param  (Closure(): ?string)|null  $resolver
+     */
+    public static function resolveEmailUsing(?Closure $resolver): void
+    {
+        static::$emailResolver = $resolver;
+    }
+
+    /**
+     * The privacy contact email: the application resolver if it returns one, otherwise
+     * the `ig-common.privacy.email` config (the deploy-time default). Null when neither
+     * yields a value, so the page can treat it as the required value it is.
+     */
+    public static function email(): ?string
+    {
+        $value = static::$emailResolver !== null ? (static::$emailResolver)() : null;
+
+        if (! is_string($value) || $value === '') {
+            $value = config('ig-common.privacy.email');
+        }
+
+        return is_string($value) && $value !== '' ? $value : null;
+    }
+
+    /** Forget every section and the email resolver, for tests. */
     public static function flush(): void
     {
         static::$sections = [];
         static::$nextSeq = 0;
+        static::$emailResolver = null;
     }
 }
