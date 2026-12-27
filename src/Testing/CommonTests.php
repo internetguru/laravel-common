@@ -52,7 +52,8 @@ class CommonTests
                 $page = CommonTests::page($this->get('/')->assertOk());
 
                 expect($page->query('//*[@data-testid="recaptcha-notice"]'))->toHaveCount(1)
-                    ->and($page->text('//*[@data-testid="recaptcha-notice"]'))->toContain('__recaptcha_notice__');
+                    ->and($page->text('//*[@data-testid="recaptcha-notice"]'))->toContain('__recaptcha_notice__')
+                    ->and($page->query(CommonTests::VISIBLE_RECAPTCHA_NOTICE))->toHaveCount(1);
             });
         });
 
@@ -168,9 +169,17 @@ class CommonTests
 
     public const BREADCRUMB_ITEMS = '//*[@data-testid="breadcrumb"]//li[contains(@class, "breadcrumb-item")]';
 
+    // Visible = present and not hidden; static HTML has no computed styles, so this catches only @hidden, d-none/visually-hidden/invisible and inline display:none/visibility:hidden
+    public const VISIBLE_RECAPTCHA_NOTICE = '//*[@data-testid="recaptcha-notice"][not(ancestor-or-self::*[@hidden or contains(concat(" ", normalize-space(@class), " "), " d-none ") or contains(concat(" ", normalize-space(@class), " "), " visually-hidden ") or contains(concat(" ", normalize-space(@class), " "), " invisible ") or contains(translate(normalize-space(@style), " ", ""), "display:none") or contains(translate(normalize-space(@style), " ", ""), "visibility:hidden")])]';
+
     public static function page(TestResponse $response): self
     {
         return new self((string) $response->getContent());
+    }
+
+    public static function fromHtml(string $html): self
+    {
+        return new self($html);
     }
 
     private DOMXPath $xpath;

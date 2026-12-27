@@ -2,6 +2,7 @@
 
 namespace Tests\Unit\Components;
 
+use InternetGuru\LaravelCommon\Testing\CommonTests;
 use InternetGuru\LaravelCommon\View\Components\Footer;
 use InternetGuru\LaravelRecaptchaV3\RecaptchaV3;
 use Tests\TestCase;
@@ -186,9 +187,11 @@ class FooterTest extends TestCase
             $mock->shouldReceive('notice')->andReturn('reCAPTCHA protects this site');
         });
 
-        $this->blade('<x-ig::footer />')
-            ->assertSee('data-testid="recaptcha-notice"', false)
-            ->assertSee('reCAPTCHA protects this site', false);
+        $html = (string) $this->blade('<x-ig::footer />');
+
+        $this->assertStringContainsString('data-testid="recaptcha-notice"', $html);
+        $this->assertStringContainsString('reCAPTCHA protects this site', $html);
+        $this->assertCount(1, CommonTests::fromHtml($html)->query(CommonTests::VISIBLE_RECAPTCHA_NOTICE), 'The reCAPTCHA notice is present but hidden.');
     }
 
     public function test_recaptcha_notice_is_absent_when_recaptcha_is_inactive()
@@ -205,9 +208,11 @@ class FooterTest extends TestCase
             $mock->shouldReceive('isEnabled')->andReturn(true);
         });
 
-        $this->blade('<x-ig::footer />')
-            ->assertSee('data-testid="recaptcha-notice"', false)
-            ->assertSee(__('recaptchav3::messages.notice'), false);
+        $html = (string) $this->blade('<x-ig::footer />');
+
+        $this->assertStringContainsString('data-testid="recaptcha-notice"', $html);
+        $this->assertStringContainsString(__('recaptchav3::messages.notice'), $html);
+        $this->assertCount(1, CommonTests::fromHtml($html)->query(CommonTests::VISIBLE_RECAPTCHA_NOTICE), 'The reCAPTCHA notice is present but hidden.');
     }
 
     public function test_feedback_forms_are_omitted_without_the_feedback_package()

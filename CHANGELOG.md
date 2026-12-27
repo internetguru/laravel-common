@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- The shared `CommonTests` reCAPTCHA test now also fails when the footer notice is present but hidden (via `d-none`, `visually-hidden`, `invisible`, `hidden` or inline `display:none`/`visibility:hidden`), so applications cannot quietly suppress the Google-required notice.
+
 ## [14.12.0] - 2026-12-27
 
 _Stable release based on [14.12.0-rc.1]._
