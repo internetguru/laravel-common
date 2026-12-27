@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- The shared `CommonTests` reCAPTCHA test now also fails when the footer notice is present but hidden (via `d-none`, `visually-hidden`, `invisible`, `hidden` or inline `display:none`/`visibility:hidden`), so applications cannot quietly suppress the Google-required notice.
+- The shared `CommonTests` suite now asserts, for every application by default, that the footer privacy link is present and not hidden. An application that does not expose a public `/privacy` page opts out with `CommonTests::register(privacy: false)`.
+
 ## [14.12.0] - 2026-12-27
 
 _Stable release based on [14.12.0-rc.1]._
@@ -3182,6 +3189,7 @@ _Stable release based on [0.1.0-rc.1]._
 
 ## [0.0.0] - 2024-09-12
 
+[Unreleased]: https://github.com/internetguru/laravel-common/compare/staging...dev
 [14.12.0]: https://github.com/internetguru/laravel-common/compare/v14.11.1...v14.12.0
 [14.12.0-rc.1]: https://github.com/internetguru/laravel-common/compare/v14.11.1...staging
 [14.11.1]: https://github.com/internetguru/laravel-common/compare/v14.11.0...v14.11.1

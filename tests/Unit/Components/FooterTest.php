@@ -2,6 +2,8 @@
 
 namespace Tests\Unit\Components;
 
+use Illuminate\Support\Facades\Route;
+use InternetGuru\LaravelCommon\Testing\CommonTests;
 use InternetGuru\LaravelCommon\View\Components\Footer;
 use InternetGuru\LaravelRecaptchaV3\RecaptchaV3;
 use Tests\TestCase;
@@ -186,9 +188,11 @@ class FooterTest extends TestCase
             $mock->shouldReceive('notice')->andReturn('reCAPTCHA protects this site');
         });
 
-        $this->blade('<x-ig::footer />')
-            ->assertSee('data-testid="recaptcha-notice"', false)
-            ->assertSee('reCAPTCHA protects this site', false);
+        $html = (string) $this->blade('<x-ig::footer />');
+
+        $this->assertStringContainsString('data-testid="recaptcha-notice"', $html);
+        $this->assertStringContainsString('reCAPTCHA protects this site', $html);
+        $this->assertCount(1, CommonTests::fromHtml($html)->query(CommonTests::visible('recaptcha-notice')), 'The reCAPTCHA notice is present but hidden.');
     }
 
     public function test_recaptcha_notice_is_absent_when_recaptcha_is_inactive()
@@ -196,6 +200,40 @@ class FooterTest extends TestCase
         // reCAPTCHA is disabled in the testing environment, so notice() is empty
         $this->blade('<x-ig::footer />')
             ->assertDontSee('data-testid="recaptcha-notice"', false);
+    }
+
+    public function test_the_real_recaptcha_notice_text_is_visible_in_the_footer_when_enabled()
+    {
+        // Run the real notice(); only isEnabled() is forced, as it is always false in the console
+        $this->partialMock(RecaptchaV3::class, function ($mock) {
+            $mock->shouldReceive('isEnabled')->andReturn(true);
+        });
+
+        $html = (string) $this->blade('<x-ig::footer />');
+
+        $this->assertStringContainsString('data-testid="recaptcha-notice"', $html);
+        $this->assertStringContainsString(__('recaptchav3::messages.notice'), $html);
+        $this->assertCount(1, CommonTests::fromHtml($html)->query(CommonTests::visible('recaptcha-notice')), 'The reCAPTCHA notice is present but hidden.');
+    }
+
+    public function test_privacy_link_is_shown_and_visible_when_the_privacy_page_is_enabled()
+    {
+        config(['ig-common.privacy.enabled' => true]);
+        Route::get('/privacy', fn () => '')->name('privacy');
+
+        $html = (string) $this->blade('<x-ig::footer />');
+
+        $this->assertStringContainsString('data-testid="footer-privacy"', $html);
+        $this->assertStringContainsString(__('ig-common::privacy.title'), $html);
+        $this->assertCount(1, CommonTests::fromHtml($html)->query(CommonTests::visible('footer-privacy')), 'The privacy link is present but hidden.');
+    }
+
+    public function test_privacy_link_is_absent_when_the_privacy_page_is_disabled()
+    {
+        config(['ig-common.privacy.enabled' => false]);
+
+        $this->blade('<x-ig::footer />')
+            ->assertDontSee('data-testid="footer-privacy"', false);
     }
 
     public function test_feedback_forms_are_omitted_without_the_feedback_package()
