@@ -46,6 +46,9 @@
             @if ($share)
                 <li class="list-inline-item"><x-ig::share-page /></li>
             @endif
+            @if (config('ig-common.privacy.enabled'))
+                <li class="list-inline-item"><a class="link-ico" href="{{ route('privacy') }}" data-testid="footer-privacy"><x-ig::icon name="fa-regular fa-fw fa-file-lines" />@lang('ig-common::privacy.title')</a></li>
+            @endif
             {{-- Resolved at runtime: the ig-feedback components only exist when the optional package is installed --}}
             @if ($hasFeedback)
                 @if ($complaintsEmail)

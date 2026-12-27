@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- A composable `/privacy` page: enable it with `IG_PRIVACY_PAGE` and set the contact e-mail with `IG_PRIVACY_EMAIL`. Packages and the application add their own sections through `Support\PrivacyPolicy::register()`; the footer shows a privacy link when the page is enabled. The package contributes the generic baseline (intro, the data it processes, sharing, security, rights, changes, contact). A missing contact e-mail fails the page in debug and falls back to the mail From address with a warning in production.
+
 ### Changed
 
 - The demo/mail bar is now localhost-aware: on a local instance it shows a blue info notice when mail is captured ("Running on localhost…") and a warning when mail would be delivered to real addresses. Capturing on a non-demo, non-local host still warns.
