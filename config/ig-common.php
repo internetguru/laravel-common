@@ -119,6 +119,16 @@ return [
     // Days SetAppLocale keeps a language chosen with ?lang= in a cookie, 0 turns it off
     'locale_cookie_days' => (int) env('IG_LOCALE_COOKIE_DAYS', 30),
 
+    // The shared /privacy page. Off by default: an application opts in, and only then are the
+    // route and the footer link registered. 'email' is a required variable interpolated into the
+    // default policy text (the contact for data requests); left unset it fails the page on debug
+    // and falls back to mail.from.address with a warning in production. Packages and the
+    // application add their own sections through Support\PrivacyPolicy::register().
+    'privacy' => [
+        'enabled' => env('IG_PRIVACY_PAGE', false),
+        'email' => env('IG_PRIVACY_EMAIL'),
+    ],
+
     // Languages served on a domain of their own, for the SetAppLocale middleware:
     // LANG_DOMAINS=cs:example.cz,da:example.dk
     'lang_domains' => collect(explode(',', (string) env('LANG_DOMAINS', '')))

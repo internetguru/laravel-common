@@ -6,6 +6,7 @@ use DOMDocument;
 use DOMNodeList;
 use DOMXPath;
 use Illuminate\Testing\TestResponse;
+use InternetGuru\LaravelRecaptchaV3\RecaptchaV3;
 use InvalidArgumentException;
 
 /**
@@ -36,6 +37,22 @@ class CommonTests
                     ->and($page->attribute('//meta[@name="csrf-token" or @name="csrf_token"]', 'content'))->not->toBe('')
                     ->and($page->query('//h1'))->toHaveCount(1)
                     ->and($page->query('//*[contains(@class, "messages-wrapper")]')->length)->toBeGreaterThanOrEqual(1);
+            });
+        });
+
+        describe('laravel-common reCAPTCHA notice', function () {
+            it('shows the reCAPTCHA notice in the footer while reCAPTCHA is active', function () {
+                // reCAPTCHA is off in testing, so force notice() to return the Google sentence
+                $this->mock(RecaptchaV3::class, function ($mock) {
+                    $mock->shouldReceive('notice')->andReturn('__recaptcha_notice__');
+                    $mock->shouldReceive('isEnabled')->andReturn(false);
+                    $mock->shouldIgnoreMissing();
+                });
+
+                $page = CommonTests::page($this->get('/')->assertOk());
+
+                expect($page->query('//*[@data-testid="recaptcha-notice"]'))->toHaveCount(1)
+                    ->and($page->text('//*[@data-testid="recaptcha-notice"]'))->toContain('__recaptcha_notice__');
             });
         });
 

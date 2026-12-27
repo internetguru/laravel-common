@@ -23,5 +23,6 @@ return [
     'image-check.index' => 'Billedkontrol|Billeder',
     'toasts' => 'Toasts',
     'toasts.index' => 'Toasts|Toasts',
+    'privacy' => 'Fortrolighedspolitik',
 
 ];

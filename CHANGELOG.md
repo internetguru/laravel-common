@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- A composable `/privacy` page: enable it with `IG_PRIVACY_PAGE` and set the contact e-mail with `IG_PRIVACY_EMAIL`. Packages and the application add their own sections through `Support\PrivacyPolicy::register()`; the footer shows a privacy link when the page is enabled. The package contributes the generic baseline (intro, the data it processes, sharing, security, rights, changes, contact). A missing contact email fails the page in debug (like a missing translation) and, in production, logs a warning and shows a localized placeholder instead of silently substituting an address. An application can supply the contact e-mail at request time with `Support\PrivacyPolicy::resolveEmailUsing()` (e.g. from the account that owns the installation), falling back to `IG_PRIVACY_EMAIL`.
+- The footer renders the reCAPTCHA notice automatically wherever reCAPTCHA is active, so applications no longer place `@recaptchaNotice` themselves.
+
+### Changed
+
+- The demo/mail bar is now localhost-aware: on a local instance it shows a blue info notice when mail is captured ("Running on localhost…") and a warning when mail would be delivered to real addresses. Capturing on a non-demo, non-local host still warns.
+
 ## [14.11.1] - 2026-12-26
 
 ### Changed
@@ -3167,6 +3178,7 @@ _Stable release based on [0.1.0-rc.1]._
 
 ## [0.0.0] - 2024-09-12
 
+[Unreleased]: https://github.com/internetguru/laravel-common/compare/staging...dev
 [14.11.1]: https://github.com/internetguru/laravel-common/compare/v14.11.0...v14.11.1
 [14.11.0]: https://github.com/internetguru/laravel-common/compare/v14.10.0...v14.11.0
 [14.11.0-rc.1]: https://github.com/internetguru/laravel-common/compare/v14.10.0...staging

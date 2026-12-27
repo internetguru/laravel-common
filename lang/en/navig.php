@@ -23,5 +23,6 @@ return [
     'image-check.index' => 'Image Check|Images',
     'toasts' => 'Toasts',
     'toasts.index' => 'Toasts|Toasts',
+    'privacy' => 'Privacy Policy',
 
 ];
