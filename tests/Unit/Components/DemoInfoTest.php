@@ -31,7 +31,7 @@ class DemoInfoTest extends TestCase
         $html = $this->blade('<x-ig::demo-info />');
         $html->assertSee('alert-info', false);
         $html->assertDontSee('alert-warning', false);
-        $html->assertSee('>captured</a>', false);
+        $html->assertSee('>captured here</a>', false);
         $html->assertSee('localhost:8025', false);
     }
 
@@ -55,6 +55,6 @@ class DemoInfoTest extends TestCase
 
         $html = $this->blade('<x-ig::demo-info />');
         $html->assertSee('alert-warning', false);
-        $html->assertSee('>captured</a>', false);
+        $html->assertSee('>captured here</a>', false);
     }
 }
