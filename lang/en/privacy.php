@@ -7,6 +7,8 @@ return [
 
     // Shown only while APP_DEBUG is on, when the required contact e-mail is not configured.
     'missing_email' => 'The privacy page is not configured: set ig-common.privacy.email (IG_PRIVACY_EMAIL).',
+    // Shown in production in place of the contact email when it is not configured.
+    'email_unknown' => '(contact email not provided)',
 
     'intro.body' => 'We respect your privacy and are committed to protecting your personal data. This policy explains what we collect, why, and the rights you have.',
 

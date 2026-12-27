@@ -7,6 +7,8 @@ return [
 
     // Vises kun, når APP_DEBUG er slået til, og den påkrævede kontakt-e-mail ikke er konfigureret.
     'missing_email' => 'Fortrolighedssiden er ikke konfigureret: angiv ig-common.privacy.email (IG_PRIVACY_EMAIL).',
+    // Vises i produktion i stedet for kontakt-e-mailen, når den ikke er konfigureret.
+    'email_unknown' => '(kontakt-e-mail ikke angivet)',
 
     'intro.body' => 'Vi respekterer dit privatliv og er forpligtet til at beskytte dine personoplysninger. Denne politik forklarer, hvad vi indsamler, hvorfor, og hvilke rettigheder du har.',
 

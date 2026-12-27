@@ -10,33 +10,40 @@ class PrivacyController
 {
     public function __invoke(): View
     {
+        [$email, $emailProvided] = $this->requiredValue(
+            config('ig-common.privacy.email'),
+            'ig-common.privacy.email',
+            __('ig-common::privacy.missing_email'),
+            __('ig-common::privacy.email_unknown'),
+        );
+
         return view('ig-common::layouts.base', [
             'view' => 'privacy.index',
             'title' => __('ig-common::privacy.title'),
             'description' => __('ig-common::privacy.lead'),
-            'props' => ['email' => $this->contactEmail()],
+            'props' => ['email' => $email, 'emailProvided' => $emailProvided],
         ]);
     }
 
     /**
-     * The contact e-mail interpolated into the default policy text. It is a required
-     * variable: missing on debug it fails the page, otherwise it falls back to the
-     * application's From address and logs a warning, so a live page is never without one.
+     * Resolve a value the policy text requires. Missing, it fails the page on debug like a
+     * missing translation; in production it logs a warning and returns a visible placeholder,
+     * so a live page shows an honest "not provided" rather than silently substituting a wrong value.
+     *
+     * @return array{0: string, 1: bool} the value or its placeholder, and whether it was set
      */
-    private function contactEmail(): string
+    private function requiredValue(mixed $value, string $key, string $missingMessage, string $placeholder): array
     {
-        $email = config('ig-common.privacy.email');
-        if (is_string($email) && $email !== '') {
-            return $email;
+        if (is_string($value) && $value !== '') {
+            return [$value, true];
         }
 
         if (config('app.debug')) {
-            throw new ShownHttpException(500, __('ig-common::privacy.missing_email'));
+            throw new ShownHttpException(500, $missingMessage);
         }
 
-        $fallback = (string) config('mail.from.address');
-        Log::warning('Privacy page: ig-common.privacy.email is not set; falling back to mail.from.address');
+        Log::warning("Privacy page: required value {$key} is not set; showing a placeholder");
 
-        return $fallback;
+        return [$placeholder, false];
     }
 }

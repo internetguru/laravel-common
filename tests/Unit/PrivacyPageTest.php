@@ -36,7 +36,7 @@ class PrivacyPageTest extends TestCase
         $this->get('/privacy')->assertStatus(500);
     }
 
-    public function test_missing_contact_email_falls_back_with_a_warning_in_production(): void
+    public function test_missing_contact_email_shows_a_placeholder_with_a_warning_in_production(): void
     {
         config(['app.debug' => false, 'ig-common.privacy.email' => null]);
 
@@ -44,6 +44,8 @@ class PrivacyPageTest extends TestCase
 
         $this->get('/privacy')
             ->assertOk()
-            ->assertSee('from@example.com');
+            ->assertSee('(contact email not provided)')
+            ->assertDontSee('from@example.com')
+            ->assertDontSee('mailto:', false);
     }
 }

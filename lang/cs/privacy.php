@@ -7,6 +7,8 @@ return [
 
     // Zobrazí se jen při zapnutém APP_DEBUG, když není nastaven povinný kontaktní e-mail.
     'missing_email' => 'Stránka zásad není nastavena: nastavte ig-common.privacy.email (IG_PRIVACY_EMAIL).',
+    // Zobrazí se v produkci místo kontaktního e-mailu, pokud není nastaven.
+    'email_unknown' => '(kontaktní e-mail není uveden)',
 
     'intro.body' => 'Respektujeme vaše soukromí a zavazujeme se chránit vaše osobní údaje. Tyto zásady vysvětlují, co shromažďujeme, proč a jaká máte práva.',
 

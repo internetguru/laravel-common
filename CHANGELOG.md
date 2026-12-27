@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Added
 
-- A composable `/privacy` page: enable it with `IG_PRIVACY_PAGE` and set the contact e-mail with `IG_PRIVACY_EMAIL`. Packages and the application add their own sections through `Support\PrivacyPolicy::register()`; the footer shows a privacy link when the page is enabled. The package contributes the generic baseline (intro, the data it processes, sharing, security, rights, changes, contact). A missing contact e-mail fails the page in debug and falls back to the mail From address with a warning in production.
+- A composable `/privacy` page: enable it with `IG_PRIVACY_PAGE` and set the contact e-mail with `IG_PRIVACY_EMAIL`. Packages and the application add their own sections through `Support\PrivacyPolicy::register()`; the footer shows a privacy link when the page is enabled. The package contributes the generic baseline (intro, the data it processes, sharing, security, rights, changes, contact). A missing contact email fails the page in debug (like a missing translation) and, in production, logs a warning and shows a localized placeholder instead of silently substituting an address.
 - The footer renders the reCAPTCHA notice automatically wherever reCAPTCHA is active, so applications no longer place `@recaptchaNotice` themselves.
 
 ### Changed
