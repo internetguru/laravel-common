@@ -1,0 +1,60 @@
+<?php
+
+namespace Tests\Unit\Components;
+
+use Illuminate\Support\Facades\Config;
+use Tests\TestCase;
+
+class DemoInfoTest extends TestCase
+{
+    private function mail(bool $captured): void
+    {
+        Config::set('mail.default', 'smtp');
+        Config::set('mail.mailers.smtp.host', $captured ? 'mailpit' : 'smtp.example.com');
+    }
+
+    public function test_nothing_shows_on_a_live_site_that_delivers_mail()
+    {
+        Config::set('app.demo', false);
+        $this->mail(false);
+
+        $this->blade('<x-ig::demo-info />')->assertDontSee('data-testid="demo-info"', false);
+    }
+
+    public function test_demo_with_captured_mail_is_an_info_notice_linking_to_the_inbox()
+    {
+        Config::set('app.demo', true);
+        Config::set('app.env', 'local');
+        Config::set('app.url', 'http://localhost');
+        $this->mail(true);
+
+        $html = $this->blade('<x-ig::demo-info />');
+        $html->assertSee('alert-info', false);
+        $html->assertDontSee('alert-warning', false);
+        $html->assertSee('>captured</a>', false);
+        $html->assertSee('localhost:8025', false);
+    }
+
+    public function test_a_demo_that_sends_real_mail_warns()
+    {
+        Config::set('app.demo', true);
+        $this->mail(false);
+
+        $html = $this->blade('<x-ig::demo-info />');
+        $html->assertSee('alert-warning', false);
+        $html->assertSee('real addresses', false);
+        $html->assertDontSee('</a>', false);
+    }
+
+    public function test_a_live_site_that_captures_mail_warns_and_links_the_inbox()
+    {
+        Config::set('app.demo', false);
+        Config::set('app.env', 'local');
+        Config::set('app.url', 'http://localhost');
+        $this->mail(true);
+
+        $html = $this->blade('<x-ig::demo-info />');
+        $html->assertSee('alert-warning', false);
+        $html->assertSee('>captured</a>', false);
+    }
+}

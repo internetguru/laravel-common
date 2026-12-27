@@ -161,20 +161,34 @@ class Helpers
         );
     }
 
-    public static function getEmailClientLink(): string
+    /** Whether outgoing mail is caught by Mailpit instead of delivered. */
+    public static function isMailCaptured(): bool
     {
-        if (config('mail.mailers.' . config('mail.default') . '.host') != 'mailpit') {
-            return '';
+        return config('mail.mailers.' . config('mail.default') . '.host') === 'mailpit';
+    }
+
+    /** The Mailpit inbox URL for this instance, or null when mail is not captured. */
+    public static function mailpitInboxUrl(): ?string
+    {
+        if (! self::isMailCaptured()) {
+            return null;
         }
-        // Generate link to Mailpit inbox
-        $link = config('app.url');
-        if (config('app.env') == 'local') {
-            $link = parse_url($link, PHP_URL_SCHEME) . '://' . parse_url($link, PHP_URL_HOST) . ':' . config('ig-common.mailpit_port');
-        } else {
-            $link = preg_replace('/^(https?:\/\/)/', '$1mail.', config('app.url'));
+        $url = (string) config('app.url');
+        if (config('app.env') === 'local') {
+            return parse_url($url, PHP_URL_SCHEME) . '://' . parse_url($url, PHP_URL_HOST) . ':' . config('ig-common.mailpit_port');
         }
 
-        return " <a href=\"$link\">" . __('ig-common::messages.inbox') . '</a>';
+        return (string) preg_replace('/^(https?:\/\/)/', '$1mail.', $url);
+    }
+
+    public static function getEmailClientLink(): string
+    {
+        $url = self::mailpitInboxUrl();
+        if ($url === null) {
+            return '';
+        }
+
+        return " <a href=\"$url\">" . __('ig-common::messages.inbox') . '</a>';
     }
 
     /** Whether a user agent, by default the current request's, belongs to a crawler or a link preview. */
