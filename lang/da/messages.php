@@ -5,7 +5,7 @@ return [
     'inbox' => 'Indbakke',
     'duplicate_submission' => 'Vent venligst lidt mellem gentagne indsendelser af formularen.',
     'demo.warning' => '**Demotilstand**: Alle data er kun til illustration og kan ændres eller nulstilles når som helst.',
-    'mail.captured' => 'E-mails [opfanges](:url) her og leveres ikke.',
+    'mail.captured' => 'E-mails [opfanges her](:url) og leveres ikke.',
     'mail.delivered' => 'E-mails leveres til rigtige adresser.',
 
     'translated' => 'Oversat',
