@@ -5,6 +5,8 @@ return [
     'inbox' => 'Schránka',
     'duplicate_submission' => 'Mezi opakovaným odesláním formuláře prosím chvíli počkejte.',
     'demo.warning' => '**Režim demo**: Všechna data jsou pouze ukázková a mohou se kdykoli změnit nebo obnovit.',
+    'mail.captured' => 'E-maily se zde [zachytávají](:url) a neodesílají.',
+    'mail.delivered' => 'E-maily se odesílají na skutečné adresy.',
 
     'translated' => 'Přeloženo',
     'missing-en' => 'Chybí anglický překlad',
