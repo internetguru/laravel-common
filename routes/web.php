@@ -4,6 +4,7 @@ use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Psr7\Request;
 use Illuminate\Http\Response;
 use Illuminate\View\View;
+use InternetGuru\LaravelCommon\Http\Controllers\PrivacyController;
 use InternetGuru\LaravelCommon\Http\Middleware\ReportImageProblems;
 
 Route::get('/error', function (): View {
@@ -97,6 +98,12 @@ Route::get('/toasts', function (): View {
 Route::get('/image-check/sample.png', function (): Response {
     return response(base64_decode(ReportImageProblems::SAMPLE_PNG), 200, ['Content-Type' => 'image/png']);
 })->name('image-check.sample');
+
+// The shared privacy policy page, only when the application opts in; its sections come from
+// whichever packages are installed (and the application itself) through PrivacyPolicy::register().
+if (config('ig-common.privacy.enabled')) {
+    Route::get('/privacy', PrivacyController::class)->name('privacy');
+}
 
 // Unknown addresses go through the web group, so their 404 page has the session its layout needs
 Route::fallback(function (): never {

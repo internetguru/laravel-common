@@ -41,6 +41,7 @@ use InternetGuru\LaravelCommon\Support\AppManifest;
 use InternetGuru\LaravelCommon\Support\ConfigAppIcons;
 use InternetGuru\LaravelCommon\Support\LabelGroups;
 use InternetGuru\LaravelCommon\Support\PhoneNumber;
+use InternetGuru\LaravelCommon\Support\PrivacyPolicy;
 use InternetGuru\LaravelCommon\Support\Sanitizer;
 use InternetGuru\LaravelCommon\Support\ShareMenu;
 use InternetGuru\LaravelCommon\Support\Uuid32;
@@ -115,6 +116,7 @@ class CommonServiceProvider extends ServiceProvider
         PhoneNumber::pinDefaultRegion();
         $this->registerMiddleware();
         $this->registerRoutes();
+        $this->registerPrivacySections();
         $this->registerViews();
         $this->registerTranslations();
         $this->registerPublishing();
@@ -349,6 +351,20 @@ class CommonServiceProvider extends ServiceProvider
             ->where('locale', AppManifest::LOCALE_PATTERN)
             ->middleware($middleware)
             ->name('ig-common.manifest');
+    }
+
+    // The generic baseline of the privacy page: an intro on top, then the data this package itself
+    // processes and the GDPR boilerplate below, leaving the lower orders for more specific sections
+    // that packages and the application register.
+    private function registerPrivacySections(): void
+    {
+        PrivacyPolicy::register('intro', 'ig-common::privacy.sections.intro', 0);
+        PrivacyPolicy::register('data', 'ig-common::privacy.sections.data', 60);
+        PrivacyPolicy::register('sharing', 'ig-common::privacy.sections.sharing', 70);
+        PrivacyPolicy::register('security', 'ig-common::privacy.sections.security', 72);
+        PrivacyPolicy::register('rights', 'ig-common::privacy.sections.rights', 80);
+        PrivacyPolicy::register('changes', 'ig-common::privacy.sections.changes', 90);
+        PrivacyPolicy::register('contact', 'ig-common::privacy.sections.contact', 100);
     }
 
     private function registerViews(): void

@@ -23,5 +23,6 @@ return [
     'image-check.index' => 'Kontrola obrázků|Obrázky',
     'toasts' => 'Notifikace',
     'toasts.index' => 'Notifikace|Notifikace',
+    'privacy' => 'Zásady ochrany osobních údajů',
 
 ];
