@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ### Changed
 
 - The shared `CommonTests` reCAPTCHA test now also fails when the footer notice is present but hidden (via `d-none`, `visually-hidden`, `invisible`, `hidden` or inline `display:none`/`visibility:hidden`), so applications cannot quietly suppress the Google-required notice.
-- `CommonTests::register()` takes a `privacy` flag: pass `privacy: true` when the application enables the `/privacy` page to also assert the footer privacy link is present and not hidden.
+- The shared `CommonTests` suite now asserts, for every application by default, that the footer privacy link is present and not hidden. An application that does not expose a public `/privacy` page opts out with `CommonTests::register(privacy: false)`.
 
 ## [14.12.0] - 2026-12-27
 

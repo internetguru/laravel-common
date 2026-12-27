@@ -20,9 +20,9 @@ class CommonTests
      * @param  list<string>  $languages  the languages the switch offers
      * @param  string|null  $subpage  a page one breadcrumb level below the homepage
      * @param  bool  $breadcrumb  false for a site designed without a breadcrumb
-     * @param  bool  $privacy  true when the application enables the /privacy page and footer link
+     * @param  bool  $privacy  false only for an application that does not expose a public /privacy page
      */
-    public static function register(array $languages = ['en', 'cs'], bool $demo = false, ?string $subpage = '/login', bool $breadcrumb = true, bool $privacy = false): void
+    public static function register(array $languages = ['en', 'cs'], bool $demo = false, ?string $subpage = '/login', bool $breadcrumb = true, bool $privacy = true): void
     {
         describe('laravel-common layout', function () {
             it('renders the header, main and footer with the required meta tags', function () {
