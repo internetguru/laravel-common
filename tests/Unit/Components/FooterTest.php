@@ -198,6 +198,18 @@ class FooterTest extends TestCase
             ->assertDontSee('data-testid="recaptcha-notice"', false);
     }
 
+    public function test_the_real_recaptcha_notice_text_is_visible_in_the_footer_when_enabled()
+    {
+        // Run the real notice(); only isEnabled() is forced, as it is always false in the console
+        $this->partialMock(RecaptchaV3::class, function ($mock) {
+            $mock->shouldReceive('isEnabled')->andReturn(true);
+        });
+
+        $this->blade('<x-ig::footer />')
+            ->assertSee('data-testid="recaptcha-notice"', false)
+            ->assertSee(__('recaptchav3::messages.notice'), false);
+    }
+
     public function test_feedback_forms_are_omitted_without_the_feedback_package()
     {
         $html = $this->blade('<x-ig::footer :complaints-email="$email" />', ['email' => 'complaints@example.com']);
