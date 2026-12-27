@@ -136,6 +136,7 @@ They are HTTP tests and run with the application's `TestCase`.
 | `demo` | `false` | Expect the demo banner. |
 | `subpage` | `'/login'` | A page one breadcrumb level below the homepage; `null` skips the check. |
 | `breadcrumb` | `true` | `false` skips the breadcrumb tests, for a site designed without one. |
+| `privacy` | `true` | Asserts a visible footer privacy link; pass `false` for an application with no public `/privacy` page. |
 
 | Group | What is tested |
 | --- | --- |
