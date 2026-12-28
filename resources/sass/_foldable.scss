@@ -64,4 +64,12 @@
     &[open] summary::after {
         transform: rotate(45deg);
     }
+
+    // Open at once, without the slide or the icon turn, for a reduced-motion preference.
+    @media (prefers-reduced-motion: reduce) {
+        &::details-content,
+        summary::after {
+            transition: none;
+        }
+    }
 }
