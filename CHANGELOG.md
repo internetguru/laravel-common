@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- The shared `/privacy` page is now on by default. Because almost any site processes personal data and must publish a policy, the route and footer link are registered unless an application opts out with `IG_PRIVACY_PAGE=false` (previously it was off until opted in). This matches the `CommonTests` default, which already requires the footer privacy link.
+
 ### Added
 
 - A `foldable` Sass partial (`@import 'ig::common/foldable'`): a centered pill that folds a panel of secondary details away under a heading, with an animated open. Reusable across packages and applications; import it wherever a `.foldable` toggle is rendered.

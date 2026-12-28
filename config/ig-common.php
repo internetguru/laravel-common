@@ -119,13 +119,17 @@ return [
     // Days SetAppLocale keeps a language chosen with ?lang= in a cookie, 0 turns it off
     'locale_cookie_days' => (int) env('IG_LOCALE_COOKIE_DAYS', 30),
 
-    // The shared /privacy page. Off by default: an application opts in, and only then are the
-    // route and the footer link registered. 'email' is a required variable interpolated into the
-    // default policy text (the contact for data requests); left unset it fails the page on debug
-    // and falls back to mail.from.address with a warning in production. Packages and the
-    // application add their own sections through Support\PrivacyPolicy::register().
+    // The shared /privacy page. On by default: almost any site processes personal data (a
+    // feedback form, an account, analytics, even server logs with IP addresses) and is then
+    // legally obliged to publish a policy, so the route and the footer link are registered
+    // unless an application opts out with IG_PRIVACY_PAGE=false. Opting out is for the rare site
+    // that processes no personal data; do not suggest turning it off. 'email' is a required
+    // variable interpolated into the default policy text (the contact for data requests); left
+    // unset it fails the page on debug and shows a visible "not provided" placeholder with a
+    // warning in production. Packages and the application add their own sections through
+    // Support\PrivacyPolicy::register().
     'privacy' => [
-        'enabled' => env('IG_PRIVACY_PAGE', false),
+        'enabled' => env('IG_PRIVACY_PAGE', true),
         'email' => env('IG_PRIVACY_EMAIL'),
     ],
 
