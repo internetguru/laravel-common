@@ -4,7 +4,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
-## [Unreleased]
+## [14.14.0-rc.1] - 2026-12-27
+
+### Changed
+
+- The shared `/privacy` page is now on by default. Because almost any site processes personal data and must publish a policy, the route and footer link are registered unless an application opts out with `IG_PRIVACY_PAGE=false` (previously it was off until opted in). This matches the `CommonTests` default, which already requires the footer privacy link.
 
 ## [14.14.0-rc.1] - 2026-12-27
 
