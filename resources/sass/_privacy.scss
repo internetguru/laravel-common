@@ -1,0 +1,54 @@
+// The composable /privacy page: a column of sections, each a heading with a
+// paragraph and sometimes a list. Constrain each section to a readable measure,
+// keep a gutter so the text never touches the window edge, and give the page
+// even rhythm, so an application gets a presentable page from
+// `@import 'ig::common/privacy'` without styling it itself. Sizes come from the
+// Bootstrap variables, so the page follows each application's own theme.
+//
+// The measure sits on the sections, not the `.privacy` wrapper: an application
+// layout that stretches the wrapper to its own content width (e.g. a
+// `.container-fluid > *` rule) would otherwise override a width set on `.privacy`.
+$privacy-max-width: 48rem !default;
+$privacy-section-gap: $spacer * 2.5 !default;
+$privacy-gutter: $spacer * 1.5 !default;
+$privacy-block-padding: $spacer * 3 !default;
+
+.privacy {
+    // Padding so the page stands clear of the heading above and the footer
+    // below, and a gutter so the text never runs to the window edge on a narrow
+    // screen, where the application's own container may add neither.
+    padding: $privacy-block-padding $privacy-gutter;
+
+    > section {
+        max-width: $privacy-max-width;
+        margin-inline: auto;
+
+        & + section {
+            margin-top: $privacy-section-gap;
+        }
+
+        h2 {
+            margin-bottom: $spacer * 0.75;
+            font-size: $h5-font-size;
+        }
+
+        p,
+        ul {
+            margin-bottom: $spacer;
+        }
+
+        ul {
+            padding-inline-start: $spacer * 1.25;
+
+            li + li {
+                margin-top: $spacer * 0.5;
+            }
+        }
+
+        // The last block of a section carries no trailing gap, so the space
+        // between sections is exactly $privacy-section-gap.
+        > :last-child {
+            margin-bottom: 0;
+        }
+    }
+}

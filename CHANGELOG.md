@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- A `privacy` Sass partial (`@import 'ig::common/privacy'`): a readable width, even spacing between sections and a calm heading scale for the `/privacy` page, themed from the Bootstrap variables. Import it where the privacy page is shown.
+
 ## [14.14.1] - 2026-12-27
 
 ### Changed
