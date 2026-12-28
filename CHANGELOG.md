@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- A `foldable` Sass partial (`@import 'ig::common/foldable'`): a centered pill that folds a panel of secondary details away under a heading, with an animated open. Reusable across packages and applications; import it wherever a `.foldable` toggle is rendered.
+
 ## [14.13.0] - 2026-12-27
 
 _Stable release based on [14.13.0-rc.1]._
