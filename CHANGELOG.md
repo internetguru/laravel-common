@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- The base page layout (`layouts.base`) renders the `<p class="lead">` subtitle only when the page has a description, instead of always emitting it (empty under the heading when there is none).
+
 ## [14.14.0] - 2026-12-27
 
 _Stable release based on [14.14.0-rc.1]._
