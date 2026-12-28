@@ -1366,6 +1366,25 @@ $notice-max-width: 30em;
 
 The types `info`, `success`, `warning` and `danger` each get an icon (circle-info, circle-check, and triangle-exclamation for both warning and danger) and a color, set by `$notice-{type}-color` and `$notice-{type}-icon`. The icons are drawn in CSS, so they need no Font Awesome registration. The other `$notice-*` variables set the column width, the icon width and the text and link colors; give them before the stylesheet is imported.
 
+### Foldable Styles
+
+> A centered pill that folds a panel of secondary details away under a heading, with an animated open.
+
+```scss
+@import 'ig::common/foldable';
+```
+
+Wrap the panel in a `details.foldable` with the toggle in its `summary`; leave the element without `open` to start collapsed:
+
+```html
+<details class="foldable">
+    <summary>@lang('…')</summary>
+    <div class="foldable-panel">…</div>
+</details>
+```
+
+The summary renders as a centered pill with a plus icon that turns into a cross while open, and the panel slides open where the browser supports `interpolate-size` (otherwise it just appears). The icon is drawn in CSS, so it needs no Font Awesome registration.
+
 ### Email Feedback Blade Component
 
 > Renders a technical support email link with pre-filled subject and diagnostic data.
