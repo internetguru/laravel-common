@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- The shared `/privacy` page is now on by default. Because almost any site processes personal data and must publish a policy, the route and footer link are registered unless an application opts out with `IG_PRIVACY_PAGE=false` (previously it was off until opted in). This matches the `CommonTests` default, which already requires the footer privacy link.
+
+### Added
+
+- A `foldable` Sass partial (`@import 'ig::common/foldable'`): a centered pill that folds a panel of secondary details away under a heading, with an animated open. Reusable across packages and applications; import it wherever a `.foldable` toggle is rendered.
+
 ## [14.13.0] - 2026-12-27
 
 _Stable release based on [14.13.0-rc.1]._
@@ -3193,6 +3203,7 @@ _Stable release based on [0.1.0-rc.1]._
 
 ## [0.0.0] - 2024-09-12
 
+[Unreleased]: https://github.com/internetguru/laravel-common/compare/staging...dev
 [14.13.0]: https://github.com/internetguru/laravel-common/compare/v14.12.0...v14.13.0
 [14.13.0-rc.1]: https://github.com/internetguru/laravel-common/compare/v14.12.0...staging
 [14.12.0]: https://github.com/internetguru/laravel-common/compare/v14.11.1...v14.12.0
