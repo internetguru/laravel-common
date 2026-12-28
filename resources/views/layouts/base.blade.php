@@ -13,6 +13,8 @@
 @endphp
 
 <h1>{{ $title }}</h1>
-<p class="lead">{{ $description }}</p>
+@if (filled($description))
+    <p class="lead">{{ $description }}</p>
+@endif
 
 @include("$prefix$view", $props)
