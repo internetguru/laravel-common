@@ -283,6 +283,10 @@ class Handler extends ExceptionHandler
             return true;
         }
 
+        if ($this->isUnknownSynthesizerKey($e)) {
+            return true;
+        }
+
         // Livewire and Ignition both wrap the original cause.
         return $e->getPrevious() !== null && $this->isMalformedLivewirePayload($e->getPrevious());
     }
@@ -303,6 +307,14 @@ class Handler extends ExceptionHandler
 
         return str_contains($e->getFile(), '/vendor/')
             && str_contains($e->getTrace()[0]['file'] ?? '', self::LIVEWIRE_SOURCE);
+    }
+
+    // Livewire throws a plain Exception here, and only for a key read from the payload; an unsupported
+    // property type of our own fails in findByTarget() instead and still reports
+    private function isUnknownSynthesizerKey(Throwable $e): bool
+    {
+        return str_contains($e->getFile(), self::LIVEWIRE_SOURCE)
+            && ($e->getTrace()[0]['function'] ?? '') === 'findByKey';
     }
 
     private function back(): RedirectResponse

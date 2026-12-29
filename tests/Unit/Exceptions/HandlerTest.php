@@ -22,6 +22,7 @@ use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyExceptio
 use Livewire\Livewire;
 use Livewire\Mechanisms\HandleComponents\CorruptComponentPayloadException;
 use Livewire\Mechanisms\HandleComponents\Synthesizers\CarbonSynth;
+use Livewire\Mechanisms\HandleSynths\HandleSynths;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 use Spatie\LaravelIgnition\Exceptions\ViewException;
@@ -535,6 +536,40 @@ class HandlerTest extends TestCase
 
         Log::shouldHaveReceived('debug')->once();
         Log::shouldNotHaveReceived('error');
+    }
+
+    public function test_an_unknown_synthesizer_key_in_the_payload_is_demoted_to_debug()
+    {
+        $e = $this->synthesizerFailure('');
+
+        Log::spy();
+
+        $this->handler->report($e);
+
+        Log::shouldHaveReceived('debug')->once();
+        Log::shouldNotHaveReceived('error');
+    }
+
+    public function test_an_unsupported_property_type_still_reports()
+    {
+        $e = $this->synthesizerFailure(new \SplObjectStorage);
+
+        Log::spy();
+
+        $this->handler->report($e);
+
+        Log::shouldNotHaveReceived('debug');
+    }
+
+    private function synthesizerFailure(mixed $keyOrTarget): \Exception
+    {
+        try {
+            app(HandleSynths::class)->resolve($keyOrTarget, null, 'property');
+        } catch (\Exception $e) {
+            return $e;
+        }
+
+        $this->fail('Livewire found a synthesizer.');
     }
 
     public function test_a_wrapped_malformed_payload_is_recognised_through_the_cause_chain()
