@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [14.15.1] - 2026-12-29
+
+### Fixed
+
+- A Livewire request with an unknown value type in its payload, which only a scanner sends, is logged at debug instead of reported as an error.
+
 ## [14.15.0] - 2026-12-27
 
 _Stable release based on [14.15.0-rc.1]._
@@ -3225,6 +3231,7 @@ _Stable release based on [0.1.0-rc.1]._
 
 ## [0.0.0] - 2024-09-12
 
+[14.15.1]: https://github.com/internetguru/laravel-common/compare/v14.15.0...v14.15.1
 [14.15.0]: https://github.com/internetguru/laravel-common/compare/v14.14.1...v14.15.0
 [14.15.0-rc.1]: https://github.com/internetguru/laravel-common/compare/v14.14.1...staging
 [14.14.1]: https://github.com/internetguru/laravel-common/compare/v14.14.0...v14.14.1
