@@ -635,4 +635,17 @@ class NamedComponentStub
     {
         return 'order-create';
     }
+
+    public function test_an_unexpected_error_tells_json_nothing_of_itself()
+    {
+        $this->app['env'] = 'production';
+        config(['app.debug' => false]);
+        $this->request->headers->set('Accept', 'application/json');
+        $message = fn (\Throwable $e) => $this->handler->render($this->request, $e)->getData(true);
+
+        $this->assertSame(['message' => __('ig-common::errors.500_message')], $message(new RuntimeException('SQL: select * from "users"')));
+        $this->assertSame(['message' => __('ig-common::errors.503_message')], $message(new HttpException(503, 'redis at 10.0.0.5 is down')));
+        $this->assertSame(['message' => 'Come back at noon.'], $message(new ShownHttpException(500, 'Come back at noon.')));
+        $this->assertSame(['message' => 'Not yours.'], $message(new HttpException(403, 'Not yours.')));
+    }
 }

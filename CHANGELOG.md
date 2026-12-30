@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Security
+
+- A JSON answer to an unexpected error (5xx) carries a general message instead of the exception's own, which could tell a database query or a path. A `ShownHttpException` still shows its message.
+
 ## [14.17.1] - 2026-12-29
 
 ### Fixed
