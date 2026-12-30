@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- Changing the language by `?lang=` keeps the other parameters of the address, so a page opened with them is the same after a demo sign-in or a press on the language switch.
+
 ## [14.18.0] - 2026-12-30
 
 _Stable release based on [14.18.0-rc.1]._
@@ -3277,6 +3283,7 @@ _Stable release based on [0.1.0-rc.1]._
 
 ## [0.0.0] - 2024-09-12
 
+[Unreleased]: https://github.com/internetguru/laravel-common/compare/staging...dev
 [14.18.0]: https://github.com/internetguru/laravel-common/compare/v14.17.1...v14.18.0
 [14.18.0-rc.1]: https://github.com/internetguru/laravel-common/releases/tag/v14.17.1
 [14.17.1]: https://github.com/internetguru/laravel-common/compare/v14.17.0...v14.17.1
