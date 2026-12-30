@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use InvalidArgumentException;
+use Symfony\Component\HttpFoundation\IpUtils;
 
 // Request budgets per account, or per address for a guest; see ig-common.throttle
 class Throttle
@@ -174,7 +175,17 @@ class Throttle
 
         return "ig-throttle:$budget:" . ($user !== null
             ? 'user:' . auth()->getDefaultDriver() . ':' . $user->getAuthIdentifier()
-            : 'ip:' . $request->ip());
+            : 'ip:' . self::guestAddress($request));
+    }
+
+    // One IPv6 connection holds a whole /64 network, so a guest could otherwise take a fresh address for every request
+    public static function guestAddress(Request $request): string
+    {
+        $ip = (string) $request->ip();
+
+        return filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) === false
+            ? $ip
+            : IpUtils::anonymize($ip, v4Bytes: 0, v6Bytes: 8);
     }
 
     // Once per window and counter, so a flood of refused requests is one line, not thousands

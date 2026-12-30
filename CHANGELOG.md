@@ -6,6 +6,14 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `Throttle::guestAddress()` returns the address a guest is counted by, for an application's own limiters.
+
+### Security
+
+- Guests on IPv6 are counted by their /64 network in the request budgets, so changing the address within it no longer resets a limit.
+
 ## [14.15.1] - 2026-12-29
 
 ### Fixed

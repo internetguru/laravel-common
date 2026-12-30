@@ -92,6 +92,24 @@ class ThrottleRequestsTest extends TestCase
         $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.2'])->get('/page')->assertOk();
     }
 
+    public function test_guests_of_one_ipv6_network_count_together()
+    {
+        $this->withServerVariables(['REMOTE_ADDR' => '2001:db8:1:1::1'])->get('/page')->assertOk();
+        $this->withServerVariables(['REMOTE_ADDR' => '2001:db8:1:1:ffff::2'])->get('/page')->assertOk();
+
+        $this->withServerVariables(['REMOTE_ADDR' => '2001:db8:1:1::3'])->get('/page')->assertStatus(429);
+        $this->withServerVariables(['REMOTE_ADDR' => '2001:db8:1:2::1'])->get('/page')->assertOk();
+    }
+
+    public function test_ipv4_guests_written_as_ipv6_count_apart()
+    {
+        $this->withServerVariables(['REMOTE_ADDR' => '::ffff:10.0.0.1'])->get('/page');
+        $this->withServerVariables(['REMOTE_ADDR' => '::ffff:10.0.0.1'])->get('/page');
+
+        $this->withServerVariables(['REMOTE_ADDR' => '::ffff:10.0.0.1'])->get('/page')->assertStatus(429);
+        $this->withServerVariables(['REMOTE_ADDR' => '::ffff:10.0.0.2'])->get('/page')->assertOk();
+    }
+
     public function test_a_signed_in_user_counts_on_their_own_larger_budget()
     {
         $this->get('/page');
