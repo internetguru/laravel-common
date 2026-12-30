@@ -29,6 +29,12 @@ class TestPagesInProductionTest extends TestCase
         return [['/error'], ['/error/500'], ['/error/connect'], ['/i18n'], ['/i18n/missing-all'], ['/image-check'], ['/image-check/sample.png'], ['/toasts']];
     }
 
+    public function test_the_named_routes_do_not_exist(): void
+    {
+        $this->assertFalse(Route::has('error.500'));
+        $this->assertFalse(Route::has('toasts.index'));
+    }
+
     public function test_the_privacy_page_stays(): void
     {
         $this->assertTrue(Route::has('privacy'));
