@@ -30,6 +30,14 @@ class WatchRequestTest extends TestCase
         $this->assertFalse(WatchRequest::is($this->livewireRequest([['watchRefresh'], ['save']])));
     }
 
+    public function test_a_closed_notice_fails_quietly_but_is_no_watch_request()
+    {
+        $this->assertTrue(WatchRequest::failsQuietly($this->livewireRequest([['removeMessageQuietly'], ['watchRefresh']])));
+        $this->assertFalse(WatchRequest::is($this->livewireRequest([['removeMessageQuietly']])));
+        $this->assertFalse(WatchRequest::failsQuietly($this->livewireRequest([['removeMessageQuietly'], ['save']])));
+        $this->assertFalse(WatchRequest::failsQuietly($this->livewireRequest([['$commit']])));
+    }
+
     public function test_a_request_without_checks_is_not_a_watch_request()
     {
         $this->assertFalse(WatchRequest::is($this->livewireRequest([['$commit']])));

@@ -19,6 +19,17 @@ class WatchRequest
         return $methods !== [] && array_diff($methods, self::METHODS) === [];
     }
 
+    /** Tells the server that the browser has closed a notice; losing it changes nothing on the page. */
+    public const NOTICE_CLOSED = 'removeMessageQuietly';
+
+    /** Nobody waits for the answer, so its failure must not replace, reload or flash anything. */
+    public static function failsQuietly(Request $request): bool
+    {
+        $methods = self::calledMethods($request);
+
+        return $methods !== [] && array_diff($methods, [...self::METHODS, self::NOTICE_CLOSED]) === [];
+    }
+
     /** Livewire's own calls that run no component method, only sync or re-render. */
     public const MAGIC_ACTIONS = ['$commit', '$refresh', '$set', '$sync'];
 
