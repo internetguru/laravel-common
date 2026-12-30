@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- With `laravel-recaptchav3` 1.9.1 or newer, the footer also says when reCAPTCHA is off, for example to signed-in users.
+
 ## [14.16.0] - 2026-12-29
 
 _Stable release based on [14.16.0-rc.1]._
@@ -3250,6 +3256,7 @@ _Stable release based on [0.1.0-rc.1]._
 
 ## [0.0.0] - 2024-09-12
 
+[Unreleased]: https://github.com/internetguru/laravel-common/compare/staging...dev
 [14.16.0]: https://github.com/internetguru/laravel-common/compare/v14.15.1...v14.16.0
 [14.16.0-rc.1]: https://github.com/internetguru/laravel-common/compare/v14.15.1...staging
 [14.15.1]: https://github.com/internetguru/laravel-common/compare/v14.15.0...v14.15.1
