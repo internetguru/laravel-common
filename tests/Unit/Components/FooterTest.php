@@ -195,9 +195,12 @@ class FooterTest extends TestCase
         $this->assertCount(1, CommonTests::fromHtml($html)->query(CommonTests::visible('recaptcha-notice')), 'The reCAPTCHA notice is present but hidden.');
     }
 
-    public function test_recaptcha_notice_is_absent_when_recaptcha_is_inactive()
+    public function test_recaptcha_notice_is_absent_when_it_is_empty()
     {
-        // reCAPTCHA is disabled in the testing environment, so notice() is empty
+        $this->mock(RecaptchaV3::class, function ($mock) {
+            $mock->shouldReceive('notice')->andReturn('');
+        });
+
         $this->blade('<x-ig::footer />')
             ->assertDontSee('data-testid="recaptcha-notice"', false);
     }

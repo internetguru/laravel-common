@@ -88,7 +88,7 @@
             </ul>
         @endif
 
-        {{-- Google requires the reCAPTCHA branding where the badge is hidden; notice() is empty unless reCAPTCHA is active --}}
+        {{-- Google requires the reCAPTCHA branding where the badge is hidden; since laravel-recaptchav3 1.9.1 notice() also says when reCAPTCHA is off --}}
         @php($recaptchaNotice = app(\InternetGuru\LaravelRecaptchaV3\RecaptchaV3::class)->notice())
         @if ($recaptchaNotice !== '')
             <p data-testid="recaptcha-notice">{!! $recaptchaNotice !!}</p>
