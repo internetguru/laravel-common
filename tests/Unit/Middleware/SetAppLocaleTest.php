@@ -35,6 +35,17 @@ class SetAppLocaleTest extends TestCase
         $this->assertEquals('/some-path', parse_url($response->getTargetUrl(), PHP_URL_PATH));
     }
 
+    public function test_a_change_of_language_keeps_the_rest_of_the_address()
+    {
+        $go = fn (string $uri) => (new SetAppLocale)->handle(Request::create($uri), fn ($request) => $request)->getTargetUrl();
+
+        $this->assertSame('http://localhost/some-path?origin=https%3A%2F%2Fexample.com&page=2', $go('/some-path?origin=https%3A%2F%2Fexample.com&lang=es&page=2'));
+        $this->assertSame('http://localhost/some-path', $go('/some-path?lang=es'));
+
+        Config::set('ig-common.lang_domains', ['es' => 'example.es']);
+        $this->assertSame('http://example.es/some-path?lang=es&page=2', $go('/some-path?page=2&lang=es'));
+    }
+
     public function test_handle_with_invalid_lang_parameter()
     {
         $middleware = new SetAppLocale;
