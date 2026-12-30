@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- A named throttle budget with `'scope' => 'shared'` counts all visitors together, so changing the address does not get around it.
+- `Throttle::hit()` records an attempt and `Throttle::isSpent()` checks a budget without counting one, for a limit on failures only.
+
 ## [14.19.0] - 2026-12-30
 
 _Stable release based on [14.19.0-rc.1]._

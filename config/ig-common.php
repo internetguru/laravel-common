@@ -44,7 +44,8 @@ return [
     // log (refuse no one), enforce or off; off in unit tests. 'except' lists
     // routes that never count, such as webhooks. 'budgets' adds named ones:
     // 'name' => ['limit' => 30, 'per' => 60, 'routes' => [...], 'mode' => ...],
-    // spent by their routes and by Throttle::exceeded('name').
+    // spent by their routes and by Throttle::exceeded('name'); 'scope' => 'shared'
+    // counts all visitors together.
     'throttle' => [
         'mode' => env('IG_THROTTLE_MODE', 'log'),
         'read' => [

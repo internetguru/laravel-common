@@ -399,6 +399,19 @@ if (Throttle::exceeded('gift-card-lookup')) {
 ```
 
   Code that calls `Throttle::exceeded()` on a route the budget already lists spends twice per request.
+- **Shared budgets:** a named budget with `'scope' => 'shared'` has one counter for the whole application, so spreading requests over many addresses does not get around it. One visitor can spend it for everyone, so answer a spent one with an extra check, such as reCAPTCHA, rather than a refusal, and give it no `routes`.
+- **Counting only failures:** `Throttle::hit('name')` records an attempt, and `Throttle::isSpent('name')` tells whether the budget is spent and enforced without counting one. `hit()` counts under a lock where the cache store supports it, and logs `Request throttled` once per window when the limit is reached.
+
+```php
+// 'budgets' => ['code-failed' => ['limit' => 30, 'per' => 3600, 'scope' => 'shared', 'mode' => 'enforce']]
+if (Throttle::isSpent('code-failed')) {
+    // ask for reCAPTCHA
+}
+if (! $valid) {
+    Throttle::hit('code-failed');
+}
+```
+
 - **Exemptions:** register a closure once at boot to let some requests past a budget, e.g. staff past a lookup budget. It gets the request and the budget name; keep it free of request state of its own, since it lives as long as the worker.
 
 ```php

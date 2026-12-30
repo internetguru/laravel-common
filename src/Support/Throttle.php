@@ -3,6 +3,7 @@
 namespace InternetGuru\LaravelCommon\Support;
 
 use Closure;
+use Illuminate\Contracts\Cache\LockProvider;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -11,7 +12,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use InvalidArgumentException;
 use Symfony\Component\HttpFoundation\IpUtils;
 
-// Request budgets per account, or per address for a guest; see ig-common.throttle
+// Request budgets per account, per address for a guest, or shared by everyone; see ig-common.throttle
 class Throttle
 {
     public const READ = 'read';
@@ -68,6 +69,34 @@ class Throttle
         RateLimiter::hit($key, $seconds);
 
         return false;
+    }
+
+    // Records an attempt whatever the budget has left, for code that counts only some of them, such as failures
+    public static function hit(string $budget, ?Request $request = null): void
+    {
+        $request ??= request();
+        [$limit, $seconds] = self::limit($budget, $request);
+        $mode = self::mode($budget);
+
+        if ($mode === 'off' || self::isExempt($request, $budget)) {
+            return;
+        }
+
+        $key = self::key($budget, $request);
+        if (self::increment($key, $seconds) >= $limit) {
+            self::report($budget, $mode, $key, $request);
+        }
+    }
+
+    // Counts nothing; true once the budget is spent and enforced
+    public static function isSpent(string $budget, ?Request $request = null): bool
+    {
+        $request ??= request();
+        [$limit] = self::limit($budget, $request);
+
+        return self::mode($budget) === 'enforce'
+            && ! self::isExempt($request, $budget)
+            && RateLimiter::tooManyAttempts(self::key($budget, $request), $limit);
     }
 
     /**
@@ -169,8 +198,21 @@ class Throttle
         return self::$exemption !== null && (self::$exemption)($request, $budget);
     }
 
+    // Under a lock where the store has one, because the file cache loses parallel hits
+    private static function increment(string $key, int $seconds): int
+    {
+        $store = Cache::store(config('cache.limiter'))->getStore();
+        $hit = fn (): int => RateLimiter::hit($key, $seconds);
+
+        return $store instanceof LockProvider ? $store->lock("$key:lock", 10)->block(5, $hit) : $hit();
+    }
+
     private static function key(string $budget, Request $request): string
     {
+        if (! self::isGlobal($budget) && config("ig-common.throttle.budgets.$budget.scope") === 'shared') {
+            return "ig-throttle:$budget:shared";
+        }
+
         $user = $request->user();
 
         return "ig-throttle:$budget:" . ($user !== null
