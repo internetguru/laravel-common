@@ -335,6 +335,10 @@ class CommonServiceProvider extends ServiceProvider
 
     private function registerRoutes(): void
     {
+        // Public test pages would let anyone raise error alerts on a live site
+        if (! $this->app->isProduction()) {
+            Route::middleware('web')->group(__DIR__ . '/../routes/test-pages.php');
+        }
         Route::middleware('web')->group(__DIR__ . '/../routes/web.php');
         $this->registerManifestRoute();
     }
