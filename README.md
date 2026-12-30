@@ -314,7 +314,7 @@ It is off by default: the line carries no request input, so it repeats the web s
 - In debug mode the images are also outlined: critical double red, severe solid red, medium solid orange, low dotted orange. Hovering one shows its problems unless it has a title of its own.
 - An attribute bound in the browser (`:alt`, `x-bind:width`) counts as present.
 - The critical check runs only where laravel-images is installed. It covers photos bundled by Vite (`Vite::asset()`) too, and skips SVGs, other hosts and `data:` URIs.
-- `/image-check` shows one image of each kind, as a quick look at the outlines.
+- `/image-check` shows one image of each kind, as a quick look at the outlines; not in production.
 - Turn it off with `IG_IMAGE_WARNINGS=false`.
 
 ### `SecurityHeaders` Middleware
@@ -836,7 +836,7 @@ $this->dispatch('ig-message', type: 'danger', message: 'Something went wrong.');
 
 A toast is as wide as its text, between `$ig-toast-min-width` and `$ig-toast-max-width`, and never wider than the screen less its margins; the toast container spans the screen, so set its `left` to move the toasts in. A message that wraps has balanced lines (`text-wrap: balance`), and `ig::common-js` then narrows its toast to the longest line, also when a toast appears later, its text changes, the window is resized or a font finishes loading.
 
-`/toasts` shows two toasts of each type, with messages from short to long, as a quick look at how they render.
+`/toasts` shows two toasts of each type, with messages from short to long, as a quick look at how they render; not in production.
 
 **Known issue:** with Laravel Debugbar enabled in an application that starts the session in its global middleware, a message flashed before a Livewire redirect does not show on the next page. Debugbar fetches the data of the Livewire request (`_debugbar/open`) while the browser is still on its way to the next page, and that request uses up the flash. Production without Debugbar is not affected. Locally, set `DEBUGBAR_ENABLED=false` to see the messages.
 
@@ -1812,6 +1812,8 @@ Features:
 - **503 background refresh**: The 503 error page says it refreshes itself and checks the home page every 5 seconds, each check limited to 4 seconds; it never polls its own address, so a single-use link is not used up. It reloads at once when the home page answers, or after the same client error (4xx) there has lasted 30 seconds, so a proxy's 404 during a restart is waited out. It keeps waiting on a server error or a network failure, and without JavaScript it reloads every 30 seconds. When the address still answers 503 right after such a reload, it waits out the rest of the minute before checking again, so it reloads at most once a minute. The `Retry-After` of `artisan down --retry` is kept.
 - **Testing**: Exceptions are left to Laravel, except HTTP errors on HTML pages, which render the styled error page as in production.
 - **A message of your own**: `throw new ShownHttpException(404, __('cards.hidden'))` renders the error page with its status and title but that message instead of the status's default text. Pass only text written for the visitor; the message of a plain `HttpException` or `abort()` is never shown, so technical details stay off the page.
+
+The test pages `/error` and `/error/<code>` show each error page, except in production, where they answer 404.
 
 Every error page is one self-contained view, `ig-common::errors.page`: inline styles, the status code and title, the message and a link home, with no application layout, components, assets, Livewire or session. The response reaches the web middleware without a `Content-Type`, so they inject no reCAPTCHA, Umami or robots tag into it. It renders even when what the layout needs is what failed. A client error (4xx) is shown in the locale the application resolved; a server error (5xx) follows the browser's `Accept-Language` among the application's `languages` that have translations, falling back to English, as it may come before the locale middleware. To restyle the pages, override `resources/views/vendor/ig-common/errors/page.blade.php` and keep it self-contained.
 

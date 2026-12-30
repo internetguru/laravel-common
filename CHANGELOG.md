@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ### Security
 
 - Guests on IPv6 are counted by their /64 network in the request budgets, so changing the address within it no longer resets a limit.
+- The test pages `/error/*`, `/i18n/*`, `/image-check` and `/toasts` answer 404 in production, so visitors can no longer raise error alerts with them; their named routes do not exist there.
 
 ## [14.15.1] - 2026-12-29
 
