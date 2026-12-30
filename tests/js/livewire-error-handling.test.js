@@ -42,6 +42,23 @@ describe('failed Livewire request', () => {
         expect(document.querySelector('[data-testid=watch-notice]').textContent).toContain('Offline page');
     });
 
+    it.each([419, 500])('ignores a %i of a request that only says a notice was closed', (status) => {
+        request(JSON.stringify({ components: [{ calls: [{ method: 'removeMessageQuietly' }] }] }));
+
+        failHandler({ status, content: '<html>CSRF token mismatch.</html>', preventDefault: () => {} });
+
+        expect(reload).not.toHaveBeenCalled();
+        expect(document.body.textContent).not.toContain('CSRF');
+    });
+
+    it('does not ignore a failed action sent together with a closed notice', () => {
+        request(JSON.stringify({ components: [{ calls: [{ method: 'removeMessageQuietly' }] }, { calls: [{ method: 'save' }] }] }));
+
+        failHandler({ status: 419, content: '{"message":"Expired"}', preventDefault: () => {} });
+
+        expect(reload).toHaveBeenCalledTimes(1);
+    });
+
     it('reloads the page for an error without a page to show', () => {
         request();
 

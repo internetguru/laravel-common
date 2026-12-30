@@ -190,6 +190,19 @@ class HandlerTest extends TestCase
         $this->assertFalse(session()->has('errors'));
     }
 
+    public function test_a_closed_notice_with_an_expired_token_flashes_nothing_even_while_debugging()
+    {
+        app()['env'] = 'local';
+        config(['app.debug' => true]);
+        $this->request->headers->set('X-Livewire', 'true');
+        $this->request->merge(['components' => [['calls' => [['method' => 'removeMessageQuietly']]]]]);
+
+        $response = $this->handler->render($this->request, new HttpException(419, 'CSRF token mismatch.'));
+
+        $this->assertSame([419, ''], [$response->getStatusCode(), $response->getContent()]);
+        $this->assertFalse(session()->has('errors'));
+    }
+
     public function test_a_guests_background_check_gets_a_plain_401_rather_than_the_login_page()
     {
         $this->request->headers->set('X-Livewire', 'true');

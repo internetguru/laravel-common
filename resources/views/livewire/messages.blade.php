@@ -43,18 +43,21 @@
             }
             toast.dataset.igInit = '1';
 
-            toast.addEventListener('hidden.bs.toast', function () {
-                const component = igMessagesComponent(toast);
+            const removeFromServer = () => {
                 const index = toast.parentNode.getAttribute('data-index');
-                component?.removeMessageQuietly(parseInt(index));
-            });
+                igMessagesComponent(toast)?.removeMessageQuietly(parseInt(index));
+            };
+            const closesItself = toast.classList.contains('ig-toast-success') || toast.classList.contains('ig-toast-info');
+
+            // Once is enough: a request sent as the toast closes could meet a sign-in that has just replaced the session
+            if (! closesItself) {
+                toast.addEventListener('hidden.bs.toast', removeFromServer);
+            }
 
             new Toast(toast).show();
 
-            if (toast.classList.contains('ig-toast-success') || toast.classList.contains('ig-toast-info')) {
-                const component = igMessagesComponent(toast);
-                const index = toast.parentNode.getAttribute('data-index');
-                component?.removeMessageQuietly(parseInt(index));
+            if (closesItself) {
+                removeFromServer();
             }
         }
 

@@ -1,5 +1,5 @@
 import { siteAnswers } from './site-check';
-import { isWatchRequest, showConnectionLost } from './watch-clock';
+import { failsQuietly, showConnectionLost } from './watch-clock';
 
 // A proxy answers with these as well while the site restarts
 const mayComeFromProxy = (status) => status === 404 || status >= 500;
@@ -29,9 +29,9 @@ export default function registerLivewireErrorHandling() {
         fail(({ status, content, preventDefault }) => {
             preventDefault();
 
-            // a background watch check retries or shows its own notice; it never replaces the page
-            if (isWatchRequest(payload)) {
-                console.warn(`Background Livewire check failed with status ${status}`);
+            // a background watch check retries or shows its own notice, and a closed notice is gone already
+            if (failsQuietly(payload)) {
+                console.warn(`Background Livewire request failed with status ${status}`);
                 return;
             }
             // a request that never reached the server keeps the page and what was typed into it

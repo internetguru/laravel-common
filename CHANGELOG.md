@@ -6,6 +6,13 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [14.17.1] - 2026-12-29
+
+### Fixed
+
+- The submit buttons of a POST form look disabled while it is being sent, for 10 seconds at most, also when `requestSubmit()` sends it, as after the last digit of a sign-in PIN.
+- A notice closing just as a person signs in no longer replaces the page with "CSRF token mismatch" or reloads it with an expired session.
+
 ## [14.17.0] - 2026-12-29
 
 _Stable release based on [14.17.0-rc.1]._
@@ -3263,6 +3270,7 @@ _Stable release based on [0.1.0-rc.1]._
 ## [0.0.0] - 2024-09-12
 
 [Unreleased]: https://github.com/internetguru/laravel-common/compare/staging...dev
+[14.17.1]: https://github.com/internetguru/laravel-common/compare/v14.17.0...v14.17.1
 [14.17.0]: https://github.com/internetguru/laravel-common/compare/v14.16.0...v14.17.0
 [14.17.0-rc.1]: https://github.com/internetguru/laravel-common/compare/v14.16.0...staging
 [14.16.0]: https://github.com/internetguru/laravel-common/compare/v14.15.1...v14.16.0
