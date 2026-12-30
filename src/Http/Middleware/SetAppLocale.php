@@ -4,6 +4,7 @@ namespace InternetGuru\LaravelCommon\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cookie;
 use InternetGuru\LaravelCommon\Support\AppManifest;
 
@@ -28,20 +29,23 @@ class SetAppLocale
             $this->setLang($lang);
             $this->rememberChoiceInCookie($lang);
             session()->reflash();
+            // The rest of the address stays, such as what a page was opened for before a sign-in
+            $query = Arr::except($request->query(), 'lang');
+            $langUri = $request->getPathInfo() . '?' . Arr::query(['lang' => $lang] + $query);
 
             if (! empty($langDomains) && isset($langDomains[$lang]) && $langDomains[$lang] !== $currentHost) {
-                return redirect()->away($request->getScheme() . '://' . $langDomains[$lang] . $request->getPathInfo() . '?lang=' . $lang);
+                return redirect()->away($request->getScheme() . '://' . $langDomains[$lang] . $langUri);
             }
 
             if (! empty($langDomains) && ! isset($langDomains[$lang]) && $isOnLangDomain) {
                 $mainDomain = config('app.www');
 
                 if ($mainDomain && $currentHost !== $mainDomain) {
-                    return redirect()->away($request->getScheme() . '://' . $mainDomain . $request->getPathInfo() . '?lang=' . $lang);
+                    return redirect()->away($request->getScheme() . '://' . $mainDomain . $langUri);
                 }
             }
 
-            return redirect()->to($request->url());
+            return redirect()->to($request->url() . ($query === [] ? '' : '?' . Arr::query($query)));
         }
 
         if ($isOnLangDomain) {

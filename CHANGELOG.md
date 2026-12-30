@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Changing the language by `?lang=` keeps the other parameters of the address, so a page opened with them is the same after a demo sign-in or a press on the language switch.
+
 ## [14.18.0] - 2026-12-30
 
 _Stable release based on [14.18.0-rc.1]._
