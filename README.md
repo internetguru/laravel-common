@@ -314,7 +314,7 @@ It is off by default: the line carries no request input, so it repeats the web s
 - In debug mode the images are also outlined: critical double red, severe solid red, medium solid orange, low dotted orange. Hovering one shows its problems unless it has a title of its own.
 - An attribute bound in the browser (`:alt`, `x-bind:width`) counts as present.
 - The critical check runs only where laravel-images is installed. It covers photos bundled by Vite (`Vite::asset()`) too, and skips SVGs, other hosts and `data:` URIs.
-- `/image-check` shows one image of each kind, as a quick look at the outlines.
+- `/image-check` shows one image of each kind, as a quick look at the outlines; not in production.
 - Turn it off with `IG_IMAGE_WARNINGS=false`.
 
 ### `SecurityHeaders` Middleware
@@ -407,7 +407,7 @@ Throttle::exemptUsing(fn (Request $request, string $budget): bool => $budget ===
 
 - **Refused:** a page view and a Livewire request get the 429 error page, a form goes back with the error and its input, JSON gets a 429 message; each with `Retry-After`. The middleware runs before the package's others, so a refused form takes no slot in the duplicate check. A route's own `throttle:` middleware still applies on top.
 - **Counters** live in the `cache.limiter` store, the default cache store unless set. The file store deletes an expired entry only when it reads it again, so the package schedules `ig-common:prune-file-cache` hourly to delete expired entries from that store, which needs the scheduler running; it does nothing for other stores. On a very busy public site a database or redis `cache.limiter` store is cheaper than files.
-- Guests are counted by `$request->ip()`, so the proxy in front of the application must set `X-Forwarded-For` itself, or a guest picks a fresh address for every request.
+- Guests are counted by address, and those on IPv6 by their /64 network, since one connection holds all of its addresses. `Throttle::guestAddress($request)` returns what is counted, for a limiter of your own; Laravel's `throttle:` middleware still counts single addresses. The address comes from `$request->ip()`, so the proxy in front of the application must set `X-Forwarded-For` itself, or a guest picks a fresh address for every request.
 
 ### `TimezoneMiddleware`
 
@@ -836,7 +836,7 @@ $this->dispatch('ig-message', type: 'danger', message: 'Something went wrong.');
 
 A toast is as wide as its text, between `$ig-toast-min-width` and `$ig-toast-max-width`, and never wider than the screen less its margins; the toast container spans the screen, so set its `left` to move the toasts in. A message that wraps has balanced lines (`text-wrap: balance`), and `ig::common-js` then narrows its toast to the longest line, also when a toast appears later, its text changes, the window is resized or a font finishes loading.
 
-`/toasts` shows two toasts of each type, with messages from short to long, as a quick look at how they render.
+`/toasts` shows two toasts of each type, with messages from short to long, as a quick look at how they render; not in production.
 
 **Known issue:** with Laravel Debugbar enabled in an application that starts the session in its global middleware, a message flashed before a Livewire redirect does not show on the next page. Debugbar fetches the data of the Livewire request (`_debugbar/open`) while the browser is still on its way to the next page, and that request uses up the flash. Production without Debugbar is not affected. Locally, set `DEBUGBAR_ENABLED=false` to see the messages.
 
@@ -1813,6 +1813,8 @@ Features:
 - **Testing**: Exceptions are left to Laravel, except HTTP errors on HTML pages, which render the styled error page as in production.
 - **A message of your own**: `throw new ShownHttpException(404, __('cards.hidden'))` renders the error page with its status and title but that message instead of the status's default text. Pass only text written for the visitor; the message of a plain `HttpException` or `abort()` is never shown, so technical details stay off the page.
 
+The test pages `/error` and `/error/<code>` show each error page, except in production, where they answer 404.
+
 Every error page is one self-contained view, `ig-common::errors.page`: inline styles, the status code and title, the message and a link home, with no application layout, components, assets, Livewire or session. The response reaches the web middleware without a `Content-Type`, so they inject no reCAPTCHA, Umami or robots tag into it. It renders even when what the layout needs is what failed. A client error (4xx) is shown in the locale the application resolved; a server error (5xx) follows the browser's `Accept-Language` among the application's `languages` that have translations, falling back to English, as it may come before the locale middleware. To restyle the pages, override `resources/views/vendor/ig-common/errors/page.blade.php` and keep it self-contained.
 
 ### Wrapping package pages in the application layout
@@ -1909,6 +1911,7 @@ php artisan vendor:publish --tag=ig-common:lang
 
 Changes worth considering that were not carried out yet: what to do and why.
 
+- **laravel-user, giftcarder: count IPv6 guests by network in route limits too.** Laravel's own `throttle:` middleware counts single addresses, so a guest on IPv6 can still reset the PIN verification limit (laravel-user, `throttle:5,10`) and the order resend limit (giftcarder, `throttle:3,1`) by changing the address. Once `Throttle::guestAddress()` is released, replace both with a named limiter or budget that counts by it.
 - **Mail log: store the bare address.** `LogSentNotification` stores the whole header in `mail_logs.to` and `replyto`, e.g. `To: jane@example.com`. Store only the addresses, from `getAddresses()`, and decide whether to strip the prefix from the rows already stored.
 - **Applications: update to 9.6.2 or later.** Apps on an older version still log names, e-mail addresses and form input on every line, and keep e-mail texts with sign-in PINs. giftcarder, steakgrill and martapavelka are updated; the other apps deployed by docker-ansible (moss, petrolbusiness, cut-tech, ak-beranek, vokom and the rest in its `group_vars`) are not. Each needs `migrate` in the same deploy as the update, since mail fails without the `notification` column; do not publish the migrations, `migrate` runs the package's own.
 - **Security: keep values out of database error texts in the log.** Query values are masked in the SQL of a failed query since 14.0.0, but MySQL and MariaDB quote the value in their own error text (`Duplicate entry 'jane@example.com' for key 'users_email_unique'`), and PostgreSQL does too (`Key (email)=(…) already exists`). Mask quoted values in the message of a `QueryException` and of the driver exception it wraps in `RedactingJsonFormatter` and `RedactSecrets`, keeping the constraint name. Nothing in the applications to remove.

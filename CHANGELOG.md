@@ -4,6 +4,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [14.16.0] - 2026-12-29
+
+_Stable release based on [14.16.0-rc.1]._
+
+## [14.16.0-rc.1] - 2026-12-29
+
+### Added
+
+- `Throttle::guestAddress()` returns the address a guest is counted by, for an application's own limiters.
+
+### Changed
+
+- The `/privacy` page says that server and request logs with IP addresses are kept for 30 days; an application hosted with a different log retention must override `ig-common::privacy.data.logs` in `lang/vendor/ig-common/<locale>/privacy.php`.
+
+### Security
+
+- Guests on IPv6 are counted by their /64 network in the request budgets, so changing the address within it no longer resets a limit.
+- The test pages `/error/*`, `/i18n/*`, `/image-check` and `/toasts` answer 404 in production, so visitors can no longer raise error alerts with them; their named routes do not exist there. An application that caches its routes must rebuild the cache.
+
 ## [14.15.1] - 2026-12-29
 
 ### Fixed
@@ -3231,6 +3250,8 @@ _Stable release based on [0.1.0-rc.1]._
 
 ## [0.0.0] - 2024-09-12
 
+[14.16.0]: https://github.com/internetguru/laravel-common/compare/v14.15.1...v14.16.0
+[14.16.0-rc.1]: https://github.com/internetguru/laravel-common/compare/v14.15.1...staging
 [14.15.1]: https://github.com/internetguru/laravel-common/compare/v14.15.0...v14.15.1
 [14.15.0]: https://github.com/internetguru/laravel-common/compare/v14.14.1...v14.15.0
 [14.15.0-rc.1]: https://github.com/internetguru/laravel-common/compare/v14.14.1...staging

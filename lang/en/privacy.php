@@ -14,7 +14,7 @@ return [
 
     'data.title' => 'Data we process to run the site',
     'data.body' => 'To provide and secure the service, the application records some technical data by default:',
-    'data.logs' => 'Server and request logs — your IP address, the time and the page requested — kept to keep the service secure and running (legitimate interest).',
+    'data.logs' => 'Server and request logs — your IP address, the time and the page requested — kept for 30 days to keep the service secure and running (legitimate interest).',
     'data.cookies' => 'Strictly necessary cookies only: a session cookie, a form security token and your language choice. We use no analytics or advertising cookies.',
     'data.mail' => 'A log of the e-mails we send you (recipient address and subject), kept for :days days to troubleshoot delivery and then deleted automatically.',
 
