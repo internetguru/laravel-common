@@ -45,6 +45,19 @@ describe('submit guard', () => {
         expect(submit(print)).toBe(true);
     });
 
+    it('shows the buttons as disabled until the form can be sent again, keeping their values in the sent data', () => {
+        vi.useFakeTimers();
+        const target = form();
+        target.insertAdjacentHTML('beforeend', '<button type="submit" class="disabled">Off</button><button type="button">Other</button>');
+        const [send, off, other] = target.querySelectorAll('button');
+        submit(target);
+        expect([send.className, send.getAttribute('aria-disabled'), send.disabled]).toEqual(['disabled', 'true', false]);
+        expect([off.hasAttribute('aria-disabled'), other.className]).toEqual([false, '']);
+        vi.advanceTimersByTime(10001);
+        expect([send.className, send.hasAttribute('aria-disabled'), off.className]).toEqual(['', false, 'disabled']);
+        vi.useRealTimers();
+    });
+
     it('leaves a form another script already stopped alone', () => {
         const target = form();
         target.addEventListener('submit', (event) => event.preventDefault(), { once: true });
@@ -56,6 +69,7 @@ describe('submit guard', () => {
         const target = form();
         submit(target);
         window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+        expect(target.querySelector('button').classList.contains('disabled')).toBe(false);
         expect(submit(target)).toBe(true);
     });
 });

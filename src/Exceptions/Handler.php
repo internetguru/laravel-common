@@ -76,7 +76,7 @@ class Handler extends ExceptionHandler
 
             // a guest's background watch check gets a plain 401, not the login page: the browser then reloads
             if ($e instanceof AuthenticationException) {
-                return $request->hasHeader('X-Livewire') && WatchRequest::is($request) ? response('', 401) : null;
+                return $request->hasHeader('X-Livewire') && WatchRequest::failsQuietly($request) ? response('', 401) : null;
             }
 
             // handle ValidationException
@@ -89,8 +89,8 @@ class Handler extends ExceptionHandler
             // the frontend swaps it in in place of Livewire's default error overlay
             $isLivewireRequest = $request->hasHeader('X-Livewire');
 
-            // a background watch check retries or stops in the browser; nothing is flashed for the next page
-            if ($isLivewireRequest && WatchRequest::is($request)) {
+            // a background watch check or a closed notice is settled in the browser; nothing is flashed for the next page
+            if ($isLivewireRequest && WatchRequest::failsQuietly($request)) {
                 return response('', match (true) {
                     $e instanceof HttpExceptionInterface => $e->getStatusCode(),
                     $e instanceof DbReadOnlyException => 503,

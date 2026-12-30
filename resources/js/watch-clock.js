@@ -541,17 +541,24 @@ export function addWatchMethods(...methods) {
     methods.forEach((method) => watchMethods.add(method));
 }
 
-// Only background calls (typed values may ride along); the global error handlers leave its failure alone
-export function isWatchRequest(payload) {
+function callsOnly(payload, isExpected) {
     try {
         const methods = (JSON.parse(payload)?.components ?? [])
             .flatMap((component) => (component.calls ?? []).map((call) => call.method))
             .filter((method) => method !== '$commit');
-        return methods.length > 0 && methods.every((method) => watchMethods.has(method));
+        return methods.length > 0 && methods.every(isExpected);
     } catch {
         return false;
     }
 }
+
+// Only background calls (typed values may ride along); the global error handlers leave its failure alone
+export const isWatchRequest = (payload) => callsOnly(payload, (method) => watchMethods.has(method));
+
+// The browser has already closed the notice, so nobody waits for the server to hear of it
+const NOTICE_CLOSED = 'removeMessageQuietly';
+
+export const failsQuietly = (payload) => callsOnly(payload, (method) => method === NOTICE_CLOSED || watchMethods.has(method));
 
 // A field bound with wire:model gets its value from Livewire, not from its HTML, so the value it
 // starts with is recorded as its baseline; a prefilled field is not taken for one being edited
