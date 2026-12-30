@@ -176,11 +176,19 @@ class Handler extends ExceptionHandler
 
             // global error
             if ($request->expectsJson() && ! $isLivewireRequest) {
-                return response()->json(['message' => $e->getMessage()], $statusCode);
+                return response()->json(['message' => $this->jsonMessage($e, $statusCode)], $statusCode);
             }
 
             return $this->errorPage($request, $e, $statusCode);
         });
+    }
+
+    // An unexpected error's own message may tell a query, a path or a class, which belong only to the log
+    private function jsonMessage(Throwable $e, int $statusCode): string
+    {
+        return $statusCode < 500 || ($e instanceof ShownHttpException && $e->getMessage() !== '')
+            ? $e->getMessage()
+            : __('ig-common::errors.' . ($statusCode === 503 ? '503_message' : '500_message'));
     }
 
     /**

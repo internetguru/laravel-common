@@ -1806,7 +1806,7 @@ Features:
 - **Connection errors**: `ConnectException` returns a friendly error message.
 - **Rate limiting (429)** and **session expiration (419)**: Handled with translated messages.
 - **Debug mode**: Uses `dd()` for detailed exception inspection.
-- **JSON support**: Returns JSON responses when the request expects JSON.
+- **JSON support**: Returns JSON responses when the request expects JSON. A server error (5xx) carries a general message, unless it is a `ShownHttpException`.
 - Redirects to the previously tracked page (via `SetPrevPage` middleware) on error.
 - **Unknown addresses**: A `Route::fallback` in the `web` group answers 404, so the error page has the session. An application's own fallback route takes precedence.
 - **503 background refresh**: The 503 error page says it refreshes itself and checks the home page every 5 seconds, each check limited to 4 seconds; it never polls its own address, so a single-use link is not used up. It reloads at once when the home page answers, or after the same client error (4xx) there has lasted 30 seconds, so a proxy's 404 during a restart is waited out. It keeps waiting on a server error or a network failure, and without JavaScript it reloads every 30 seconds. When the address still answers 503 right after such a reload, it waits out the rest of the minute before checking again, so it reloads at most once a minute. The `Retry-After` of `artisan down --retry` is kept.
