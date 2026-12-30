@@ -12,12 +12,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Changed
 
-- The `/privacy` page says that server and request logs with IP addresses are kept for 30 days; an application hosted with a different log retention must override `privacy.data.logs`.
+- The `/privacy` page says that server and request logs with IP addresses are kept for 30 days; an application hosted with a different log retention must override `ig-common::privacy.data.logs` in `lang/vendor/ig-common/<locale>/privacy.php`.
 
 ### Security
 
 - Guests on IPv6 are counted by their /64 network in the request budgets, so changing the address within it no longer resets a limit.
-- The test pages `/error/*`, `/i18n/*`, `/image-check` and `/toasts` answer 404 in production, so visitors can no longer raise error alerts with them; their named routes do not exist there.
+- The test pages `/error/*`, `/i18n/*`, `/image-check` and `/toasts` answer 404 in production, so visitors can no longer raise error alerts with them; their named routes do not exist there. An application that caches its routes must rebuild the cache.
 
 ## [14.15.1] - 2026-12-29
 
