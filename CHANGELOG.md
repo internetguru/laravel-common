@@ -10,6 +10,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 - `Throttle::guestAddress()` returns the address a guest is counted by, for an application's own limiters.
 
+### Changed
+
+- The `/privacy` page says that server and request logs with IP addresses are kept for 30 days; an application hosted with a different log retention must override `privacy.data.logs`.
+
 ### Security
 
 - Guests on IPv6 are counted by their /64 network in the request budgets, so changing the address within it no longer resets a limit.
