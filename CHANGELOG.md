@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- With `laravel-recaptchav3` 1.9.1 or newer, the footer also says when reCAPTCHA is off, for example to signed-in users.
+
 ## [14.16.0] - 2026-12-29
 
 _Stable release based on [14.16.0-rc.1]._
