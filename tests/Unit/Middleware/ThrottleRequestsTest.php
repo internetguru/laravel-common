@@ -71,7 +71,7 @@ class ThrottleRequestsTest extends TestCase
         Closure::bind(fn () => $this->mergeThrottleConfig(), new CommonServiceProvider($this->app), CommonServiceProvider::class)();
 
         $this->assertSame(120, config('ig-common.throttle.read.guest'));
-        $this->assertSame(300, config('ig-common.throttle.read.user'));
+        $this->assertSame(120, config('ig-common.throttle.read.user'));
         $this->assertSame(30, config('ig-common.throttle.budgets.card-lookup.limit'));
         $this->assertSame([], config('ig-common.throttle.except'));
     }

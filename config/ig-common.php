@@ -50,11 +50,11 @@ return [
         'mode' => env('IG_THROTTLE_MODE', 'log'),
         'read' => [
             'guest' => (int) env('IG_THROTTLE_READ_GUEST', 120),
-            'user' => (int) env('IG_THROTTLE_READ_USER', 300),
+            'user' => (int) env('IG_THROTTLE_READ_USER', 120),
         ],
         'write' => [
             'guest' => (int) env('IG_THROTTLE_WRITE_GUEST', 60),
-            'user' => (int) env('IG_THROTTLE_WRITE_USER', 120),
+            'user' => (int) env('IG_THROTTLE_WRITE_USER', 60),
         ],
         'except' => [],
         'budgets' => [],

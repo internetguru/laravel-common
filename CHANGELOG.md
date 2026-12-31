@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - A named throttle budget with `'scope' => 'shared'` counts all visitors together, so changing the address does not get around it.
 - `Throttle::hit()` records an attempt and `Throttle::isSpent()` checks a budget without counting one, for a limit on failures only.
 
+### Changed
+
+- Signed-in users have the same default request limits as guests, 120 reads and 60 writes a minute instead of 300 and 120. Set `IG_THROTTLE_READ_USER` and `IG_THROTTLE_WRITE_USER` to keep the higher ones.
+
 ### Fixed
 
 - A Livewire request the component cannot take, such as one with an unknown event or a missing or mistyped argument, gets a 400 error page instead of 500. A refused argument is logged as a warning, the rest at debug, instead of as an error.

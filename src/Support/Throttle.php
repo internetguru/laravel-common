@@ -23,8 +23,8 @@ class Throttle
 
     /** The limits per minute when the configuration lacks them. */
     public const DEFAULTS = [
-        self::READ => ['guest' => 120, 'user' => 300],
-        self::WRITE => ['guest' => 60, 'user' => 120],
+        self::READ => ['guest' => 120, 'user' => 120],
+        self::WRITE => ['guest' => 60, 'user' => 60],
     ];
 
     /** @var (Closure(Request, string): bool)|null */
