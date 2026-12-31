@@ -78,6 +78,13 @@ class HumanCheckTest extends TestCase
         $this->visit(server: ['HTTP_ACCEPT_LANGUAGE' => 'cs-CZ,cs;q=0.9'])->assertSee('Ověřujeme');
     }
 
+    public function test_a_language_the_package_lacks_falls_back_to_english()
+    {
+        config(['app.locale' => 'de']);
+
+        $this->visit(server: ['HTTP_ACCEPT_LANGUAGE' => 'de-DE'])->assertSee('<html lang="en"', false);
+    }
+
     public function test_passing_the_check_opens_the_page()
     {
         $this->visit($this->passCookie())->assertOk()->assertSee('content');
@@ -192,6 +199,13 @@ class HumanCheckTest extends TestCase
     {
         $this->visit(url: '/orders/abc/status')->assertOk();
         $this->visit(server: ['REMOTE_ADDR' => '192.0.2.7'])->assertOk();
+        $this->visit(url: '/site.en.webmanifest')->assertOk();
+    }
+
+    public function test_a_manifest_path_with_a_leading_slash_passes_too()
+    {
+        config(['ig-common.app_icons.manifest_path' => '/site.{locale}.webmanifest']);
+
         $this->visit(url: '/site.en.webmanifest')->assertOk();
     }
 

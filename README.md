@@ -376,7 +376,7 @@ A subclass can put a locale ahead of the session by overriding `preferredLocale(
 - **Turn it on** with `IG_HUMAN_CHECK=true`, `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`. Without the keys it lets nobody in and logs an error. It also hides the site from search engines and link previews.
 - It runs globally, before routing, so unknown addresses are covered too. Files the web server serves from `public/` are not.
 - **The pass** is an encrypted cookie for `IG_HUMAN_CHECK_MINUTES` (1440), valid for one host and one browser. Forms and Livewire requests of a page already open work for the same time again after it expires. It allows `IG_HUMAN_CHECK_REQUESTS` (300) requests a minute.
-- **Let through:** path patterns in `human_check.except` (`orders/*/status`, not route names), such as payment notifications, and addresses in `IG_HUMAN_CHECK_ALLOW_IPS`, such as monitoring (comma separated). The web app manifest is always open.
+- **Let through:** path patterns in `human_check.except` (`orders/*/status`, not route names), such as payment notifications and pages a gateway returns the customer to by POST, which comes without the pass, and addresses in `IG_HUMAN_CHECK_ALLOW_IPS`, such as monitoring (comma separated). The web app manifest is always open.
 - **When Cloudflare is down** nobody new gets in; `IG_HUMAN_CHECK=false` opens the site.
 - **Try it locally** with [Cloudflare's test keys](https://developers.cloudflare.com/turnstile/troubleshooting/testing/). Never deploy them, they let everyone in.
 

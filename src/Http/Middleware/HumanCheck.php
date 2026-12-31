@@ -50,7 +50,7 @@ class HumanCheck
     {
         // Browsers fetch the manifest without cookies
         $manifest = (string) config('ig-common.app_icons.manifest_path');
-        $paths = [...(array) config('ig-common.human_check.except'), str_replace('{locale}', '*', $manifest)];
+        $paths = [...(array) config('ig-common.human_check.except'), ltrim(str_replace('{locale}', '*', $manifest), '/')];
 
         return $request->is(array_filter($paths))
             || IpUtils::checkIp((string) $request->ip(), (array) config('ig-common.human_check.allow_ips'));
@@ -109,7 +109,8 @@ class HumanCheck
 
         $locales = array_map('basename', glob(__DIR__ . '/../../../lang/*', GLOB_ONLYDIR) ?: []);
         $default = (string) config('app.locale');
-        $locales = in_array($default, $locales, true) ? array_unique([$default, ...$locales]) : $locales;
+        // The first one answers a browser that asks for none of them
+        $locales = array_unique([in_array($default, $locales, true) ? $default : 'en', ...$locales]);
 
         return $this->guard(new Response(view('ig-common::human-check', [
             'locale' => $request->getPreferredLanguage(array_values($locales)),
