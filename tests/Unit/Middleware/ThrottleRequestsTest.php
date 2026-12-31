@@ -253,6 +253,33 @@ class ThrottleRequestsTest extends TestCase
         Throttle::exceeded('no-such-budget', Request::create('/'));
     }
 
+    public function test_an_unknown_mode_is_an_error()
+    {
+        config(['ig-common.throttle.mode' => 'enforced']);
+
+        $this->get('/page')->assertStatus(500);
+        $this->expectExceptionMessage('Unknown throttle mode "enforced"');
+
+        Throttle::mode();
+    }
+
+    public function test_an_empty_mode_is_an_error()
+    {
+        config(['ig-common.throttle.mode' => '']);
+        $this->expectException(InvalidArgumentException::class);
+
+        Throttle::mode();
+    }
+
+    public function test_an_unknown_mode_of_a_named_budget_is_an_error()
+    {
+        config(['ig-common.throttle.budgets.card-lookup.mode' => 'enforced']);
+        $this->get('/page')->assertOk();
+        $this->expectExceptionMessage('(budget card-lookup)');
+
+        Throttle::mode('card-lookup');
+    }
+
     public function test_a_budget_cannot_take_the_name_of_a_global_one()
     {
         config(['ig-common.throttle.budgets.read' => ['limit' => 1, 'routes' => ['page']]]);

@@ -14,7 +14,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Changed
 
-- Requests over the throttle limits are refused with 429 by default instead of only logged. Set `IG_THROTTLE_MODE=log` to keep only logging.
+- **Breaking:** Requests over the throttle limits are refused with 429 by default instead of only logged. List webhooks and gateway callbacks in `ig-common.throttle.except`, or set `IG_THROTTLE_MODE=log` to keep only logging.
+- **Breaking:** An unknown or empty throttle mode, global or of a named budget, throws an exception instead of only logging. Use `enforce`, `log` or `off`.
 - Signed-in users have the same default request limits as guests, 120 reads and 60 writes a minute instead of 300 and 120. Set `IG_THROTTLE_READ_USER` and `IG_THROTTLE_WRITE_USER` to keep the higher ones.
 
 ### Fixed

@@ -46,7 +46,16 @@ class Throttle
             ? config("ig-common.throttle.budgets.$budget.mode", $global)
             : $global;
 
-        return in_array($mode, self::MODES, true) ? $mode : 'log';
+        if (! in_array($mode, self::MODES, true)) {
+            throw new InvalidArgumentException(sprintf(
+                'Unknown throttle mode %s in ig-common.throttle%s; use one of: %s.',
+                json_encode($mode),
+                $budget === null ? '' : " (budget $budget)",
+                implode(', ', self::MODES),
+            ));
+        }
+
+        return $mode;
     }
 
     // Counts one attempt; true only once the budget is spent and enforced
