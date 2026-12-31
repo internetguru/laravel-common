@@ -39,11 +39,10 @@ return [
         'guest' => env('IG_DUPLICATE_SUBMISSIONS_GUEST', 30),
     ],
 
-    // Safe mode restricts the application under an attack; see SafeMode in the README. APP_SAFE turns it on
-    // for good, `artisan ig:safe on` without a deploy. 'essential_notifications' lists the notification
-    // classes still mailed in it, on top of sign-in PINs; null holds nothing back.
+    // Safe mode restricts the application under an attack; `artisan ig:safe on` turns it on, see the README.
+    // 'essential_notifications' lists the notification classes still mailed in it, on top of sign-in PINs;
+    // null holds nothing back.
     'safe' => [
-        'enabled' => filter_var(env('APP_SAFE', false), FILTER_VALIDATE_BOOL),
         'essential_notifications' => null,
     ],
 

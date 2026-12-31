@@ -4,6 +4,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [15.3.0] - 2026-12-31
+
+_Stable release based on [15.3.0-rc.1]._
+
+## [15.3.0-rc.1] - 2026-12-31
+
+### Added
+
+- `artisan ig:safe on --until="2027-01-02 08:00"` ends safe mode at a time in UTC.
+- Turning safe mode on or off is logged as a warning.
+
+### Changed
+
+- `artisan ig:safe` tells the end of safe mode in UTC.
+
+### Removed
+
+- `APP_SAFE` and `ig-common.safe.enabled` no longer turn safe mode on; use `artisan ig:safe on`, which `ig:safe off` always ends.
+
 ## [15.2.0] - 2026-12-31
 
 _Stable release based on [15.2.0-rc.1]._
@@ -3340,6 +3359,8 @@ _Stable release based on [0.1.0-rc.1]._
 
 ## [0.0.0] - 2024-09-12
 
+[15.3.0]: https://github.com/internetguru/laravel-common/compare/v15.2.0...v15.3.0
+[15.3.0-rc.1]: https://github.com/internetguru/laravel-common/compare/v15.2.0...staging
 [15.2.0]: https://github.com/internetguru/laravel-common/compare/v15.1.0...v15.2.0
 [15.2.0-rc.1]: https://github.com/internetguru/laravel-common/compare/v15.1.0...staging
 [15.1.0]: https://github.com/internetguru/laravel-common/compare/v15.0.0...v15.1.0
