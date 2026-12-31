@@ -71,7 +71,7 @@ class ThrottleRequestsTest extends TestCase
         Closure::bind(fn () => $this->mergeThrottleConfig(), new CommonServiceProvider($this->app), CommonServiceProvider::class)();
 
         $this->assertSame(120, config('ig-common.throttle.read.guest'));
-        $this->assertSame(300, config('ig-common.throttle.read.user'));
+        $this->assertSame(120, config('ig-common.throttle.read.user'));
         $this->assertSame(30, config('ig-common.throttle.budgets.card-lookup.limit'));
         $this->assertSame([], config('ig-common.throttle.except'));
     }
@@ -251,6 +251,33 @@ class ThrottleRequestsTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
 
         Throttle::exceeded('no-such-budget', Request::create('/'));
+    }
+
+    public function test_an_unknown_mode_is_an_error()
+    {
+        config(['ig-common.throttle.mode' => 'enforced']);
+
+        $this->get('/page')->assertStatus(500);
+        $this->expectExceptionMessage('Unknown throttle mode "enforced"');
+
+        Throttle::mode();
+    }
+
+    public function test_an_empty_mode_is_an_error()
+    {
+        config(['ig-common.throttle.mode' => '']);
+        $this->expectException(InvalidArgumentException::class);
+
+        Throttle::mode();
+    }
+
+    public function test_an_unknown_mode_of_a_named_budget_is_an_error()
+    {
+        config(['ig-common.throttle.budgets.card-lookup.mode' => 'enforced']);
+        $this->get('/page')->assertOk();
+        $this->expectExceptionMessage('(budget card-lookup)');
+
+        Throttle::mode('card-lookup');
     }
 
     public function test_a_budget_cannot_take_the_name_of_a_global_one()

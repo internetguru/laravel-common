@@ -41,22 +41,38 @@ return [
 
     // Request budgets per minute, per account or guest address: 'read' for page
     // views and typing, 'write' for submissions and Livewire actions. 'mode' is
-    // log (refuse no one), enforce or off; off in unit tests. 'except' lists
+    // enforce, log (refuse no one) or off; off in unit tests. 'except' lists
     // routes that never count, such as webhooks. 'budgets' adds named ones:
     // 'name' => ['limit' => 30, 'per' => 60, 'routes' => [...], 'mode' => ...],
-    // spent by their routes and by Throttle::exceeded('name').
+    // spent by their routes and by Throttle::exceeded('name'); 'scope' => 'shared'
+    // counts all visitors together.
     'throttle' => [
-        'mode' => env('IG_THROTTLE_MODE', 'log'),
+        'mode' => env('IG_THROTTLE_MODE', 'enforce'),
         'read' => [
             'guest' => (int) env('IG_THROTTLE_READ_GUEST', 120),
-            'user' => (int) env('IG_THROTTLE_READ_USER', 300),
+            'user' => (int) env('IG_THROTTLE_READ_USER', 120),
         ],
         'write' => [
             'guest' => (int) env('IG_THROTTLE_WRITE_GUEST', 60),
-            'user' => (int) env('IG_THROTTLE_WRITE_USER', 120),
+            'user' => (int) env('IG_THROTTLE_WRITE_USER', 60),
         ],
         'except' => [],
         'budgets' => [],
+    ],
+
+    // Let in only people: a browser without a pass gets a check page (Cloudflare Turnstile) with a
+    // 403 instead of any address, and a pass for 'minutes' once it succeeds. Off by default; on without
+    // both keys it lets nobody in. 'except' lists path patterns (not route names) open to everyone, such as payment notifications,
+    // 'allow_ips' addresses or networks that never see the check, such as monitoring.
+    // 'requests_per_minute' limits one pass, so bots cannot share it.
+    'human_check' => [
+        'enabled' => filter_var(env('IG_HUMAN_CHECK', false), FILTER_VALIDATE_BOOL),
+        'site_key' => env('TURNSTILE_SITE_KEY'),
+        'secret_key' => env('TURNSTILE_SECRET_KEY'),
+        'minutes' => (int) env('IG_HUMAN_CHECK_MINUTES', 1440),
+        'requests_per_minute' => (int) env('IG_HUMAN_CHECK_REQUESTS', 300),
+        'except' => [],
+        'allow_ips' => array_filter(array_map('trim', explode(',', (string) env('IG_HUMAN_CHECK_ALLOW_IPS', '')))),
     ],
 
     // Baseline response security headers, set on every web response as defaults (never overriding a

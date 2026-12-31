@@ -20,6 +20,7 @@ use InternetGuru\LaravelCommon\Contracts\ProvidesAppIcons;
 use InternetGuru\LaravelCommon\Exceptions\Handler;
 use InternetGuru\LaravelCommon\Http\Controllers\ManifestController;
 use InternetGuru\LaravelCommon\Http\Middleware\CheckPostItemNames;
+use InternetGuru\LaravelCommon\Http\Middleware\HumanCheck;
 use InternetGuru\LaravelCommon\Http\Middleware\InjectMetaRobots;
 use InternetGuru\LaravelCommon\Http\Middleware\InjectUmamiScript;
 use InternetGuru\LaravelCommon\Http\Middleware\KeepOutOfHistory;
@@ -92,6 +93,7 @@ class CommonServiceProvider extends ServiceProvider
         $this->applySqliteDefaults();
         $this->maskQueryBindings();
         $this->mergeThrottleConfig();
+        $this->mergeHumanCheckConfig();
         $this->switchOffThrottleInUnitTests();
 
         // Scoped, not singleton: the sanitizer remembers which keys it has
@@ -324,6 +326,8 @@ class CommonServiceProvider extends ServiceProvider
             return;
         }
 
+        $kernel->pushMiddleware(HumanCheck::class);
+
         $groups = $kernel->getMiddlewareGroups();
         $groups['web'] = array_values(array_diff($groups['web'] ?? [], self::FRAMEWORK_CSRF_MIDDLEWARE));
         $kernel->setMiddlewareGroups($groups);
@@ -535,6 +539,13 @@ class CommonServiceProvider extends ServiceProvider
     {
         $defaults = (require __DIR__ . '/../config/ig-common.php')['throttle'];
         config(['ig-common.throttle' => array_replace_recursive($defaults, (array) config('ig-common.throttle', []))]);
+    }
+
+    // An application setting only its exceptions keeps the package's keys and limits
+    private function mergeHumanCheckConfig(): void
+    {
+        $defaults = (require __DIR__ . '/../config/ig-common.php')['human_check'];
+        config(['ig-common.human_check' => array_replace($defaults, (array) config('ig-common.human_check', []))]);
     }
 
     // A test that checks throttling switches it on again with config()

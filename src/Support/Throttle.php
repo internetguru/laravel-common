@@ -3,6 +3,8 @@
 namespace InternetGuru\LaravelCommon\Support;
 
 use Closure;
+use Illuminate\Contracts\Cache\LockProvider;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -11,7 +13,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use InvalidArgumentException;
 use Symfony\Component\HttpFoundation\IpUtils;
 
-// Request budgets per account, or per address for a guest; see ig-common.throttle
+// Request budgets per account, per address for a guest, or shared by everyone; see ig-common.throttle
 class Throttle
 {
     public const READ = 'read';
@@ -22,8 +24,8 @@ class Throttle
 
     /** The limits per minute when the configuration lacks them. */
     public const DEFAULTS = [
-        self::READ => ['guest' => 120, 'user' => 300],
-        self::WRITE => ['guest' => 60, 'user' => 120],
+        self::READ => ['guest' => 120, 'user' => 120],
+        self::WRITE => ['guest' => 60, 'user' => 60],
     ];
 
     /** @var (Closure(Request, string): bool)|null */
@@ -45,7 +47,16 @@ class Throttle
             ? config("ig-common.throttle.budgets.$budget.mode", $global)
             : $global;
 
-        return in_array($mode, self::MODES, true) ? $mode : 'log';
+        if (! in_array($mode, self::MODES, true)) {
+            throw new InvalidArgumentException(sprintf(
+                'Unknown throttle mode %s in ig-common.throttle%s; use one of: %s.',
+                json_encode($mode),
+                $budget === null ? '' : " (budget $budget)",
+                implode(', ', self::MODES),
+            ));
+        }
+
+        return $mode;
     }
 
     // Counts one attempt; true only once the budget is spent and enforced
@@ -68,6 +79,34 @@ class Throttle
         RateLimiter::hit($key, $seconds);
 
         return false;
+    }
+
+    // Records an attempt whatever the budget has left, for code that counts only some of them, such as failures
+    public static function hit(string $budget, ?Request $request = null): void
+    {
+        $request ??= request();
+        [$limit, $seconds] = self::limit($budget, $request);
+        $mode = self::mode($budget);
+
+        if ($mode === 'off' || self::isExempt($request, $budget)) {
+            return;
+        }
+
+        $key = self::key($budget, $request);
+        if (self::increment($key, $seconds) >= $limit) {
+            self::report($budget, $mode, $key, $request);
+        }
+    }
+
+    // Counts nothing; true once the budget is spent and enforced
+    public static function isSpent(string $budget, ?Request $request = null): bool
+    {
+        $request ??= request();
+        [$limit] = self::limit($budget, $request);
+
+        return self::mode($budget) === 'enforce'
+            && ! self::isExempt($request, $budget)
+            && RateLimiter::tooManyAttempts(self::key($budget, $request), $limit);
     }
 
     /**
@@ -169,8 +208,30 @@ class Throttle
         return self::$exemption !== null && (self::$exemption)($request, $budget);
     }
 
+    // Under a lock where the store has one, because the file cache loses parallel hits
+    private static function increment(string $key, int $seconds): int
+    {
+        $store = Cache::store(config('cache.limiter'))->getStore();
+        $hit = fn (): int => RateLimiter::hit($key, $seconds);
+
+        if (! $store instanceof LockProvider) {
+            return $hit();
+        }
+
+        try {
+            return $store->lock("$key:lock", 10)->block(5, $hit);
+        } catch (LockTimeoutException) {
+            // A flood must not turn into server errors; a hit lost in parallel is the lesser harm
+            return $hit();
+        }
+    }
+
     private static function key(string $budget, Request $request): string
     {
+        if (! self::isGlobal($budget) && config("ig-common.throttle.budgets.$budget.scope") === 'shared') {
+            return "ig-throttle:$budget:shared";
+        }
+
         $user = $request->user();
 
         return "ig-throttle:$budget:" . ($user !== null

@@ -20,6 +20,7 @@ return [
 
     'sharing.title' => 'Sharing your data',
     'sharing.body' => 'We do not sell your personal data. We share it only with the service providers needed to run the service, with your consent, or where the law requires it.',
+    'sharing.human_check' => 'Before the site opens, Cloudflare Turnstile checks that you are not a robot. It processes your IP address and technical data about your browser (legitimate interest: protection against attacks). A necessary cookie then remembers that you passed.',
 
     'security.title' => 'Data security',
     'security.body' => 'We use appropriate technical and organizational measures to protect your data against unauthorized access, alteration, disclosure or destruction.',

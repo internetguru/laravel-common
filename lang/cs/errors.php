@@ -2,6 +2,9 @@
 
 return [
 
+    '400' => 'Neplatný požadavek',
+    '400_message' => 'Omlouváme se, tento požadavek nelze zpracovat. Zkontrolujte zadané údaje a zkuste to znovu.',
+
     '401' => 'Neautorizováno',
     '401_message' => 'Omlouváme se, ale nemáte oprávnění k přístupu na tuto stránku.',
 

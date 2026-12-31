@@ -2,6 +2,9 @@
 
 return [
 
+    '400' => 'Bad request',
+    '400_message' => 'Sorry, this request could not be processed. Please check what you entered and try again.',
+
     '401' => 'Unauthorized',
     '401_message' => 'Sorry, you are not authorized to access this page.',
 

@@ -4,6 +4,9 @@ namespace InternetGuru\LaravelCommon\Exceptions;
 
 use GuzzleHttp\Exception\ConnectException;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Container\BoundMethod;
+use Illuminate\Container\Util;
+use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Illuminate\Http\Client\ConnectionException as HttpClientConnectionException;
 use Illuminate\Http\JsonResponse;
@@ -17,6 +20,7 @@ use Illuminate\Support\ViewErrorBag;
 use Illuminate\Validation\ValidationException;
 use InternetGuru\LaravelCommon\Support\WatchRequest;
 use Livewire\Exceptions\ComponentNotFoundException;
+use Livewire\Exceptions\EventHandlerDoesNotExist;
 use Livewire\Exceptions\LivewireReleaseTokenMismatchException;
 use Livewire\Exceptions\MaxNestingDepthExceededException;
 use Livewire\Exceptions\MethodNotFoundException;
@@ -25,13 +29,18 @@ use Livewire\Exceptions\PublicPropertyNotFoundException;
 use Livewire\Exceptions\TooManyCallsException;
 use Livewire\Exceptions\TooManyComponentsException;
 use Livewire\Features\SupportComputed\CannotCallComputedDirectlyException;
+use Livewire\Features\SupportEvents\SupportEvents;
 use Livewire\Features\SupportFileUploads\MissingFileUploadsTraitException;
 use Livewire\Features\SupportLifecycleHooks\DirectlyCallingLifecycleHooksNotAllowedException;
 use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Features\SupportReactiveProps\CannotMutateReactivePropException;
+use Livewire\ImplicitlyBoundMethod;
 use Livewire\Mechanisms\HandleComponents\CorruptComponentPayloadException;
+use Livewire\Mechanisms\HandleComponents\HandleComponents;
+use Livewire\Wrapped;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
+use TypeError;
 
 class Handler extends ExceptionHandler
 {
@@ -56,6 +65,7 @@ class Handler extends ExceptionHandler
         ComponentNotFoundException::class,
         CorruptComponentPayloadException::class,
         DirectlyCallingLifecycleHooksNotAllowedException::class,
+        EventHandlerDoesNotExist::class,
         LivewireReleaseTokenMismatchException::class,
         MaxNestingDepthExceededException::class,
         MethodNotFoundException::class,
@@ -120,7 +130,12 @@ class Handler extends ExceptionHandler
                 return;
             }
 
-            $statusCode = $e instanceof HttpExceptionInterface ? $e->getStatusCode() : 500;
+            $statusCode = match (true) {
+                $e instanceof HttpExceptionInterface => $e->getStatusCode(),
+                // the client's mistake, not a crash; not 419, whose reload would repeat a call made on load forever
+                $isLivewireRequest && $this->isMalformedLivewirePayload($e) => 400,
+                default => 500,
+            };
 
             // Explicitly render Laravel's debug page when in debug mode
             if (app()->hasDebugModeEnabled()) {
@@ -142,7 +157,7 @@ class Handler extends ExceptionHandler
 
             // throttle handling
             if ($statusCode == 429) {
-                $headers = $e->getHeaders();
+                $headers = $e instanceof HttpExceptionInterface ? $e->getHeaders() : [];
 
                 // The page, not a reload: a component that calls an action on load would be refused again at once
                 if ($isLivewireRequest) {
@@ -209,7 +224,7 @@ class Handler extends ExceptionHandler
      */
     private function errorPage(Request $request, Throwable $e, int $statusCode, ?string $messageKey = null): Response
     {
-        $key = in_array($statusCode, [401, 402, 403, 404, 419, 429, 500, 503]) ? (string) $statusCode : 'unknown';
+        $key = in_array($statusCode, [400, 401, 402, 403, 404, 419, 429, 500, 503]) ? (string) $statusCode : 'unknown';
         $locale = $statusCode >= 500 ? $this->serverErrorLocale($request) : app()->getLocale();
 
         // Left without a Content-Type until the kernel prepares it, so the web middleware inject no scripts into the page
@@ -255,7 +270,9 @@ class Handler extends ExceptionHandler
     public function report(Throwable $e): void
     {
         if ($this->isMalformedLivewirePayload($e)) {
-            Log::debug('Discarded malformed Livewire payload: ' . $e->getMessage(), [
+            // a visitor can cause a refused argument too, e.g. by clearing a number field, so it stays visible
+            $level = $this->isRefusedActionCall($e->getPrevious() ?? $e) ? 'warning' : 'debug';
+            Log::log($level, 'Discarded malformed Livewire payload: ' . $e->getMessage(), [
                 'exception' => $e::class,
                 'origin' => $e->getFile() . ':' . $e->getLine(),
             ]);
@@ -291,7 +308,7 @@ class Handler extends ExceptionHandler
             return true;
         }
 
-        if ($this->isUnknownSynthesizerKey($e)) {
+        if ($this->isUnknownSynthesizerKey($e) || $this->isRefusedActionCall($e)) {
             return true;
         }
 
@@ -323,6 +340,47 @@ class Handler extends ExceptionHandler
     {
         return str_contains($e->getFile(), self::LIVEWIRE_SOURCE)
             && ($e->getTrace()[0]['function'] ?? '') === 'findByKey';
+    }
+
+    // A missing or mistyped argument stops the call before the action runs; an error inside the action still reports
+    private function isRefusedActionCall(Throwable $e): bool
+    {
+        $trace = $e->getTrace();
+        $origin = $trace[0] ?? [];
+
+        $isRefused = match (true) {
+            $e instanceof BindingResolutionException => ($origin['function'] ?? '') === 'addDependencyForCallParameter',
+            $e instanceof TypeError => str_ends_with($origin['file'] ?? '', '/Container/BoundMethod.php')
+                && str_contains($e->getMessage(), "::{$origin['function']}(): Argument #"),
+            default => false,
+        };
+
+        return $isRefused && $this->isCalledByClient($trace);
+    }
+
+    /**
+     * Livewire calls mount() and the other hooks the same way, but their arguments come from our own code.
+     *
+     * @param  list<array<string, mixed>>  $trace
+     */
+    private function isCalledByClient(array $trace): bool
+    {
+        $index = 1;
+        while (in_array($trace[$index]['class'] ?? '', [BoundMethod::class, ImplicitlyBoundMethod::class, Util::class], true)) {
+            $index++;
+        }
+
+        // Anything else in between is our own code calling the container, such as an action running a job
+        if (($trace[$index]['class'] ?? '') !== Wrapped::class) {
+            return false;
+        }
+
+        $caller = $trace[$index + 1] ?? [];
+
+        return in_array([$caller['class'] ?? '', $caller['function'] ?? ''], [
+            [HandleComponents::class, 'callMethods'],
+            [SupportEvents::class, 'call'],
+        ], true);
     }
 
     private function back(): RedirectResponse
