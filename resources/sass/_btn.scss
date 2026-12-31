@@ -100,3 +100,49 @@
         color: $gray-500;
     }
 }
+
+/// An action that is unavailable now (`x-ig::inactive`): gray, but dark enough to read. A disabled
+/// button would get neither focus nor a tooltip, so it only looks like one.
+.ig-inactive {
+    cursor: not-allowed;
+
+    &,
+    &:hover,
+    &:focus,
+    &:active {
+        color: $gray-600 !important;
+    }
+
+    &:not(:focus-visible) {
+        box-shadow: none;
+    }
+
+    // The ring of its own, as the look it takes over may have none
+    &:focus-visible {
+        outline: 0.125rem solid $gray-700;
+        outline-offset: 0.125rem;
+    }
+
+    &.dropdown-item {
+        background: none;
+    }
+
+    &.btn:not(.btn-link) {
+        &,
+        &:hover,
+        &:focus,
+        &:active {
+            color: $gray-700 !important;
+            background: $gray-200 !important;
+            border-color: $gray-400 !important;
+        }
+    }
+
+    // An item of a menu keeps the look of the menu
+    &:not(.btn, .dropdown-item) {
+        padding: 0;
+        border: 0;
+        background: none;
+        font: inherit;
+    }
+}

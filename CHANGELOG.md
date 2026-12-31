@@ -4,6 +4,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [15.2.0] - 2026-12-31
+
+_Stable release based on [15.2.0-rc.1]._
+
+## [15.2.0-rc.1] - 2026-12-31
+
+### Added
+
+- `<x-ig::inactive>` shows an unavailable action grayed out, with the reason in a tooltip. `<x-ig::submit :inactive="…">` does the same for a submit button.
+
+### Changed
+
+- The label of a disabled checkbox is gray.
+- The switch of `ig:safe` is kept in `storage/framework/cache/ig-safe`, which git ignores. If safe mode is on while you update, turn it on again and delete `storage/framework/ig-safe`.
+
 ## [15.1.0] - 2026-12-30
 
 _Stable release based on [15.1.0-rc.1]._
@@ -3325,6 +3340,8 @@ _Stable release based on [0.1.0-rc.1]._
 
 ## [0.0.0] - 2024-09-12
 
+[15.2.0]: https://github.com/internetguru/laravel-common/compare/v15.1.0...v15.2.0
+[15.2.0-rc.1]: https://github.com/internetguru/laravel-common/compare/v15.1.0...staging
 [15.1.0]: https://github.com/internetguru/laravel-common/compare/v15.0.0...v15.1.0
 [15.1.0-rc.1]: https://github.com/internetguru/laravel-common/compare/v15.0.0...staging
 [15.0.0]: https://github.com/internetguru/laravel-common/compare/v14.19.0...v15.0.0
