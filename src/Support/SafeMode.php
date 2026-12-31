@@ -50,11 +50,12 @@ class SafeMode
         }
     }
 
-    // A file like that of `artisan down`: clearing the cache must not end safe mode, and read-only mode refuses database writes
+    // A file like that of `artisan down`, as read-only mode refuses database writes. Beside the cache's `data`, where every
+    // application's git ignores it and clearing the cache leaves it alone
     public static function path(): string
     {
         // Tests share the storage with the running application, whose switch must not change them
-        return storage_path('framework/ig-safe' . (app()->runningUnitTests() ? '-testing' : ''));
+        return storage_path('framework/cache/ig-safe' . (app()->runningUnitTests() ? '-testing' : ''));
     }
 
     private static function readSwitch(): ?int

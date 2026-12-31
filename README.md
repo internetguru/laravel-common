@@ -458,7 +458,7 @@ php artisan ig:safe on --for=2h   # m, h or d; without --for until `ig:safe off`
 php artisan ig:safe               # tells whether it is on
 ```
 
-- **The switch** is the file `storage/framework/ig-safe`, so clearing the cache does not end it and it works in read-only mode. It applies from the next request. Every server and container that should follow it, including the queue, needs the same `storage` directory; otherwise set `APP_SAFE=true`, rebuild the config cache and restart the workers. The command cannot turn `APP_SAFE` off.
+- **The switch** is the file `storage/framework/cache/ig-safe`, so clearing the cache does not end it and it works in read-only mode. It applies from the next request. Every server and container that should follow it, including the queue, needs the same `storage` directory; otherwise set `APP_SAFE=true`, rebuild the config cache and restart the workers. The command cannot turn `APP_SAFE` off.
 - **In code**, ask `SafeMode::active()` at the time of use, not at boot.
 - **Throttling:** what is only logged is enforced (`off` stays off), and every limit becomes `min(limit, max(limit / 2 rounded up, floor))`. The floor is what a real visitor or a shared office needs: `read` 60, `write` 30, and `'floor' => 10` in a named budget, 0 by default. Laravel's own `throttle:` limits do not change.
 - **Emails:** list the notifications still mailed in `ig-common.safe.essential_notifications`, by class or interface. The rest is dropped, not sent later, and logged as `Email not sent in safe mode`. Without a list nothing is held back. Notifications implementing `EssentialNotification`, such as sign-in PINs, are always mailed.
@@ -1973,7 +1973,7 @@ php artisan vendor:publish --tag=ig-common:lang
 Changes worth considering that were not carried out yet: what to do and why.
 
 - **giftcarder, ohana-laravel: use `<x-ig::inactive>`.** Both have a component of their own for an unavailable action, `<x-inactive-button>` with `.btn-inactive` and `<x-no-permission>` with `.is-inactive`. Replace and delete them once they update to laravel-common 15.2.
-- **Applications: show tooltips.** `<x-ig::inactive>` tells its reason in a Bootstrap tooltip, which an application has to initialize itself (see giftcarder's `resources/js/bootstrap-init.js`). Check each application when it updates to 15.2; bookshelf has none. Consider initializing them in `ig::common-js`.
+- **Applications: show tooltips.** `<x-ig::inactive>` tells its reason in a Bootstrap tooltip, which an application has to initialize itself (see giftcarder's `resources/js/bootstrap-init.js`). When they update to 15.2: steakgrill and bookshelf initialize none on their own, and giftcarder_www, martapavelka and internetguru-laravel only those on the page at load, not those Livewire adds. Consider initializing them in `ig::common-js`.
 - **Safe mode: turn it on and off automatically.** Decide what turns it on (spent shared budgets, refused reCAPTCHA) and when it ends, and alert managers by log and email at each change. Until then only `ig:safe` and `APP_SAFE` do.
 - **Safe mode: routes open only from a role up.** Let an application list routes that answer 403 below a role in safe mode. This package knows no roles, so laravel-user would supply the check. Sign-in and sign-out must stay open, and open Livewire pages need the check on their updates too.
 - **Safe mode: mask emails and phones.** Add a shared helper that masks them below a manager, except one's own. Sorting and filtering by a masked column would still reveal it.

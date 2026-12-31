@@ -19,10 +19,11 @@ class InactiveTest extends TestCase
 
     public function test_a_submit_button_turns_inactive_only_with_a_reason()
     {
-        $inactive = $this->blade('<x-ig::submit :inactive="$hint" class="extra" x-bind:disabled="! changed">Save</x-ig::submit>', ['hint' => 'Paused']);
+        $inactive = $this->blade('<x-ig::submit :inactive="$hint" class="extra" x-bind:disabled="! changed" wire:click="save">Save</x-ig::submit>', ['hint' => 'Paused']);
         $inactive->assertSee('type="button"', false);
         $inactive->assertSee('class="ig-inactive btn btn-primary mt-3 extra"', false);
         $inactive->assertDontSee('x-bind:disabled', false);
+        $inactive->assertDontSee('wire:click', false);
 
         $active = $this->blade('<x-ig::submit :inactive="$hint">Save</x-ig::submit>', ['hint' => null]);
         $active->assertSee('type="submit"', false);

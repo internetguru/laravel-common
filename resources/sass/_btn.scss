@@ -111,7 +111,16 @@
     &:focus,
     &:active {
         color: $gray-600 !important;
+    }
+
+    &:not(:focus-visible) {
         box-shadow: none;
+    }
+
+    // The ring of its own, as the look it takes over may have none
+    &:focus-visible {
+        outline: 0.125rem solid $gray-700;
+        outline-offset: 0.125rem;
     }
 
     &.btn:not(.btn-link) {

@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ### Changed
 
 - The label of a disabled checkbox is gray.
+- The switch of `ig:safe` is kept in `storage/framework/cache/ig-safe`, which git ignores. If safe mode is on while you update, turn it on again.
 
 ## [15.1.0] - 2026-12-30
 
