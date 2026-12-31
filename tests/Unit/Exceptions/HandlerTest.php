@@ -15,6 +15,8 @@ use InternetGuru\LaravelCommon\Exceptions\BotPayloadException;
 use InternetGuru\LaravelCommon\Exceptions\DbReadOnlyException;
 use InternetGuru\LaravelCommon\Exceptions\Handler;
 use InternetGuru\LaravelCommon\Exceptions\ShownHttpException;
+use Livewire\Attributes\On;
+use Livewire\Component;
 use Livewire\Exceptions\ComponentNotFoundException;
 use Livewire\Exceptions\MissingRulesException;
 use Livewire\Features\SupportFileUploads\MissingFileUploadsTraitException;
@@ -507,7 +509,7 @@ class HandlerTest extends TestCase
 
         $this->handler->report($e);
 
-        Log::shouldHaveReceived('debug')->once();
+        Log::shouldHaveReceived('log')->once()->withArgs(fn (string $level) => $level === 'debug');
         Log::shouldNotHaveReceived('error');
     }
 
@@ -527,7 +529,7 @@ class HandlerTest extends TestCase
 
         $this->handler->report($e);
 
-        Log::shouldHaveReceived('debug')->once();
+        Log::shouldHaveReceived('log')->once()->withArgs(fn (string $level) => $level === 'debug');
         Log::shouldNotHaveReceived('error');
     }
 
@@ -547,7 +549,7 @@ class HandlerTest extends TestCase
 
         $this->handler->report($e);
 
-        Log::shouldHaveReceived('debug')->once();
+        Log::shouldHaveReceived('log')->once()->withArgs(fn (string $level) => $level === 'debug');
         Log::shouldNotHaveReceived('error');
     }
 
@@ -559,7 +561,7 @@ class HandlerTest extends TestCase
 
         $this->handler->report($e);
 
-        Log::shouldHaveReceived('debug')->once();
+        Log::shouldHaveReceived('log')->once()->withArgs(fn (string $level) => $level === 'debug');
         Log::shouldNotHaveReceived('error');
     }
 
@@ -571,7 +573,7 @@ class HandlerTest extends TestCase
 
         $this->handler->report($e);
 
-        Log::shouldNotHaveReceived('debug');
+        Log::shouldNotHaveReceived('log');
     }
 
     private function synthesizerFailure(mixed $keyOrTarget): \Exception
@@ -591,7 +593,7 @@ class HandlerTest extends TestCase
 
         $this->handler->report(new ViewException('...', 0, 1, 'view.blade.php', 12, new CorruptComponentPayloadException('feedback')));
 
-        Log::shouldHaveReceived('debug')->once();
+        Log::shouldHaveReceived('log')->once()->withArgs(fn (string $level) => $level === 'debug');
         Log::shouldNotHaveReceived('error');
     }
 
@@ -601,7 +603,7 @@ class HandlerTest extends TestCase
 
         $this->handler->report(new RuntimeException('the reservation could not be saved'));
 
-        Log::shouldNotHaveReceived('debug');
+        Log::shouldNotHaveReceived('log');
         Log::shouldHaveReceived('error')->once();
     }
 
@@ -611,7 +613,7 @@ class HandlerTest extends TestCase
 
         $this->handler->report(new MissingRulesException(new \stdClass));
 
-        Log::shouldNotHaveReceived('debug');
+        Log::shouldNotHaveReceived('log');
         Log::shouldHaveReceived('error')->once();
     }
 
@@ -621,8 +623,147 @@ class HandlerTest extends TestCase
 
         $this->handler->report(new \TypeError('htmlspecialchars(): Argument #1 ($string) must be of type string, array given'));
 
-        Log::shouldNotHaveReceived('debug');
+        Log::shouldNotHaveReceived('log');
         Log::shouldHaveReceived('error')->once();
+    }
+
+    /**
+     * @return array<string, array{0: string, 1: array<int, mixed>, 2: string}>
+     */
+    public static function forgedCallProvider(): array
+    {
+        return [
+            'missing argument' => ['share', [], 'warning'],
+            'mistyped argument' => ['share', [['a']], 'warning'],
+            'cleared number field' => ['count', [''], 'warning'],
+            'missing event argument' => ['__dispatch', ['share-url', []], 'warning'],
+            'mistyped event argument' => ['__dispatch', ['share-url', ['url' => ['a']]], 'warning'],
+            'unknown event' => ['__dispatch', ['no-such-event', []], 'debug'],
+        ];
+    }
+
+    /**
+     * @param  array<int, mixed>  $arguments
+     */
+    #[DataProvider('forgedCallProvider')]
+    public function test_a_livewire_call_the_component_cannot_take_gets_the_400_page_and_logs_no_error(string $method, array $arguments, string $level)
+    {
+        $e = $this->livewireFailure(fn () => Livewire::test(ActionStub::class)->call($method, ...$arguments));
+        app()['env'] = 'production';
+        config(['app.debug' => false]);
+        $this->request->headers->set('X-Livewire', 'true');
+        Log::spy();
+
+        $this->handler->report($e);
+
+        $response = $this->handler->render($this->request, $e);
+
+        $this->assertSame(400, $response->getStatusCode());
+        $this->assertSame('ig-common::errors.page', $response->original->name());
+        $this->assertSame(__('ig-common::errors.400'), $response->original->getData()['title']);
+        Log::shouldHaveReceived('log')->once()->withArgs(fn (string $logged) => $logged === $level);
+        Log::shouldNotHaveReceived('error');
+    }
+
+    public function test_an_error_of_our_own_in_a_livewire_component_is_still_a_500_and_reports()
+    {
+        $failures = [
+            'call inside an action' => fn () => Livewire::test(ActionStub::class)->call('failInside'),
+            'operator inside an action' => fn () => Livewire::test(ActionStub::class)->call('failOnOperator', 'a'),
+            'job run by an action' => fn () => Livewire::test(ActionStub::class)->call('runJob'),
+            'container call by an action' => fn () => Livewire::test(ActionStub::class)->call('callThroughContainer'),
+            'mount without its argument' => fn () => Livewire::test(MountStub::class),
+            'mount with a mistyped argument' => fn () => Livewire::test(MountStub::class, ['id' => ['a']]),
+        ];
+        $exceptions = array_map($this->livewireFailure(...), $failures);
+        app()['env'] = 'production';
+        config(['app.debug' => false]);
+        $this->request->headers->set('X-Livewire', 'true');
+
+        Log::spy();
+
+        foreach ($exceptions as $case => $e) {
+            $this->handler->report($e);
+
+            $this->assertSame(500, $this->handler->render($this->request, $e)->getStatusCode(), $case);
+        }
+
+        Log::shouldNotHaveReceived('log');
+        Log::shouldHaveReceived('error')->times(count($failures));
+    }
+
+    public function test_a_number_sent_as_text_still_reaches_the_action()
+    {
+        Livewire::test(ActionStub::class)->call('count', '5')->assertSet('total', 5);
+    }
+
+    private function livewireFailure(\Closure $call): \Throwable
+    {
+        try {
+            $call();
+        } catch (\Throwable $e) {
+            return $e;
+        }
+
+        $this->fail('Livewire accepted the call.');
+    }
+}
+
+class ActionStub extends Component
+{
+    public string $url = '';
+
+    public int $total = 0;
+
+    #[On('share-url')]
+    public function share(string $url): void
+    {
+        $this->url = $url;
+    }
+
+    public function count(int $number): void
+    {
+        $this->total = $number;
+    }
+
+    public function failInside(): void
+    {
+        $this->share(...[['a']]);
+    }
+
+    public function runJob(): void
+    {
+        dispatch_sync(new UnresolvableJobStub);
+    }
+
+    public function callThroughContainer(): void
+    {
+        app()->call([$this, 'count'], ['number' => 'abc']);
+    }
+
+    public function failOnOperator(string $value): void
+    {
+        $this->total = [] - $value;
+    }
+
+    public function render(): string
+    {
+        return '<div></div>';
+    }
+}
+
+class UnresolvableJobStub
+{
+    public function handle(string $token): void {}
+}
+
+class MountStub extends Component
+{
+    public function mount(int $id): void {}
+
+    public function render(): string
+    {
+        return '<div></div>';
     }
 }
 

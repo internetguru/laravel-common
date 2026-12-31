@@ -18,6 +18,7 @@
   - [TranslationServiceProvider](#translationserviceprovider)
 - [Middleware](#middleware)
   - [CheckPostItemNames](#checkpostitemnames-middleware)
+  - [HumanCheck](#humancheck-middleware)
   - [InjectMetaRobots](#injectmetarobots-middleware)
   - [InjectUmamiScript](#injectumamiscript-middleware)
   - [PreventDuplicateSubmissions](#preventduplicatesubmissions-middleware)
@@ -368,6 +369,17 @@ LANG_DOMAINS=cs:example.cz,da:example.dk
 
 A subclass can put a locale ahead of the session by overriding `preferredLocale()`, and keep a chosen one beyond it by overriding `rememberLocale($lang)`; laravel-user does both with the signed-in user's `lang` column.
 
+### `HumanCheck` Middleware
+
+> Lets in only people: a browser without a pass gets a check page with a 403 instead of any address, and opens the address it wanted once it passes [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/).
+
+- **Turn it on** with `IG_HUMAN_CHECK=true`, `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`. Without the keys it lets nobody in and logs an error. It also hides the site from search engines and link previews.
+- It runs globally, before routing, so unknown addresses are covered too. Files the web server serves from `public/` are not.
+- **The pass** is an encrypted cookie for `IG_HUMAN_CHECK_MINUTES` (1440), valid for one host and one browser. Forms and Livewire requests of a page already open work for the same time again after it expires. It allows `IG_HUMAN_CHECK_REQUESTS` (300) requests a minute.
+- **Let through:** path patterns in `human_check.except` (`orders/*/status`, not route names), such as payment notifications and pages a gateway returns the customer to by POST, which comes without the pass, and addresses in `IG_HUMAN_CHECK_ALLOW_IPS`, such as monitoring (comma separated). The web app manifest is always open.
+- **When Cloudflare is down** nobody new gets in; `IG_HUMAN_CHECK=false` opens the site.
+- **Try it locally** with [Cloudflare's test keys](https://developers.cloudflare.com/turnstile/troubleshooting/testing/). Never deploy them, they let everyone in.
+
 ### `SetPrevPage` Middleware
 
 > Tracks the current and previous page URLs in the session for GET requests. Used internally by the exception handler to redirect users back to meaningful pages on errors.
@@ -379,8 +391,8 @@ Ignores AJAX requests and image (`img/*`) requests. Prevents tracking the same U
 > Counts every request against a per-minute budget, per account for a signed-in user and per address for a guest, and refuses it with 429 once the budget is spent.
 
 - **`read`** counts page views and Livewire requests that only sync or re-render (`$commit`, `$refresh`, `$set`, `$sync`); **`write`** counts form submissions, PUT, PATCH and DELETE, and Livewire requests that call a component method. A request counts as Livewire only when it is a POST to Livewire's update route. The background change checks of `<x-ig::watch />` and `<x-ig::page-watch />` never count.
-- **Mode** (`IG_THROTTLE_MODE`): `log` (the default) refuses no one and logs `Request throttled` once per counter and window, to calibrate the limits from real traffic; `enforce` refuses; `off` counts nothing. Off in unit tests: a test switches it on with `config(['ig-common.throttle.mode' => 'enforce'])`.
-- **Limits** per minute: `read` 120 for a guest and 300 for a signed-in user, `write` 60 and 120 (`IG_THROTTLE_READ_GUEST`, `IG_THROTTLE_READ_USER`, `IG_THROTTLE_WRITE_GUEST`, `IG_THROTTLE_WRITE_USER`). They are a backstop against scripts, set well above what a person does.
+- **Mode** (`IG_THROTTLE_MODE`): `enforce` (the default) refuses; `log` refuses no one, to calibrate the limits from real traffic; both log `Request throttled` once per counter and window; `off` counts nothing. Any other value, an empty one included, throws an exception. Off in unit tests: a test switches it on with `config(['ig-common.throttle.mode' => 'enforce'])`.
+- **Limits** per minute: `read` 120 and `write` 60, the same for a guest and a signed-in user, each with a counter of their own (`IG_THROTTLE_READ_GUEST`, `IG_THROTTLE_READ_USER`, `IG_THROTTLE_WRITE_GUEST`, `IG_THROTTLE_WRITE_USER`). They are a backstop against scripts, set well above what a person does.
 - **`except`** lists route names or paths that never count, such as payment webhooks and gateway callbacks.
 - **Named budgets** limit a page or a value more strictly. Declare one under `throttle.budgets`; an application's `throttle` keys are merged into the package's, so the rest keeps its defaults. Its routes spend from it, and so does code through `Throttle::exceeded()`, which counts one attempt and tells whether the budget is spent and enforced. A named budget follows the global mode unless it sets its own, so a strict limit can enforce while `read` and `write` still only log; a global `off` switches every budget off, including in unit tests. The names `read` and `write` are taken, and a name must not contain a dot.
 
@@ -399,6 +411,19 @@ if (Throttle::exceeded('gift-card-lookup')) {
 ```
 
   Code that calls `Throttle::exceeded()` on a route the budget already lists spends twice per request.
+- **Shared budgets:** a named budget with `'scope' => 'shared'` has one counter for the whole application, so spreading requests over many addresses does not get around it. One visitor can spend it for everyone, so answer a spent one with an extra check, such as reCAPTCHA, rather than a refusal, and give it no `routes`.
+- **Counting only failures:** `Throttle::hit('name')` records an attempt, and `Throttle::isSpent('name')` tells whether the budget is spent and enforced without counting one. `hit()` counts under a lock where the cache store supports it, and logs `Request throttled` once per window when the limit is reached.
+
+```php
+// 'budgets' => ['code-failed' => ['limit' => 30, 'per' => 3600, 'scope' => 'shared', 'mode' => 'enforce']]
+if (Throttle::isSpent('code-failed')) {
+    // ask for reCAPTCHA
+}
+if (! $valid) {
+    Throttle::hit('code-failed');
+}
+```
+
 - **Exemptions:** register a closure once at boot to let some requests past a budget, e.g. staff past a lookup budget. It gets the request and the budget name; keep it free of request state of its own, since it lives as long as the worker.
 
 ```php
@@ -1805,6 +1830,7 @@ Features:
 - **Read-only mode**: `DbReadOnlyException` returns a 503 response (JSON or redirect with error).
 - **Connection errors**: `ConnectException` returns a friendly error message.
 - **Rate limiting (429)** and **session expiration (419)**: Handled with translated messages.
+- **Forged Livewire requests**: A request the component cannot take (an unknown component or event, a missing or mistyped argument) gets the error page with 400, without a reload. It is logged at debug, a refused argument as a warning, since a visitor can cause one too, e.g. by clearing a number field bound to an `int` argument. An error inside a component's own code, or in a job it runs, stays a 500 and is reported. Livewire's own 419 for an unknown method is kept.
 - **Debug mode**: Uses `dd()` for detailed exception inspection.
 - **JSON support**: Returns JSON responses when the request expects JSON. A server error (5xx) carries a general message, unless it is a `ShownHttpException`.
 - Redirects to the previously tracked page (via `SetPrevPage` middleware) on error.
@@ -1911,6 +1937,10 @@ php artisan vendor:publish --tag=ig-common:lang
 
 Changes worth considering that were not carried out yet: what to do and why.
 
+- **Release 15.0.0 before the packages that allow it.** laravel-feedback and laravel-model-browser allow `^15.0` on `dev` and laravel-user requires it, along with laravel-recaptchav3 1.10. Release laravel-common and laravel-recaptchav3 first, then laravel-model-browser and laravel-feedback, and laravel-user last; until then no application using them can update to 15. Afterwards raise the constraint in the applications.
+- **Human check: try it in a real browser before switching it on.** The script of the check page has no automated test. In one application, set Cloudflare's test keys and pass the check from a page and from a form, before the first application sets `IG_HUMAN_CHECK=true`. Also consider a text of its own for too many tries (429), which now blames cookies and content blockers, and comparing the `hostname` Cloudflare returns if applications ever share the keys. Nothing in the applications to remove.
+- **Applications: check the throttle mode when updating to 15.0.0.** An empty `IG_THROTTLE_MODE`, or a `throttle.mode` in `config/ig-common.php` without a default, now fails every web request, and tests do not catch it because they turn the throttle off. Check each application and its server's `.env`, then remove this note.
+- **Applications: drop the throttle mode override.** giftcarder, giftcarder_www, internetguru-laravel, martapavelka, ohana-laravel and steakgrill set `throttle.mode` to `enforce` in `config/ig-common.php`, which is the package's default since 15.0.0. Once an application updates to it, and not before, as 14 only logs by default, remove the `mode` line and its comment, and the whole `throttle` key where nothing else is in it.
 - **laravel-user, giftcarder: count IPv6 guests by network in route limits too.** Laravel's own `throttle:` middleware counts single addresses, so a guest on IPv6 can still reset the PIN verification limit (laravel-user, `throttle:5,10`) and the order resend limit (giftcarder, `throttle:3,1`) by changing the address. Once `Throttle::guestAddress()` is released, replace both with a named limiter or budget that counts by it.
 - **Mail log: store the bare address.** `LogSentNotification` stores the whole header in `mail_logs.to` and `replyto`, e.g. `To: jane@example.com`. Store only the addresses, from `getAddresses()`, and decide whether to strip the prefix from the rows already stored.
 - **Applications: update to 9.6.2 or later.** Apps on an older version still log names, e-mail addresses and form input on every line, and keep e-mail texts with sign-in PINs. giftcarder, steakgrill and martapavelka are updated; the other apps deployed by docker-ansible (moss, petrolbusiness, cut-tech, ak-beranek, vokom and the rest in its `group_vars`) are not. Each needs `migrate` in the same deploy as the update, since mail fails without the `notification` column; do not publish the migrations, `migrate` runs the package's own.

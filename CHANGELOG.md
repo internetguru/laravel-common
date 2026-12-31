@@ -4,6 +4,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- The human check (`IG_HUMAN_CHECK`, off by default) lets in only people: before any page a browser has to pass Cloudflare Turnstile, and scripts and bots get 403.
+- A named throttle budget with `'scope' => 'shared'` counts all visitors together, so changing the address does not get around it.
+- The error page has its own text for the status 400.
+- `Throttle::hit()` records an attempt and `Throttle::isSpent()` checks a budget without counting one, for a limit on failures only.
+
+### Changed
+
+- **Breaking:** Requests over the throttle limits are refused with 429 by default instead of only logged. List webhooks and gateway callbacks in `ig-common.throttle.except`, or set `IG_THROTTLE_MODE=log` to keep only logging. Recommended: remove a `throttle.mode` line from the application's `config/ig-common.php` in the same update if it only repeats this default; `IG_THROTTLE_MODE` keeps working without it.
+- **Breaking:** An unknown or empty throttle mode, global or of a named budget, throws an exception instead of only logging. Use `enforce`, `log` or `off`.
+- Signed-in users have the same default request limits as guests, 120 reads and 60 writes a minute instead of 300 and 120. Set `IG_THROTTLE_READ_USER` and `IG_THROTTLE_WRITE_USER` to keep the higher ones.
+
+### Fixed
+
+- A Livewire request the component cannot take, such as one with an unknown event or a missing or mistyped argument, gets a 400 error page instead of 500. A refused argument is logged as a warning, the rest at debug, instead of as an error.
+
 ## [14.19.0] - 2026-12-30
 
 _Stable release based on [14.19.0-rc.1]._
@@ -3287,6 +3306,7 @@ _Stable release based on [0.1.0-rc.1]._
 
 ## [0.0.0] - 2024-09-12
 
+[Unreleased]: https://github.com/internetguru/laravel-common/compare/staging...dev
 [14.19.0]: https://github.com/internetguru/laravel-common/compare/v14.18.0...v14.19.0
 [14.19.0-rc.1]: https://github.com/internetguru/laravel-common/releases/tag/v14.18.0
 [14.18.0]: https://github.com/internetguru/laravel-common/compare/v14.17.1...v14.18.0

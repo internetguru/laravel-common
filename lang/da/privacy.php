@@ -20,6 +20,7 @@ return [
 
     'sharing.title' => 'Deling af dine data',
     'sharing.body' => 'Vi sælger ikke dine personoplysninger. Vi deler dem kun med de tjenesteudbydere, der er nødvendige for at drive tjenesten, med dit samtykke eller hvor loven kræver det.',
+    'sharing.human_check' => 'Før sitet åbner, kontrollerer Cloudflare Turnstile, at du ikke er en robot. Tjenesten behandler din IP-adresse og tekniske data om din browser (legitim interesse: beskyttelse mod angreb). En nødvendig cookie husker derefter, at du bestod.',
 
     'security.title' => 'Datasikkerhed',
     'security.body' => 'Vi bruger passende tekniske og organisatoriske foranstaltninger for at beskytte dine data mod uautoriseret adgang, ændring, videregivelse eller ødelæggelse.',
