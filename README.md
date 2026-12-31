@@ -1818,6 +1818,7 @@ Features:
 - **Read-only mode**: `DbReadOnlyException` returns a 503 response (JSON or redirect with error).
 - **Connection errors**: `ConnectException` returns a friendly error message.
 - **Rate limiting (429)** and **session expiration (419)**: Handled with translated messages.
+- **Forged Livewire requests**: A request no page of the application would send (an unknown component, method or event, a missing or mistyped argument) gets 419, so a page left open over a deploy reloads, and is logged at debug. An error inside a component's own code stays a 500 and is reported.
 - **Debug mode**: Uses `dd()` for detailed exception inspection.
 - **JSON support**: Returns JSON responses when the request expects JSON. A server error (5xx) carries a general message, unless it is a `ShownHttpException`.
 - Redirects to the previously tracked page (via `SetPrevPage` middleware) on error.

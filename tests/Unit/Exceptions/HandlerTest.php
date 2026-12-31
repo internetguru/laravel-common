@@ -15,6 +15,8 @@ use InternetGuru\LaravelCommon\Exceptions\BotPayloadException;
 use InternetGuru\LaravelCommon\Exceptions\DbReadOnlyException;
 use InternetGuru\LaravelCommon\Exceptions\Handler;
 use InternetGuru\LaravelCommon\Exceptions\ShownHttpException;
+use Livewire\Attributes\On;
+use Livewire\Component;
 use Livewire\Exceptions\ComponentNotFoundException;
 use Livewire\Exceptions\MissingRulesException;
 use Livewire\Features\SupportFileUploads\MissingFileUploadsTraitException;
@@ -623,6 +625,122 @@ class HandlerTest extends TestCase
 
         Log::shouldNotHaveReceived('debug');
         Log::shouldHaveReceived('error')->once();
+    }
+
+    /**
+     * @return array<string, array{0: string, 1: array<int, mixed>}>
+     */
+    public static function forgedCallProvider(): array
+    {
+        return [
+            'missing argument' => ['share', []],
+            'mistyped argument' => ['share', [['a']]],
+            'missing event argument' => ['__dispatch', ['share-url', []]],
+            'mistyped event argument' => ['__dispatch', ['share-url', ['url' => ['a']]]],
+            'unknown event' => ['__dispatch', ['no-such-event', []]],
+            'unknown method' => ['noSuchMethod', []],
+        ];
+    }
+
+    /**
+     * @param  array<int, mixed>  $arguments
+     */
+    #[DataProvider('forgedCallProvider')]
+    public function test_a_forged_livewire_call_is_answered_with_419_and_demoted_to_debug(string $method, array $arguments)
+    {
+        $e = $this->livewireFailure(fn () => Livewire::test(ActionStub::class)->call($method, ...$arguments));
+        app()['env'] = 'production';
+        config(['app.debug' => false]);
+        $this->request->headers->set('X-Livewire', 'true');
+        Log::spy();
+
+        $this->handler->report($e);
+
+        $this->assertSame(419, $this->handler->render($this->request, $e)->getStatusCode());
+        Log::shouldHaveReceived('debug')->once();
+        Log::shouldNotHaveReceived('error');
+    }
+
+    public function test_an_error_of_our_own_in_a_livewire_component_is_still_a_500_and_reports()
+    {
+        $failures = [
+            'call inside an action' => fn () => Livewire::test(ActionStub::class)->call('failInside'),
+            'operator inside an action' => fn () => Livewire::test(ActionStub::class)->call('failOnOperator', 'a'),
+            'mount without its argument' => fn () => Livewire::test(MountStub::class),
+            'mount with a mistyped argument' => fn () => Livewire::test(MountStub::class, ['id' => ['a']]),
+        ];
+        $exceptions = array_map($this->livewireFailure(...), $failures);
+        app()['env'] = 'production';
+        config(['app.debug' => false]);
+        $this->request->headers->set('X-Livewire', 'true');
+
+        foreach ($exceptions as $case => $e) {
+            Log::spy();
+
+            $this->handler->report($e);
+
+            $this->assertSame(500, $this->handler->render($this->request, $e)->getStatusCode(), $case);
+            Log::shouldNotHaveReceived('debug');
+        }
+    }
+
+    public function test_a_number_sent_as_text_still_reaches_the_action()
+    {
+        Livewire::test(ActionStub::class)->call('count', '5')->assertSet('total', 5);
+    }
+
+    private function livewireFailure(\Closure $call): \Throwable
+    {
+        try {
+            $call();
+        } catch (\Throwable $e) {
+            return $e;
+        }
+
+        $this->fail('Livewire accepted the call.');
+    }
+}
+
+class ActionStub extends Component
+{
+    public string $url = '';
+
+    public int $total = 0;
+
+    #[On('share-url')]
+    public function share(string $url): void
+    {
+        $this->url = $url;
+    }
+
+    public function count(int $number): void
+    {
+        $this->total = $number;
+    }
+
+    public function failInside(): void
+    {
+        $this->share(...[['a']]);
+    }
+
+    public function failOnOperator(string $value): void
+    {
+        $this->total = [] - $value;
+    }
+
+    public function render(): string
+    {
+        return '<div></div>';
+    }
+}
+
+class MountStub extends Component
+{
+    public function mount(int $id): void {}
+
+    public function render(): string
+    {
+        return '<div></div>';
     }
 }
 

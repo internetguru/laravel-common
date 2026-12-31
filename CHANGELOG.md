@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - A named throttle budget with `'scope' => 'shared'` counts all visitors together, so changing the address does not get around it.
 - `Throttle::hit()` records an attempt and `Throttle::isSpent()` checks a budget without counting one, for a limit on failures only.
 
+### Fixed
+
+- A forged Livewire request, such as one calling an unknown method or event or leaving out an argument, gets 419 instead of 500 and no longer logs an error.
+
 ## [14.19.0] - 2026-12-30
 
 _Stable release based on [14.19.0-rc.1]._

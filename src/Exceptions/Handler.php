@@ -4,6 +4,7 @@ namespace InternetGuru\LaravelCommon\Exceptions;
 
 use GuzzleHttp\Exception\ConnectException;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Illuminate\Http\Client\ConnectionException as HttpClientConnectionException;
 use Illuminate\Http\JsonResponse;
@@ -17,6 +18,7 @@ use Illuminate\Support\ViewErrorBag;
 use Illuminate\Validation\ValidationException;
 use InternetGuru\LaravelCommon\Support\WatchRequest;
 use Livewire\Exceptions\ComponentNotFoundException;
+use Livewire\Exceptions\EventHandlerDoesNotExist;
 use Livewire\Exceptions\LivewireReleaseTokenMismatchException;
 use Livewire\Exceptions\MaxNestingDepthExceededException;
 use Livewire\Exceptions\MethodNotFoundException;
@@ -25,13 +27,17 @@ use Livewire\Exceptions\PublicPropertyNotFoundException;
 use Livewire\Exceptions\TooManyCallsException;
 use Livewire\Exceptions\TooManyComponentsException;
 use Livewire\Features\SupportComputed\CannotCallComputedDirectlyException;
+use Livewire\Features\SupportEvents\SupportEvents;
 use Livewire\Features\SupportFileUploads\MissingFileUploadsTraitException;
 use Livewire\Features\SupportLifecycleHooks\DirectlyCallingLifecycleHooksNotAllowedException;
 use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Features\SupportReactiveProps\CannotMutateReactivePropException;
 use Livewire\Mechanisms\HandleComponents\CorruptComponentPayloadException;
+use Livewire\Mechanisms\HandleComponents\HandleComponents;
+use Livewire\Wrapped;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
+use TypeError;
 
 class Handler extends ExceptionHandler
 {
@@ -56,6 +62,7 @@ class Handler extends ExceptionHandler
         ComponentNotFoundException::class,
         CorruptComponentPayloadException::class,
         DirectlyCallingLifecycleHooksNotAllowedException::class,
+        EventHandlerDoesNotExist::class,
         LivewireReleaseTokenMismatchException::class,
         MaxNestingDepthExceededException::class,
         MethodNotFoundException::class,
@@ -120,7 +127,12 @@ class Handler extends ExceptionHandler
                 return;
             }
 
-            $statusCode = $e instanceof HttpExceptionInterface ? $e->getStatusCode() : 500;
+            $statusCode = match (true) {
+                $e instanceof HttpExceptionInterface => $e->getStatusCode(),
+                // the client's mistake, not a crash: a real page, such as one left open over a deploy, reloads
+                $isLivewireRequest && $this->isMalformedLivewirePayload($e) => 419,
+                default => 500,
+            };
 
             // Explicitly render Laravel's debug page when in debug mode
             if (app()->hasDebugModeEnabled()) {
@@ -142,7 +154,7 @@ class Handler extends ExceptionHandler
 
             // throttle handling
             if ($statusCode == 429) {
-                $headers = $e->getHeaders();
+                $headers = $e instanceof HttpExceptionInterface ? $e->getHeaders() : [];
 
                 // The page, not a reload: a component that calls an action on load would be refused again at once
                 if ($isLivewireRequest) {
@@ -291,7 +303,7 @@ class Handler extends ExceptionHandler
             return true;
         }
 
-        if ($this->isUnknownSynthesizerKey($e)) {
+        if ($this->isUnknownSynthesizerKey($e) || $this->isRefusedActionCall($e)) {
             return true;
         }
 
@@ -323,6 +335,43 @@ class Handler extends ExceptionHandler
     {
         return str_contains($e->getFile(), self::LIVEWIRE_SOURCE)
             && ($e->getTrace()[0]['function'] ?? '') === 'findByKey';
+    }
+
+    // A missing or mistyped argument stops the call before the action runs; an error inside the action still reports
+    private function isRefusedActionCall(Throwable $e): bool
+    {
+        $trace = $e->getTrace();
+        $origin = $trace[0] ?? [];
+
+        $isRefused = match (true) {
+            $e instanceof BindingResolutionException => ($origin['function'] ?? '') === 'addDependencyForCallParameter',
+            $e instanceof TypeError => str_ends_with($origin['file'] ?? '', '/Container/BoundMethod.php')
+                && str_contains($e->getMessage(), "::{$origin['function']}(): Argument #"),
+            default => false,
+        };
+
+        return $isRefused && $this->isCalledByClient($trace);
+    }
+
+    /**
+     * Livewire calls mount() and the other hooks the same way, but their arguments come from our own code.
+     *
+     * @param  list<array<string, mixed>>  $trace
+     */
+    private function isCalledByClient(array $trace): bool
+    {
+        foreach ($trace as $index => $frame) {
+            if (($frame['class'] ?? '') === Wrapped::class && $frame['function'] === '__call') {
+                $caller = $trace[$index + 1] ?? [];
+
+                return in_array([$caller['class'] ?? '', $caller['function'] ?? ''], [
+                    [HandleComponents::class, 'callMethods'],
+                    [SupportEvents::class, 'call'],
+                ], true);
+            }
+        }
+
+        return false;
     }
 
     private function back(): RedirectResponse
