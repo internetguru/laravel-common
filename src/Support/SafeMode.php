@@ -31,7 +31,7 @@ class SafeMode
     {
         $until = self::isSwitchedOn() ? self::readSwitch() : null;
 
-        return $until ? Carbon::createFromTimestamp($until) : null;
+        return $until ? Carbon::createFromTimestamp($until, config('app.timezone')) : null;
     }
 
     public static function switchOn(?CarbonInterface $until = null): void

@@ -3,6 +3,7 @@
 namespace Tests\Unit\Support;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use InternetGuru\LaravelCommon\Support\SafeMode;
 use InternetGuru\LaravelCommon\Support\Throttle;
@@ -51,6 +52,14 @@ class SafeModeTest extends TestCase
         $this->travel(2)->minutes();
         $this->assertFalse(SafeMode::active());
         $this->assertNull(SafeMode::until());
+    }
+
+    public function test_the_end_is_told_in_the_time_zone_of_the_application()
+    {
+        config(['app.timezone' => 'Europe/Prague']);
+        SafeMode::switchOn(Carbon::parse('2099-01-01 08:00', 'UTC'));
+
+        $this->artisan('ig:safe')->expectsOutput('Safe mode is on until 2099-01-01 09:00:00 (Europe/Prague).');
     }
 
     public function test_clearing_the_cache_does_not_end_it()
