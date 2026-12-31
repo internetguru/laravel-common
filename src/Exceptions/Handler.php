@@ -4,6 +4,8 @@ namespace InternetGuru\LaravelCommon\Exceptions;
 
 use GuzzleHttp\Exception\ConnectException;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Container\BoundMethod;
+use Illuminate\Container\Util;
 use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Illuminate\Http\Client\ConnectionException as HttpClientConnectionException;
@@ -32,6 +34,7 @@ use Livewire\Features\SupportFileUploads\MissingFileUploadsTraitException;
 use Livewire\Features\SupportLifecycleHooks\DirectlyCallingLifecycleHooksNotAllowedException;
 use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Features\SupportReactiveProps\CannotMutateReactivePropException;
+use Livewire\ImplicitlyBoundMethod;
 use Livewire\Mechanisms\HandleComponents\CorruptComponentPayloadException;
 use Livewire\Mechanisms\HandleComponents\HandleComponents;
 use Livewire\Wrapped;
@@ -129,8 +132,8 @@ class Handler extends ExceptionHandler
 
             $statusCode = match (true) {
                 $e instanceof HttpExceptionInterface => $e->getStatusCode(),
-                // the client's mistake, not a crash: a real page, such as one left open over a deploy, reloads
-                $isLivewireRequest && $this->isMalformedLivewirePayload($e) => 419,
+                // the client's mistake, not a crash; not 419, whose reload would repeat a call made on load forever
+                $isLivewireRequest && $this->isMalformedLivewirePayload($e) => 400,
                 default => 500,
             };
 
@@ -267,7 +270,9 @@ class Handler extends ExceptionHandler
     public function report(Throwable $e): void
     {
         if ($this->isMalformedLivewirePayload($e)) {
-            Log::debug('Discarded malformed Livewire payload: ' . $e->getMessage(), [
+            // a visitor can cause a refused argument too, e.g. by clearing a number field, so it stays visible
+            $level = $this->isRefusedActionCall($e->getPrevious() ?? $e) ? 'warning' : 'debug';
+            Log::log($level, 'Discarded malformed Livewire payload: ' . $e->getMessage(), [
                 'exception' => $e::class,
                 'origin' => $e->getFile() . ':' . $e->getLine(),
             ]);
@@ -360,18 +365,22 @@ class Handler extends ExceptionHandler
      */
     private function isCalledByClient(array $trace): bool
     {
-        foreach ($trace as $index => $frame) {
-            if (($frame['class'] ?? '') === Wrapped::class && $frame['function'] === '__call') {
-                $caller = $trace[$index + 1] ?? [];
-
-                return in_array([$caller['class'] ?? '', $caller['function'] ?? ''], [
-                    [HandleComponents::class, 'callMethods'],
-                    [SupportEvents::class, 'call'],
-                ], true);
-            }
+        $index = 1;
+        while (in_array($trace[$index]['class'] ?? '', [BoundMethod::class, ImplicitlyBoundMethod::class, Util::class], true)) {
+            $index++;
         }
 
-        return false;
+        // Anything else in between is our own code calling the container, such as an action running a job
+        if (($trace[$index]['class'] ?? '') !== Wrapped::class) {
+            return false;
+        }
+
+        $caller = $trace[$index + 1] ?? [];
+
+        return in_array([$caller['class'] ?? '', $caller['function'] ?? ''], [
+            [HandleComponents::class, 'callMethods'],
+            [SupportEvents::class, 'call'],
+        ], true);
     }
 
     private function back(): RedirectResponse

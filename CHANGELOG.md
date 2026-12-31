@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Fixed
 
-- A forged Livewire request, such as one calling an unknown method or event or leaving out an argument, gets 419 instead of 500 and no longer logs an error.
+- A Livewire request the component cannot take, such as one with an unknown event or a missing or mistyped argument, gets a 400 error page instead of 500. A refused argument is logged as a warning, the rest at debug, instead of as an error.
 
 ## [14.19.0] - 2026-12-30
 
