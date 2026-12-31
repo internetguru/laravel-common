@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Added
 
+- The human check (`IG_HUMAN_CHECK`, off by default) lets in only people: before any page a browser has to pass Cloudflare Turnstile, and scripts and bots get 403.
 - A named throttle budget with `'scope' => 'shared'` counts all visitors together, so changing the address does not get around it.
 - `Throttle::hit()` records an attempt and `Throttle::isSpent()` checks a budget without counting one, for a limit on failures only.
 

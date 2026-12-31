@@ -60,6 +60,21 @@ return [
         'budgets' => [],
     ],
 
+    // Let in only people: a browser without a pass gets a check page (Cloudflare Turnstile) with a
+    // 403 instead of any address, and a pass for 'minutes' once it succeeds. Off by default; on without
+    // both keys it lets nobody in. 'except' lists path patterns (not route names) open to everyone, such as payment notifications,
+    // 'allow_ips' addresses or networks that never see the check, such as monitoring.
+    // 'requests_per_minute' limits one pass, so bots cannot share it.
+    'human_check' => [
+        'enabled' => filter_var(env('IG_HUMAN_CHECK', false), FILTER_VALIDATE_BOOL),
+        'site_key' => env('TURNSTILE_SITE_KEY'),
+        'secret_key' => env('TURNSTILE_SECRET_KEY'),
+        'minutes' => (int) env('IG_HUMAN_CHECK_MINUTES', 1440),
+        'requests_per_minute' => (int) env('IG_HUMAN_CHECK_REQUESTS', 300),
+        'except' => [],
+        'allow_ips' => array_filter(array_map('trim', explode(',', (string) env('IG_HUMAN_CHECK_ALLOW_IPS', '')))),
+    ],
+
     // Baseline response security headers, set on every web response as defaults (never overriding a
     // value a route or proxy already set). Set a value to null or '' to drop that header (for example
     // x_frame_options when an app is embedded in a third-party iframe). permissions_policy denies the

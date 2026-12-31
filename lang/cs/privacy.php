@@ -20,6 +20,7 @@ return [
 
     'sharing.title' => 'Sdílení vašich údajů',
     'sharing.body' => 'Vaše osobní údaje neprodáváme. Sdílíme je pouze s poskytovateli služeb nezbytnými pro provoz služby, s vaším souhlasem nebo tam, kde to vyžaduje zákon.',
+    'sharing.human_check' => 'Než se web otevře, ověří služba Cloudflare Turnstile, že nejste robot. Zpracuje přitom vaši IP adresu a technické údaje o prohlížeči (oprávněný zájem: ochrana před útoky). Úspěšné ověření si pak pamatuje nezbytná cookie.',
 
     'security.title' => 'Zabezpečení údajů',
     'security.body' => 'Používáme vhodná technická a organizační opatření na ochranu vašich údajů před neoprávněným přístupem, změnou, zveřejněním nebo zničením.',

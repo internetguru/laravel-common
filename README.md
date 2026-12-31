@@ -18,6 +18,7 @@
   - [TranslationServiceProvider](#translationserviceprovider)
 - [Middleware](#middleware)
   - [CheckPostItemNames](#checkpostitemnames-middleware)
+  - [HumanCheck](#humancheck-middleware)
   - [InjectMetaRobots](#injectmetarobots-middleware)
   - [InjectUmamiScript](#injectumamiscript-middleware)
   - [PreventDuplicateSubmissions](#preventduplicatesubmissions-middleware)
@@ -367,6 +368,17 @@ LANG_DOMAINS=cs:example.cz,da:example.dk
 - Choosing a language with a domain of its own redirects there; choosing one without a domain while on a language domain redirects to `app.www`.
 
 A subclass can put a locale ahead of the session by overriding `preferredLocale()`, and keep a chosen one beyond it by overriding `rememberLocale($lang)`; laravel-user does both with the signed-in user's `lang` column.
+
+### `HumanCheck` Middleware
+
+> Lets in only people: a browser without a pass gets a check page with a 403 instead of any address, and opens the address it wanted once it passes [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/).
+
+- **Turn it on** with `IG_HUMAN_CHECK=true`, `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`. Without the keys it lets nobody in and logs an error. It also hides the site from search engines and link previews.
+- It runs globally, before routing, so unknown addresses are covered too. Files the web server serves from `public/` are not.
+- **The pass** is an encrypted cookie for `IG_HUMAN_CHECK_MINUTES` (1440), valid for one host and one browser. Forms and Livewire requests of a page already open work for the same time again after it expires. It allows `IG_HUMAN_CHECK_REQUESTS` (300) requests a minute.
+- **Let through:** path patterns in `human_check.except` (`orders/*/status`, not route names), such as payment notifications, and addresses in `IG_HUMAN_CHECK_ALLOW_IPS`, such as monitoring (comma separated). The web app manifest is always open.
+- **When Cloudflare is down** nobody new gets in; `IG_HUMAN_CHECK=false` opens the site.
+- **Try it locally** with [Cloudflare's test keys](https://developers.cloudflare.com/turnstile/troubleshooting/testing/). Never deploy them, they let everyone in.
 
 ### `SetPrevPage` Middleware
 
