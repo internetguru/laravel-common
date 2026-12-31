@@ -3,8 +3,8 @@
 namespace Tests\Unit\Support;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 use InternetGuru\LaravelCommon\Support\SafeMode;
 use InternetGuru\LaravelCommon\Support\Throttle;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -24,13 +24,40 @@ class SafeModeTest extends TestCase
         $this->artisan('ig:safe')->expectsOutput('Safe mode is off.')->assertSuccessful();
     }
 
-    public function test_the_configuration_turns_it_on()
+    public function test_only_tests_turn_it_on_by_configuration()
     {
         config(['ig-common.safe.enabled' => true]);
+        $this->assertTrue(SafeMode::active());
 
+        $this->app['env'] = 'production';
+        $this->assertFalse(SafeMode::active());
+    }
+
+    public function test_it_turns_itself_off_at_the_given_time_in_utc()
+    {
+        config(['app.timezone' => 'Europe/Prague']);
+        $this->travelTo('2027-01-01 12:00 UTC');
+        $this->artisan('ig:safe', ['action' => 'on', '--until' => '2027-01-02 08:00'])
+            ->expectsOutput('Safe mode is on until 2027-01-02 08:00 UTC.')
+            ->assertSuccessful();
+
+        $this->travelTo('2027-01-02 07:59 UTC');
         $this->assertTrue(SafeMode::active());
-        $this->artisan('ig:safe off')->expectsOutputToContain('set by APP_SAFE')->assertSuccessful();
-        $this->assertTrue(SafeMode::active());
+        $this->travelTo('2027-01-02 08:00 UTC');
+        $this->assertFalse(SafeMode::active());
+    }
+
+    public function test_each_change_is_logged_once()
+    {
+        $this->travelTo('2027-01-01 12:00 UTC');
+        Log::spy();
+
+        $this->artisan('ig:safe on --for=2h');
+        Log::shouldHaveReceived('warning', ['Safe mode turned on', ['until' => '2027-01-01T14:00:00Z']])->once();
+
+        $this->artisan('ig:safe off');
+        $this->artisan('ig:safe off');
+        Log::shouldHaveReceived('warning', ['Safe mode turned off'])->once();
     }
 
     public function test_the_command_turns_it_on_and_off()
@@ -54,14 +81,6 @@ class SafeModeTest extends TestCase
         $this->assertNull(SafeMode::until());
     }
 
-    public function test_the_end_is_told_in_the_time_zone_of_the_application()
-    {
-        config(['app.timezone' => 'Europe/Prague']);
-        SafeMode::switchOn(Carbon::parse('2099-01-01 08:00', 'UTC'));
-
-        $this->artisan('ig:safe')->expectsOutput('Safe mode is on until 2099-01-01 09:00:00 (Europe/Prague).');
-    }
-
     public function test_clearing_the_cache_does_not_end_it()
     {
         SafeMode::switchOn();
@@ -70,16 +89,31 @@ class SafeModeTest extends TestCase
         $this->assertTrue(SafeMode::active());
     }
 
+    /** @param  array<string, string>  $arguments */
     #[DataProvider('unusableArguments')]
-    public function test_unusable_arguments_change_nothing(string $arguments)
+    public function test_unusable_arguments_change_nothing(array $arguments)
     {
-        $this->artisan("ig:safe $arguments")->assertFailed();
+        $this->travelTo('2027-01-01 12:00 UTC');
+        $this->artisan('ig:safe', $arguments + ['action' => 'on'])->assertFailed();
         $this->assertFalse(SafeMode::active());
     }
 
+    /** @return list<array{array<string, string>}> */
     public static function unusableArguments(): array
     {
-        return [['maybe'], ['on --for=2'], ['on --for=0h'], ['on --for=soon'], ['on --for=']];
+        return [
+            [['action' => 'maybe']],
+            [['--for' => '2']],
+            [['--for' => '0h']],
+            [['--for' => 'soon']],
+            [['--for' => '']],
+            [['--until' => '']],
+            [['--until' => 'tomorrow']],
+            [['--until' => '2027-01-02']],
+            [['--until' => '2027-02-30 08:00']],
+            [['--until' => '2026-12-31 08:00']],
+            [['--for' => '2h', '--until' => '2027-01-02 08:00']],
+        ];
     }
 
     #[DataProvider('limits')]
