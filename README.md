@@ -47,6 +47,7 @@
   - [Share Page](#share-page-blade-component)
   - [Share Button](#share-button-blade-component)
   - [Native Share](#native-share-blade-component)
+  - [Inactive](#inactive-blade-component)
   - [Copy URL](#copy-url-blade-component)
   - [Card](#card-blade-component)
   - [Card Row](#card-row-blade-component)
@@ -1108,6 +1109,26 @@ The button needs the modal on the page. The [footer](#footer-blade-component) re
 
 The link is shown only where the browser supports sharing; desktop Firefox, for example, does not. Browsers offer it in a secure context only (HTTPS or localhost), so a phone opening a development site at `http://192.168.…` never shows the link. It needs the `nativeShare` Alpine.js component, which `ig::common-js` registers.
 
+### Inactive Blade Component
+
+> An action that is unavailable now. It stays where the button was, grayed out, and tells why in a tooltip on hover, focus or tap, and to screen readers.
+
+```html
+@if ($hint)
+    <x-ig::inactive :hint="$hint" class="btn btn-link">Edit</x-ig::inactive>
+@else
+    <button type="submit" class="btn btn-link">Edit</button>
+@endif
+
+<!-- A submit button does both; null keeps it active -->
+<x-ig::submit :inactive="$hint">Save</x-ig::submit>
+```
+
+- `hint` is required. Give it the classes of the button it stands for.
+- It does nothing, but anyone can still send the request, so refuse it on the server too.
+- For a field use `:disabled` and `tooltip` of `x-ig::input`.
+- Its look comes with `ig::common/btn`. The application initializes Bootstrap tooltips, also for elements added by Livewire.
+
 ### Copy URL Blade Component
 
 > Renders a link that copies the current page URL to the clipboard, confirming with a check icon for two seconds.
@@ -1951,6 +1972,8 @@ php artisan vendor:publish --tag=ig-common:lang
 
 Changes worth considering that were not carried out yet: what to do and why.
 
+- **giftcarder, ohana-laravel: use `<x-ig::inactive>`.** Both have a component of their own for an unavailable action, `<x-inactive-button>` with `.btn-inactive` and `<x-no-permission>` with `.is-inactive`. Replace and delete them once they update to laravel-common 15.2.
+- **Applications: show tooltips.** `<x-ig::inactive>` tells its reason in a Bootstrap tooltip, which an application has to initialize itself (see giftcarder's `resources/js/bootstrap-init.js`). Check each application when it updates to 15.2; bookshelf has none. Consider initializing them in `ig::common-js`.
 - **Safe mode: turn it on and off automatically.** Decide what turns it on (spent shared budgets, refused reCAPTCHA) and when it ends, and alert managers by log and email at each change. Until then only `ig:safe` and `APP_SAFE` do.
 - **Safe mode: routes open only from a role up.** Let an application list routes that answer 403 below a role in safe mode. This package knows no roles, so laravel-user would supply the check. Sign-in and sign-out must stay open, and open Livewire pages need the check on their updates too.
 - **Safe mode: mask emails and phones.** Add a shared helper that masks them below a manager, except one's own. Sorting and filtering by a masked column would still reveal it.

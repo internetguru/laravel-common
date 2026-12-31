@@ -6,6 +6,14 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `<x-ig::inactive>` shows an unavailable action grayed out, with the reason in a tooltip. `<x-ig::submit :inactive="…">` does the same for a submit button.
+
+### Changed
+
+- The label of a disabled checkbox is gray.
+
 ## [15.1.0] - 2026-12-30
 
 _Stable release based on [15.1.0-rc.1]._
