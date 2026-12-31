@@ -123,6 +123,10 @@
         outline-offset: 0.125rem;
     }
 
+    &.dropdown-item {
+        background: none;
+    }
+
     &.btn:not(.btn-link) {
         &,
         &:hover,
@@ -134,7 +138,8 @@
         }
     }
 
-    &:not(.btn) {
+    // An item of a menu keeps the look of the menu
+    &:not(.btn, .dropdown-item) {
         padding: 0;
         border: 0;
         background: none;
