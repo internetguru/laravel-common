@@ -50,6 +50,7 @@ return [
     'support.link' => 'Technical support',
 
     'readonly_mode' => '**Read-only mode**: Editing and saving data is not allowed.',
+    'safe_mode' => '**Safe mode**: Some features are temporarily restricted.',
 
     'just_now' => 'just now',
     'in_year' => 'in 1 year',

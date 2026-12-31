@@ -28,6 +28,9 @@ class Throttle
         self::WRITE => ['guest' => 60, 'user' => 60],
     ];
 
+    /** What a real visitor needs per minute, which safe mode never goes below. */
+    private const FLOORS = [self::READ => 60, self::WRITE => 30];
+
     /** @var (Closure(Request, string): bool)|null */
     private static ?Closure $exemption = null;
 
@@ -56,7 +59,7 @@ class Throttle
             ));
         }
 
-        return $mode;
+        return $mode === 'log' && SafeMode::active() ? 'enforce' : $mode;
     }
 
     // Counts one attempt; true only once the budget is spent and enforced
@@ -192,7 +195,9 @@ class Throttle
         if (self::isGlobal($budget)) {
             $who = $request->user() ? 'user' : 'guest';
 
-            return [(int) config("ig-common.throttle.$budget.$who", self::DEFAULTS[$budget][$who]), 60];
+            $limit = (int) config("ig-common.throttle.$budget.$who", self::DEFAULTS[$budget][$who]);
+
+            return [self::tighten($limit, (int) config("ig-common.throttle.$budget.floor", self::FLOORS[$budget])), 60];
         }
 
         $config = config("ig-common.throttle.budgets.$budget");
@@ -200,7 +205,12 @@ class Throttle
             throw new InvalidArgumentException("Unknown throttle budget [$budget]; declare it in ig-common.throttle.budgets.");
         }
 
-        return [(int) $config['limit'], (int) ($config['per'] ?? 60)];
+        return [self::tighten((int) $config['limit'], (int) ($config['floor'] ?? 0)), (int) ($config['per'] ?? 60)];
+    }
+
+    private static function tighten(int $limit, int $floor): int
+    {
+        return SafeMode::active() ? min($limit, max((int) ceil($limit / 2), $floor)) : $limit;
     }
 
     private static function isExempt(Request $request, string $budget): bool

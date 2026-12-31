@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use InternetGuru\LaravelCommon\Support\HumanPass;
+use InternetGuru\LaravelCommon\Support\SafeMode;
 use InternetGuru\LaravelCommon\Support\Throttle;
 use InternetGuru\LaravelCommon\Support\Turnstile;
 use Symfony\Component\HttpFoundation\IpUtils;
@@ -31,7 +32,7 @@ class HumanCheck
     /** @return SymfonyResponse */
     public function handle(Request $request, Closure $next)
     {
-        if (! config('ig-common.human_check.enabled')) {
+        if (! $this->isOn()) {
             return $next($request);
         }
 
@@ -44,6 +45,13 @@ class HumanCheck
         }
 
         return $this->refuse($request);
+    }
+
+    // Safe mode alone never closes a site that has no keys
+    private function isOn(): bool
+    {
+        return config('ig-common.human_check.enabled')
+            || (config('ig-common.human_check.in_safe_mode') && $this->turnstile->hasKeys() && SafeMode::active());
     }
 
     private function isExempt(Request $request): bool
