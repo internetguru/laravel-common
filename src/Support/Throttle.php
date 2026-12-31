@@ -4,6 +4,7 @@ namespace InternetGuru\LaravelCommon\Support;
 
 use Closure;
 use Illuminate\Contracts\Cache\LockProvider;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -213,7 +214,16 @@ class Throttle
         $store = Cache::store(config('cache.limiter'))->getStore();
         $hit = fn (): int => RateLimiter::hit($key, $seconds);
 
-        return $store instanceof LockProvider ? $store->lock("$key:lock", 10)->block(5, $hit) : $hit();
+        if (! $store instanceof LockProvider) {
+            return $hit();
+        }
+
+        try {
+            return $store->lock("$key:lock", 10)->block(5, $hit);
+        } catch (LockTimeoutException) {
+            // A flood must not turn into server errors; a hit lost in parallel is the lesser harm
+            return $hit();
+        }
     }
 
     private static function key(string $budget, Request $request): string

@@ -5,6 +5,7 @@ namespace Tests\Unit\Support;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Sleep;
 use InternetGuru\LaravelCommon\Support\Throttle;
 use Tests\TestCase;
 
@@ -67,6 +68,18 @@ class ThrottleSharedBudgetTest extends TestCase
         }
 
         $this->assertFalse(Throttle::isSpent('shared', $this->requestFrom('10.0.0.1')));
+    }
+
+    public function test_a_hit_that_cannot_get_the_lock_still_counts(): void
+    {
+        Sleep::fake(syncWithCarbon: true);
+        // Held for longer than a hit waits
+        Cache::lock('ig-throttle:shared:shared:lock', 60)->get();
+
+        Throttle::hit('shared', $this->requestFrom('10.0.0.1'));
+        Throttle::hit('shared', $this->requestFrom('10.0.0.2'));
+
+        $this->assertTrue(Throttle::isSpent('shared', $this->requestFrom('10.0.0.3')));
     }
 
     private function requestFrom(string $address): Request
