@@ -2,6 +2,9 @@
 
 return [
 
+    '400' => 'Ugyldig forespørgsel',
+    '400_message' => 'Beklager, denne forespørgsel kunne ikke behandles. Kontrollér de indtastede oplysninger, og prøv igen.',
+
     '401' => 'Uautoriseret',
     '401_message' => 'Beklager, du har ikke tilladelse til at få adgang til denne side.',
 

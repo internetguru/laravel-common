@@ -660,6 +660,7 @@ class HandlerTest extends TestCase
 
         $this->assertSame(400, $response->getStatusCode());
         $this->assertSame('ig-common::errors.page', $response->original->name());
+        $this->assertSame(__('ig-common::errors.400'), $response->original->getData()['title']);
         Log::shouldHaveReceived('log')->once()->withArgs(fn (string $logged) => $logged === $level);
         Log::shouldNotHaveReceived('error');
     }

@@ -224,7 +224,7 @@ class Handler extends ExceptionHandler
      */
     private function errorPage(Request $request, Throwable $e, int $statusCode, ?string $messageKey = null): Response
     {
-        $key = in_array($statusCode, [401, 402, 403, 404, 419, 429, 500, 503]) ? (string) $statusCode : 'unknown';
+        $key = in_array($statusCode, [400, 401, 402, 403, 404, 419, 429, 500, 503]) ? (string) $statusCode : 'unknown';
         $locale = $statusCode >= 500 ? $this->serverErrorLocale($request) : app()->getLocale();
 
         // Left without a Content-Type until the kernel prepares it, so the web middleware inject no scripts into the page
