@@ -41,8 +41,8 @@ Shared foundation of every Internet Guru application: Blade components, input sa
 
 - All middleware is registered in the `web` group automatically. Unknown addresses reach the 404 page through a package `Route::fallback` in that group, so start the session in `web`, not globally.
 - `CheckPostItemNames` rejects POST field names containing a dot outside production. `PreventDuplicateSubmissions` rejects an identical POST that went through 5 seconds ago (30 for a guest), and the package script ignores a second click on a POST form and shows its buttons as disabled until the page leaves, for 10 seconds at most, so do not disable submit buttons in the application. `TimezoneMiddleware` stores `display_timezone` in the session.
-- **Throttling:** `ThrottleRequests` counts every request per account or guest address in a `read` and a `write` budget (`ig-common.throttle`, log-only until `IG_THROTTLE_MODE=enforce`, off in unit tests).
-  - Limit a page or value more strictly with a named budget in `ig-common.throttle.budgets`: its `routes`, `Throttle::exceeded('name')` in code, and its own `mode` to enforce before the global budgets do.
+- **Throttling:** `ThrottleRequests` counts every request per account or guest address in a `read` and a `write` budget (`ig-common.throttle`, enforced unless `IG_THROTTLE_MODE=log`, off in unit tests).
+  - Limit a page or value more strictly with a named budget in `ig-common.throttle.budgets`: its `routes`, `Throttle::exceeded('name')` in code, and its own `mode` to enforce even while the global budgets only log.
   - Count failures only with `Throttle::hit('name')` and `Throttle::isSpent('name')`; `'scope' => 'shared'` counts all visitors together, so answer a spent one with an extra check, not a refusal.
   - Let staff past one with `Throttle::exemptUsing()` at boot, and list webhooks in `ig-common.throttle.except`.
   - Never re-enable an application `throttle:web` limiter.
