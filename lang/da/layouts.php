@@ -50,6 +50,7 @@ return [
     'support.link' => 'Teknisk support',
 
     'readonly_mode' => '**Skrivebeskyttet tilstand**: Redigering og lagring af data er ikke tilladt.',
+    'safe_mode' => '**Sikker tilstand**: Nogle funktioner er midlertidigt begrænset.',
 
     'just_now' => 'lige nu',
     'in_year' => 'om 1 år',

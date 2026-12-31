@@ -50,6 +50,7 @@ return [
     'support.link' => 'Technická podpora',
 
     'readonly_mode' => '**Režim pro čtení**: Úpravy a ukládání dat nejsou povoleny.',
+    'safe_mode' => '**Bezpečný režim**: Některé funkce jsou dočasně omezené.',
 
     'just_now' => 'právě teď',
     'in_year' => 'za 1 rok',

@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Safe mode, turned on by `artisan ig:safe on --for=2h` or `APP_SAFE=true`, restricts the application during an attack. It enforces and halves the throttle limits, down to the `floor` of each budget. It can mail only essential notifications (`ig-common.safe.essential_notifications`) and turn on the human check (`IG_HUMAN_CHECK_IN_SAFE_MODE`).
+- `<x-ig::mode-info>` shows read-only, safe mode, demo and mail notices in one bar.
+
+### Changed
+
+- `<x-ig::demo-info>` and `<x-ig::read-only-mode-info>` draw that same bar, once a page. Overrides of their views no longer apply.
+
 ## [15.0.0] - 2026-12-30
 
 _Stable release based on [15.0.0-rc.1]._
@@ -3310,6 +3321,7 @@ _Stable release based on [0.1.0-rc.1]._
 
 ## [0.0.0] - 2024-09-12
 
+[Unreleased]: https://github.com/internetguru/laravel-common/compare/staging...dev
 [15.0.0]: https://github.com/internetguru/laravel-common/compare/v14.19.0...v15.0.0
 [15.0.0-rc.1]: https://github.com/internetguru/laravel-common/compare/v14.19.0...staging
 [14.19.0]: https://github.com/internetguru/laravel-common/compare/v14.18.0...v14.19.0
