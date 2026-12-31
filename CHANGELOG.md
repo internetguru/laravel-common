@@ -6,6 +6,19 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `artisan ig:safe on --until="2027-01-02 08:00"` ends safe mode at a time in UTC.
+- Turning safe mode on or off is logged as a warning.
+
+### Changed
+
+- `artisan ig:safe` tells the end of safe mode in UTC.
+
+### Removed
+
+- `APP_SAFE` and `ig-common.safe.enabled` no longer turn safe mode on; use `artisan ig:safe on`, which `ig:safe off` always ends.
+
 ## [15.2.0] - 2026-12-31
 
 _Stable release based on [15.2.0-rc.1]._

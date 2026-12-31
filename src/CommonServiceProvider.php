@@ -95,7 +95,6 @@ class CommonServiceProvider extends ServiceProvider
 
         $this->applySqliteDefaults();
         $this->maskQueryBindings();
-        $this->mergeSafeConfig();
         $this->mergeThrottleConfig();
         $this->mergeHumanCheckConfig();
         $this->switchOffThrottleInUnitTests();
@@ -537,13 +536,6 @@ class CommonServiceProvider extends ServiceProvider
         if (config()->get('queue.default') === 'sync' && ! $this->app->runningUnitTests()) {
             throw new \Exception('Queue connection is set to sync. Please change it to a different connection.');
         }
-    }
-
-    // An application listing only its essential notifications keeps APP_SAFE working
-    private function mergeSafeConfig(): void
-    {
-        $defaults = (require __DIR__ . '/../config/ig-common.php')['safe'];
-        config(['ig-common.safe' => array_replace($defaults, (array) config('ig-common.safe', []))]);
     }
 
     // An application setting only its budgets keeps the package's mode and limits

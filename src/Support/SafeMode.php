@@ -4,6 +4,7 @@ namespace InternetGuru\LaravelCommon\Support;
 
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Log;
 use RuntimeException;
 
 // Under an attack the application keeps serving its users while everything open to strangers gets stricter
@@ -11,27 +12,21 @@ class SafeMode
 {
     public static function active(): bool
     {
-        return self::isConfigured() || self::isSwitchedOn();
-    }
-
-    public static function isConfigured(): bool
-    {
-        return (bool) config('ig-common.safe.enabled');
-    }
-
-    public static function isSwitchedOn(): bool
-    {
+        // Tests run side by side and would turn it on for each other through the file
+        if (app()->runningUnitTests() && config('ig-common.safe.enabled')) {
+            return true;
+        }
         $until = self::readSwitch();
 
         return $until !== null && ($until === 0 || $until > now()->getTimestamp());
     }
 
-    /** When the switch turns itself off; null when it is off or has no end. */
+    /** When it turns itself off, in UTC; null when it is off or has no end. */
     public static function until(): ?CarbonInterface
     {
-        $until = self::isSwitchedOn() ? self::readSwitch() : null;
+        $until = self::active() ? self::readSwitch() : null;
 
-        return $until ? Carbon::createFromTimestamp($until, config('app.timezone')) : null;
+        return $until ? Carbon::createFromTimestamp($until, 'UTC') : null;
     }
 
     public static function switchOn(?CarbonInterface $until = null): void
@@ -41,12 +36,17 @@ class SafeMode
         if (@file_put_contents($temporary, (string) ($until?->getTimestamp() ?? 0)) === false || ! @rename($temporary, self::path())) {
             throw new RuntimeException('Cannot write the safe mode switch ' . self::path());
         }
+        Log::warning('Safe mode turned on', ['until' => self::until()?->toIso8601ZuluString()]);
     }
 
     public static function switchOff(): void
     {
+        $wasOn = self::active();
         if (is_file(self::path()) && ! @unlink(self::path())) {
             throw new RuntimeException('Cannot delete the safe mode switch ' . self::path());
+        }
+        if ($wasOn) {
+            Log::warning('Safe mode turned off');
         }
     }
 
