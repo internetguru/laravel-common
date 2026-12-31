@@ -49,8 +49,10 @@ return [
     'support.subject' => 'Anmodning om teknisk support',
     'support.link' => 'Teknisk support',
 
-    'readonly_mode' => '**Skrivebeskyttet tilstand**: Redigering og lagring af data er ikke tilladt.',
-    'safe_mode' => '**Sikker tilstand**: Nogle funktioner er midlertidigt begrænset.',
+    'readonly_mode' => 'redigering og lagring af data er ikke tilladt.',
+    'readonly_mode.label' => 'Skrivebeskyttet tilstand',
+    'safe_mode' => 'nogle funktioner er midlertidigt begrænset.',
+    'safe_mode.label' => 'Sikker tilstand',
 
     'just_now' => 'lige nu',
     'in_year' => 'om 1 år',

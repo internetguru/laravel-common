@@ -12,6 +12,7 @@ Shared foundation of every Internet Guru application: Blade components, input sa
 - The `/privacy` page's sections are unstyled markup until `app.scss` imports `ig::common/privacy`, which gives them a readable width, even spacing and a calm heading scale from the Bootstrap variables.
 - The notices above the header (demo, read-only, laravel-user's system message and hints) are Bootstrap alert bars unless `app.scss` imports `ig::common/notice`, which draws them as an icon and a short centered line; tune them with the `$notice-*` variables rather than restyling `.alert` in the application.
 - An action that is unavailable now stays in place as `<x-ig::inactive :hint="…" class="btn …">`, or `<x-ig::submit :inactive="$hint">`, grayed out with the reason in a tooltip; do not hide it. A field takes `:disabled` and `tooltip`. Refuse the action on the server too.
+- `<x-ig::notice-bar :notices="[new Notice(…)]">` shows several messages above the header, one open and the others as chips, sorted by severity, and includes those of `mode-info`; add a message as a `Notice` instead of joining texts or stacking bars.
 - `<x-ig::mode-info>` draws one bar for read-only, safe mode, demo, localhost and captured mail; place it unconditionally, as it decides what to show. `demo-info` and `read-only-mode-info` are its former names.
 
 ## Icons

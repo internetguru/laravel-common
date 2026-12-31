@@ -6,6 +6,15 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `<x-ig::notice-bar>` shows several messages above the header in one line: the most severe is open, the others are chips with an icon and a label that open on click.
+
+### Changed
+
+- `<x-ig::mode-info>` shows each mode as a notice of its own, with its own type and icon, instead of joining them into one sentence.
+- The texts `layouts.readonly_mode`, `layouts.safe_mode`, `messages.demo.warning` and `messages.mail.local` hold only the description; the name moved to the same key with `.label`. Shorten them where an application overrides them.
+
 ## [15.3.0] - 2026-12-31
 
 _Stable release based on [15.3.0-rc.1]._

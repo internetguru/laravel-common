@@ -1,11 +1,12 @@
 /// The full-width notices above the page header (demo and read-only mode, and
-/// laravel-user's system message and app hints), rendered by the packages as
-/// `div.container-fluid.alert.alert-{type} > p`. A notice is a remark about the
+/// laravel-user's system message and app hints), rendered by `x-ig::notice-bar`,
+/// or by an application as `div.container-fluid.alert.alert-{type} > p`. A notice is a remark about the
 /// page rather than a surface on it: no background, border or shadow, only a
 /// narrow centered line with its icon right before the first word, like the
 /// page heading description. The icon is a Font Awesome glyph drawn as a mask,
 /// so it takes its type's color and needs no script.
 @import 'notice-variables';
+@import 'chip';
 
 .container-fluid.alert:is(.alert-info, .alert-success, .alert-warning, .alert-danger) {
     --#{$prefix}alert-bg: transparent;
@@ -26,5 +27,80 @@
         &.alert-#{$type} > p::before {
             @include notice-icon($look);
         }
+    }
+}
+
+/// Several notices share one line: the open one is read as text, the others wait
+/// as chips. Where they would not fit, the open one takes the first row on its own.
+.ig-notices {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: $notice-gap;
+    padding-block: $spacer * .75;
+}
+
+.ig-notice {
+    max-width: 100%;
+
+    @each $type, $look in $notice-types {
+        &.ig-notice-#{$type} {
+            --ig-label-dot: #{nth($look, 1)};
+        }
+    }
+
+    svg {
+        color: var(--ig-label-dot);
+    }
+}
+
+.ig-notice-open {
+    order: -1;
+    flex-basis: 100%;
+    text-align: center;
+
+    @include media-4 {
+        order: 0;
+        flex-basis: auto;
+    }
+}
+
+.ig-notice-text {
+    display: inline-block;
+    max-width: min(100%, #{$notice-max-width});
+
+    // Beside chips the text stays on one line rather than in a narrow column
+    @include media-4 {
+        .ig-notice:not(:only-child) > & {
+            max-width: 100%;
+        }
+    }
+}
+
+.ig-notice-chip {
+    @include ig-chip;
+    border: 0;
+
+    // The icon stands in for the dot
+    &::before {
+        content: none;
+    }
+
+    svg {
+        margin-right: $ig-label-gap;
+    }
+
+    @if $ig-label-wrap {
+        @include ig-chip-hanging-mark($mark: $ig-label-icon-width);
+
+        svg {
+            @include ig-chip-mark-hung;
+            width: $ig-label-icon-width;
+        }
+    }
+
+    &:hover {
+        text-decoration: underline;
     }
 }
