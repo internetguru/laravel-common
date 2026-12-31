@@ -37,6 +37,16 @@
     cursor: help;
 }
 
+// Gray like the box itself; Bootstrap grays only a label that follows its checkbox.
+label:has(> .form-check-input:disabled) {
+    color: $gray-700;
+    cursor: not-allowed;
+
+    > .form-check-input:disabled {
+        opacity: 0.5;
+    }
+}
+
 .form-floating {
     // A select's arrow sits at the control's right-hand edge, where a text field's clear button
     // does, rather than after the label, which the tooltip marker follows.
