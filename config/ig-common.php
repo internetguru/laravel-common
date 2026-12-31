@@ -39,22 +39,33 @@ return [
         'guest' => env('IG_DUPLICATE_SUBMISSIONS_GUEST', 30),
     ],
 
+    // Safe mode restricts the application under an attack; see SafeMode in the README. APP_SAFE turns it on
+    // for good, `artisan ig:safe on` without a deploy. 'essential_notifications' lists the notification
+    // classes still mailed in it, on top of sign-in PINs; null holds nothing back.
+    'safe' => [
+        'enabled' => filter_var(env('APP_SAFE', false), FILTER_VALIDATE_BOOL),
+        'essential_notifications' => null,
+    ],
+
     // Request budgets per minute, per account or guest address: 'read' for page
     // views and typing, 'write' for submissions and Livewire actions. 'mode' is
     // enforce, log (refuse no one) or off; off in unit tests. 'except' lists
     // routes that never count, such as webhooks. 'budgets' adds named ones:
     // 'name' => ['limit' => 30, 'per' => 60, 'routes' => [...], 'mode' => ...],
     // spent by their routes and by Throttle::exceeded('name'); 'scope' => 'shared'
-    // counts all visitors together.
+    // counts all visitors together. Safe mode enforces what is only logged and halves every limit,
+    // but not below its 'floor', which is what a real visitor or a shared office needs.
     'throttle' => [
         'mode' => env('IG_THROTTLE_MODE', 'enforce'),
         'read' => [
             'guest' => (int) env('IG_THROTTLE_READ_GUEST', 120),
             'user' => (int) env('IG_THROTTLE_READ_USER', 120),
+            'floor' => 60,
         ],
         'write' => [
             'guest' => (int) env('IG_THROTTLE_WRITE_GUEST', 60),
             'user' => (int) env('IG_THROTTLE_WRITE_USER', 60),
+            'floor' => 30,
         ],
         'except' => [],
         'budgets' => [],
@@ -64,9 +75,11 @@ return [
     // 403 instead of any address, and a pass for 'minutes' once it succeeds. Off by default; on without
     // both keys it lets nobody in. 'except' lists path patterns (not route names) open to everyone, such as payment notifications,
     // 'allow_ips' addresses or networks that never see the check, such as monitoring.
-    // 'requests_per_minute' limits one pass, so bots cannot share it.
+    // 'requests_per_minute' limits one pass, so bots cannot share it. 'in_safe_mode' turns it on only
+    // while safe mode is on, and only with both keys.
     'human_check' => [
         'enabled' => filter_var(env('IG_HUMAN_CHECK', false), FILTER_VALIDATE_BOOL),
+        'in_safe_mode' => filter_var(env('IG_HUMAN_CHECK_IN_SAFE_MODE', false), FILTER_VALIDATE_BOOL),
         'site_key' => env('TURNSTILE_SITE_KEY'),
         'secret_key' => env('TURNSTILE_SECRET_KEY'),
         'minutes' => (int) env('IG_HUMAN_CHECK_MINUTES', 1440),

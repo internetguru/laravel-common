@@ -29,6 +29,7 @@
   - [ThrottleRequests](#throttlerequests-middleware)
   - [TimezoneMiddleware](#timezonemiddleware)
   - [VerifyCsrfToken](#verifycsrftoken)
+- [Safe Mode](#safe-mode)
 - [Sanitization](#sanitization)
 - [Helper Methods](#helper-methods)
 - [Helper Macros](#helper-macros)
@@ -52,8 +53,7 @@
   - [Tag Cloud](#tag-cloud-blade-component)
   - [Label](#label-blade-component)
   - [Page Heading](#page-heading-blade-component)
-  - [Demo Info](#demo-info-blade-component)
-  - [Read-Only Mode Info](#read-only-mode-info-blade-component)
+  - [Mode Info](#mode-info-blade-component)
   - [Notice Styles](#notice-styles)
   - [Email Feedback](#email-feedback-blade-component)
   - [Editable](#editable-blade-component)
@@ -447,6 +447,24 @@ Uses the [GeolocationService](#geolocationservice) to resolve the IP address. Fa
 The signature is validated using the app key with a 60-second freshness window.
 
 It takes the place of Laravel's own CSRF check in the `web` group (`ValidateCsrfToken`, `PreventRequestForgery` or `VerifyCsrfToken`), which would reject the signed requests it lets through. An application's own subclass in the group stays, with its exceptions.
+
+## Safe Mode
+
+> Restricts the application while it is under attack or being abused: its users keep working, and what is open to strangers gets stricter.
+
+```bash
+php artisan ig:safe on --for=2h   # m, h or d; without --for until `ig:safe off`
+php artisan ig:safe               # tells whether it is on
+```
+
+- **The switch** is the file `storage/framework/ig-safe`, so clearing the cache does not end it and it works in read-only mode. It applies from the next request. Every server and container that should follow it, including the queue, needs the same `storage` directory; otherwise set `APP_SAFE=true`, rebuild the config cache and restart the workers. The command cannot turn `APP_SAFE` off.
+- **In code**, ask `SafeMode::active()` at the time of use, not at boot.
+- **Throttling:** what is only logged is enforced (`off` stays off), and every limit becomes `min(limit, max(limit / 2 rounded up, floor))`. The floor is what a real visitor or a shared office needs: `read` 60, `write` 30, and `'floor' => 10` in a named budget, 0 by default. Laravel's own `throttle:` limits do not change.
+- **Emails:** list the notifications still mailed in `ig-common.safe.essential_notifications`, by class or interface. The rest is dropped, not sent later, and logged as `Email not sent in safe mode`. Without a list nothing is held back. Notifications implementing `EssentialNotification`, such as sign-in PINs, are always mailed.
+- **Human check:** `IG_HUMAN_CHECK_IN_SAFE_MODE=true` turns on [`HumanCheck`](#humancheck-middleware) while safe mode is on, if its keys are set. List payment notifications in `human_check.except` first.
+- **Notice:** [`<x-ig::mode-info />`](#mode-info-blade-component) tells visitors.
+- It runs together with read-only mode; each restriction applies.
+- laravel-recaptchav3, laravel-user, laravel-model-browser and laravel-feedback adjust on their own; see their READMEs.
 
 ## Sanitization
 
@@ -1359,23 +1377,19 @@ Styles come from `ig::common/label`. Labels, card badges and tag cloud chips are
 - Register the solid `faCircleInfo`, `faCircleCheck` and `faTriangleExclamation` icons; warning and danger share the triangle. The application initializes Bootstrap tooltips.
 - Styles come from `ig::common/page-heading`.
 
-### Demo Info Blade Component
+### Mode Info Blade Component
 
-> Renders the demo/mail notice bar above the header. On a demo (`APP_DEMO`) it warns that the data is illustrative and may reset. It also reflects mail delivery: when Mailpit catches outgoing mail (`MAIL_HOST=mailpit`) it adds that mail is captured, with the word "captured" linking to the inbox (`Helpers::mailpitInboxUrl()`). The bar is info only when a demo catches its mail, and a warning on any mismatch — a demo that still sends real mail, or a live site that silently catches it. It renders nothing on a live site that delivers mail.
-
-```html
-<x-ig::demo-info />
-```
-
-Place it unconditionally; it decides on its own what, if anything, to show. Wrapping it in `@if (config('app.demo'))` suppresses the mail-only warning on non-demo instances.
-
-### Read-Only Mode Info Blade Component
-
-> Renders an informational banner indicating the application is in read-only mode and editing is disabled.
+> Renders one notice bar above the header with a sentence for each active mode, the most restrictive first: read-only (`app.readonly`), [safe mode](#safe-mode), demo (`app.demo`), localhost and mail delivery.
 
 ```html
-<x-ig::read-only-mode-info />
+<x-ig::mode-info />
 ```
+
+Place it unconditionally; it renders nothing on a live site that delivers mail. Wrapping it in `@if (config('app.demo'))` suppresses the other notices.
+
+- **Mail:** when Mailpit catches outgoing mail (`MAIL_HOST=mailpit`), it says so, with the word "captured" linking to the inbox (`Helpers::mailpitInboxUrl()`).
+- **Color:** a warning in read-only and safe mode, and on a mail mismatch, that is a demo or localhost that sends real mail, or a live site that catches it. Otherwise info.
+- `<x-ig::demo-info />` and `<x-ig::read-only-mode-info />` are its former names and draw the same bar, once a page even when both are placed.
 
 ### Notice Styles
 
@@ -1937,10 +1951,13 @@ php artisan vendor:publish --tag=ig-common:lang
 
 Changes worth considering that were not carried out yet: what to do and why.
 
-- **Release 15.0.0 before the packages that allow it.** laravel-feedback and laravel-model-browser allow `^15.0` on `dev` and laravel-user requires it, along with laravel-recaptchav3 1.10. Release laravel-common and laravel-recaptchav3 first, then laravel-model-browser and laravel-feedback, and laravel-user last; until then no application using them can update to 15. Afterwards raise the constraint in the applications.
+- **Safe mode: turn it on and off automatically.** Decide what turns it on (spent shared budgets, refused reCAPTCHA) and when it ends, and alert managers by log and email at each change. Until then only `ig:safe` and `APP_SAFE` do.
+- **Safe mode: routes open only from a role up.** Let an application list routes that answer 403 below a role in safe mode. This package knows no roles, so laravel-user would supply the check. Sign-in and sign-out must stay open, and open Livewire pages need the check on their updates too.
+- **Safe mode: mask emails and phones.** Add a shared helper that masks them below a manager, except one's own. Sorting and filtering by a masked column would still reveal it.
+- **Applications: update to laravel-common 15 together with its packages.** Raise the constraints to laravel-common `^15.0` and, where used, laravel-user `^12.0`, and update laravel-feedback (8.18), laravel-model-browser (10.9) and laravel-recaptchav3 (1.10) in the same step, as older releases do not allow it. laravel-user 12 also brings a migration. Remove this note once the applications are updated.
 - **Human check: try it in a real browser before switching it on.** The script of the check page has no automated test. In one application, set Cloudflare's test keys and pass the check from a page and from a form, before the first application sets `IG_HUMAN_CHECK=true`. Also consider a text of its own for too many tries (429), which now blames cookies and content blockers, and comparing the `hostname` Cloudflare returns if applications ever share the keys. Nothing in the applications to remove.
 - **Applications: check the throttle mode when updating to 15.0.0.** An empty `IG_THROTTLE_MODE`, or a `throttle.mode` in `config/ig-common.php` without a default, now fails every web request, and tests do not catch it because they turn the throttle off. Check each application and its server's `.env`, then remove this note.
-- **Applications: drop the throttle mode override.** giftcarder, giftcarder_www, internetguru-laravel, martapavelka, ohana-laravel and steakgrill set `throttle.mode` to `enforce` in `config/ig-common.php`, which is the package's default since 15.0.0. Once an application updates to it, and not before, as 14 only logs by default, remove the `mode` line and its comment, and the whole `throttle` key where nothing else is in it.
+- **Applications: drop the throttle mode override.** giftcarder_www, internetguru-laravel, martapavelka, ohana-laravel and steakgrill set `throttle.mode` to `enforce` in `config/ig-common.php`, which is the package's default since 15.0.0. Once an application updates to it, and not before, as 14 only logs by default, remove the `mode` line and its comment, and the whole `throttle` key where nothing else is in it.
 - **laravel-user, giftcarder: count IPv6 guests by network in route limits too.** Laravel's own `throttle:` middleware counts single addresses, so a guest on IPv6 can still reset the PIN verification limit (laravel-user, `throttle:5,10`) and the order resend limit (giftcarder, `throttle:3,1`) by changing the address. Once `Throttle::guestAddress()` is released, replace both with a named limiter or budget that counts by it.
 - **Mail log: store the bare address.** `LogSentNotification` stores the whole header in `mail_logs.to` and `replyto`, e.g. `To: jane@example.com`. Store only the addresses, from `getAddresses()`, and decide whether to strip the prefix from the rows already stored.
 - **Applications: update to 9.6.2 or later.** Apps on an older version still log names, e-mail addresses and form input on every line, and keep e-mail texts with sign-in PINs. giftcarder, steakgrill and martapavelka are updated; the other apps deployed by docker-ansible (moss, petrolbusiness, cut-tech, ak-beranek, vokom and the rest in its `group_vars`) are not. Each needs `migrate` in the same deploy as the update, since mail fails without the `notification` column; do not publish the migrations, `migrate` runs the package's own.

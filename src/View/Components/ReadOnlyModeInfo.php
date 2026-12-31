@@ -2,12 +2,5 @@
 
 namespace InternetGuru\LaravelCommon\View\Components;
 
-use Illuminate\View\Component;
-
-class ReadOnlyModeInfo extends Component
-{
-    public function render()
-    {
-        return view('ig-common::components.readonly-mode-info');
-    }
-}
+// The former name of the bar, kept for applications that place it
+class ReadOnlyModeInfo extends ModeInfo {}

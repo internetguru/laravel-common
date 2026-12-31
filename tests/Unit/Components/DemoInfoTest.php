@@ -86,4 +86,33 @@ class DemoInfoTest extends TestCase
         $html->assertSee('real addresses', false);
         $html->assertDontSee('</a>', false);
     }
+
+    public function test_read_only_and_safe_mode_share_one_warning_with_the_most_restrictive_first()
+    {
+        Config::set(['app.demo' => false, 'app.env' => 'production', 'app.readonly' => true, 'ig-common.safe.enabled' => true]);
+        $this->mail(false);
+
+        $html = $this->blade('<x-ig::mode-info />');
+        $html->assertSeeInOrder(['alert-warning', 'readonly-mode-info', 'safe-mode-info'], false);
+        $html->assertDontSee('demo-mode-info', false);
+        $html->assertDontSee('mail-mode-info', false);
+    }
+
+    public function test_safe_mode_makes_the_notice_of_a_demo_a_warning()
+    {
+        Config::set(['app.demo' => true, 'ig-common.safe.enabled' => true]);
+        $this->mail(true);
+
+        $this->blade('<x-ig::mode-info />')->assertSee('alert-warning', false)->assertSee('demo-mode-info', false);
+    }
+
+    public function test_a_page_placing_both_former_notices_gets_one_bar()
+    {
+        Config::set(['app.demo' => true, 'app.readonly' => true]);
+        $this->mail(true);
+
+        $html = (string) $this->blade('<x-ig::demo-info /><x-ig::read-only-mode-info />');
+        $this->assertSame(1, substr_count($html, 'data-testid="demo-info"'));
+        $this->assertSame(1, substr_count($html, 'data-testid="readonly-mode-info"'));
+    }
 }

@@ -7,6 +7,7 @@ use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Http\Kernel as HttpKernelContract;
 use Illuminate\Foundation\Events\LocaleUpdated;
 use Illuminate\Foundation\Http\Kernel as HttpKernel;
+use Illuminate\Notifications\Events\NotificationSending;
 use Illuminate\Notifications\Events\NotificationSent;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
@@ -16,6 +17,7 @@ use Illuminate\Support\Number;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Validator as ValidatorInstance;
 use InternetGuru\LaravelCommon\Console\PruneFileCache;
+use InternetGuru\LaravelCommon\Console\SwitchSafeMode;
 use InternetGuru\LaravelCommon\Contracts\ProvidesAppIcons;
 use InternetGuru\LaravelCommon\Exceptions\Handler;
 use InternetGuru\LaravelCommon\Http\Controllers\ManifestController;
@@ -30,6 +32,7 @@ use InternetGuru\LaravelCommon\Http\Middleware\ReportImageProblems;
 use InternetGuru\LaravelCommon\Http\Middleware\SecurityHeaders;
 use InternetGuru\LaravelCommon\Http\Middleware\SetPrevPage;
 use InternetGuru\LaravelCommon\Http\Middleware\ThrottleRequests;
+use InternetGuru\LaravelCommon\Listeners\HoldBackNotification;
 use InternetGuru\LaravelCommon\Listeners\LogSentNotification;
 use InternetGuru\LaravelCommon\Livewire\Messages;
 use InternetGuru\LaravelCommon\Livewire\PageWatch;
@@ -92,6 +95,7 @@ class CommonServiceProvider extends ServiceProvider
 
         $this->applySqliteDefaults();
         $this->maskQueryBindings();
+        $this->mergeSafeConfig();
         $this->mergeThrottleConfig();
         $this->mergeHumanCheckConfig();
         $this->switchOffThrottleInUnitTests();
@@ -136,7 +140,7 @@ class CommonServiceProvider extends ServiceProvider
     private function registerFileCachePruning(): void
     {
         if ($this->app->runningInConsole()) {
-            $this->commands([PruneFileCache::class]);
+            $this->commands([PruneFileCache::class, SwitchSafeMode::class]);
         }
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule) {
@@ -410,6 +414,7 @@ class CommonServiceProvider extends ServiceProvider
 
     private function registerEvents(): void
     {
+        Event::listen(NotificationSending::class, [HoldBackNotification::class, 'handle']);
         Event::listen(NotificationSent::class, [LogSentNotification::class, 'handle']);
 
         Number::useLocale($this->app->getLocale());
@@ -532,6 +537,13 @@ class CommonServiceProvider extends ServiceProvider
         if (config()->get('queue.default') === 'sync' && ! $this->app->runningUnitTests()) {
             throw new \Exception('Queue connection is set to sync. Please change it to a different connection.');
         }
+    }
+
+    // An application listing only its essential notifications keeps APP_SAFE working
+    private function mergeSafeConfig(): void
+    {
+        $defaults = (require __DIR__ . '/../config/ig-common.php')['safe'];
+        config(['ig-common.safe' => array_replace($defaults, (array) config('ig-common.safe', []))]);
     }
 
     // An application setting only its budgets keeps the package's mode and limits

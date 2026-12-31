@@ -63,6 +63,18 @@ class HumanCheckTest extends TestCase
             ->assertHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
     }
 
+    public function test_safe_mode_alone_can_turn_the_check_on_but_only_with_keys()
+    {
+        config(['ig-common.human_check.enabled' => false, 'ig-common.human_check.in_safe_mode' => true]);
+        $this->visit()->assertOk();
+
+        config(['ig-common.safe.enabled' => true]);
+        $this->visit()->assertForbidden();
+
+        config(['ig-common.human_check.secret_key' => null]);
+        $this->visit()->assertOk();
+    }
+
     public function test_an_unknown_address_is_refused_the_same_way()
     {
         $this->visit(url: '/no-such-page')->assertForbidden();
