@@ -132,6 +132,7 @@ class HelpersTest extends TestCase
         Config::set('mail.default', 'smtp');
         Config::set('mail.mailers.smtp.host', 'mailpit');
         Config::set('app.env', 'production');
+        Config::set('app.demo', true);
         Config::set('app.url', 'https://example.com');
 
         $link = Helpers::getEmailClientLink();

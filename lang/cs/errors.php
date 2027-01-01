@@ -33,6 +33,9 @@ return [
     'unknown' => 'Neznámá chyba',
     'unknown_message' => 'Omlouváme se, došlo k neznámé chybě. Zkuste to prosím později.',
 
+    'illegal_email' => 'Nepovolené nastavení e-mailů',
+    'illegal_email_message' => 'Demo a localhost musí e-maily zachytávat. Všechny ostatní weby je musí odesílat.',
+
     'connection_error' => 'Nepodařilo se navázat spojení se vzdáleným serverem. Zkuste to prosím později.',
     'ratelimit' => 'Překročen bezpečnostní limit operací. Opakujte akci později.',
     'session_expired' => 'Vypršela doba čekání na odpověď. Opakujte akci znovu.',

@@ -12,42 +12,31 @@ class ModeNotices
     public static function all(): array
     {
         return array_values(array_filter([
-            config('app.readonly') ? self::notice('warning', 'fa-lock', 'readonly-mode-info', __('ig-common::layouts.readonly_mode.label'), __('ig-common::layouts.readonly_mode')) : null,
-            SafeMode::active() ? self::notice('warning', 'fa-shield-halved', 'safe-mode-info', __('ig-common::layouts.safe_mode.label'), __('ig-common::layouts.safe_mode')) : null,
-            config('app.demo') ? self::notice('info', 'fa-flask', 'demo-mode-info', __('ig-common::messages.demo.warning.label'), __('ig-common::messages.demo.warning')) : null,
-            self::isLocal() ? self::notice('info', 'fa-laptop-code', 'local-mode-info', __('ig-common::messages.mail.local.label'), __('ig-common::messages.mail.local')) : null,
-            self::capturesMailOnPurpose() || Helpers::isMailCaptured() ? self::mail() : null,
+            config('app.readonly') ? self::notice('warning', 'readonly-mode-info', __('ig-common::layouts.readonly_mode.label'), __('ig-common::layouts.readonly_mode')) : null,
+            SafeMode::active() ? self::notice('warning', 'safe-mode-info', __('ig-common::layouts.safe_mode.label'), __('ig-common::layouts.safe_mode')) : null,
+            config('app.demo') ? self::notice('info', 'demo-mode-info', __('ig-common::messages.demo.warning.label'), __('ig-common::messages.demo.warning')) : null,
+            config('app.env') === 'local' ? self::notice('info', 'local-mode-info', __('ig-common::messages.mail.local.label'), __('ig-common::messages.mail.local')) : null,
+            self::mail(),
         ]));
     }
 
-    private static function mail(): Notice
+    private static function mail(): ?Notice
     {
-        $isCaptured = Helpers::isMailCaptured();
+        if (EmailRule::isBroken()) {
+            return self::notice('danger', 'mail-mode-info', __('ig-common::messages.mail.blocked.label'), __('ig-common::messages.mail.blocked'));
+        }
+        if (! EmailRule::mustCapture() || EmailRule::delivers()) {
+            return null;
+        }
+        $inbox = Helpers::mailpitInboxUrl();
 
-        return self::notice(
-            $isCaptured === self::capturesMailOnPurpose() ? 'info' : 'warning',
-            'fa-envelope',
-            'mail-mode-info',
-            __('ig-common::messages.mail.label'),
-            $isCaptured
-                ? __('ig-common::messages.mail.captured', ['url' => Helpers::mailpitInboxUrl()])
-                : __('ig-common::messages.mail.delivered'),
-        );
+        return self::notice('info', 'mail-mode-info', __('ig-common::messages.mail.captured.label'), $inbox === null
+            ? __('ig-common::messages.mail.captured.no-inbox')
+            : __('ig-common::messages.mail.captured', ['url' => $inbox]));
     }
 
-    private static function notice(string $type, string $icon, string $testid, mixed $label, mixed $markdown): Notice
+    private static function notice(string $type, string $testid, mixed $label, mixed $markdown): Notice
     {
-        return new Notice($type, trim(Str::inlineMarkdown((string) $markdown)), (string) $label, "fa-solid {$icon}", $testid);
-    }
-
-    // Demo and localhost must never send real mail, so capturing is the expected state there
-    private static function capturesMailOnPurpose(): bool
-    {
-        return config('app.demo') || self::isLocal();
-    }
-
-    private static function isLocal(): bool
-    {
-        return config('app.env') === 'local';
+        return new Notice($type, trim(Str::inlineMarkdown((string) $markdown)), (string) $label, testid: $testid);
     }
 }

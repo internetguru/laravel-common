@@ -33,6 +33,9 @@ return [
     'unknown' => 'Ukendt fejl',
     'unknown_message' => 'Beklager, der opstod en ukendt fejl. Prøv igen senere.',
 
+    'illegal_email' => 'Ugyldig e-mailkonfiguration',
+    'illegal_email_message' => 'Demo og localhost skal opfange e-mails. Alle andre websteder skal sende dem.',
+
     'connection_error' => 'Kunne ikke oprette forbindelse til den eksterne server. Prøv igen senere.',
     'ratelimit' => 'Grænsen for antal forespørgsler er overskredet. Prøv igen senere.',
     'session_expired' => 'Sessionen er udløbet. Prøv igen.',
