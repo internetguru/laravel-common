@@ -4,6 +4,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [15.7.0] - 2027-01-01
+
+_Stable release based on [15.7.0-rc.1]._
+
+## [15.7.0-rc.1] - 2027-01-01
+
+### Changed
+
+- A watched page reloads after a change also over a ticked checkbox, a chosen option, an open menu or selected text; only typed text, a chosen file, an open modal or another Livewire change not sent yet still gets the notice with Reload instead.
+- The browser console says why a changed page showed the notice with Reload.
+- Success and info toasts close 8 s after the page is first visible with its window focused, instead of also in a background tab.
+- Server error pages, such as 500 and 503, are in Czech for Slovak browsers when the application offers Czech but not Slovak.
+
 ## [15.6.0] - 2026-12-31
 
 _Stable release based on [15.6.0-rc.1]._
@@ -3407,6 +3420,8 @@ _Stable release based on [0.1.0-rc.1]._
 
 ## [0.0.0] - 2024-09-12
 
+[15.7.0]: https://github.com/internetguru/laravel-common/compare/v15.6.0...v15.7.0
+[15.7.0-rc.1]: https://github.com/internetguru/laravel-common/compare/v15.6.0...staging
 [15.6.0]: https://github.com/internetguru/laravel-common/compare/v15.5.0...v15.6.0
 [15.6.0-rc.1]: https://github.com/internetguru/laravel-common/compare/v15.5.0...staging
 [15.5.0]: https://github.com/internetguru/laravel-common/compare/v15.4.0...v15.5.0

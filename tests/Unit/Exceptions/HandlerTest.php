@@ -330,6 +330,31 @@ class HandlerTest extends TestCase
         app()['env'] = 'testing';
     }
 
+    public function test_a_server_error_is_czech_for_slovak_readers_when_the_app_offers_czech()
+    {
+        app()['env'] = 'production';
+
+        $cases = [
+            ['sk', ['cs', 'en'], 'cs'],
+            ['sk-SK,sk;q=0.9,en;q=0.8', ['cs', 'en'], 'cs'],
+            ['en,sk;q=0.9', ['cs', 'en'], 'en'],
+            ['de,sk;q=0.9,en;q=0.8', ['cs', 'en'], 'cs'],
+            ['sk', ['en', 'da'], 'en'],
+        ];
+
+        foreach ($cases as [$header, $languages, $locale]) {
+            config(['languages' => array_fill_keys($languages, 'Language')]);
+            $request = new Request;
+            $request->headers->set('Accept-Language', $header);
+
+            $content = $this->handler->render($request, new HttpException(503))->getContent();
+
+            $this->assertStringContainsString("<html lang=\"$locale\">", $content, "Accept-Language: $header");
+        }
+
+        app()['env'] = 'testing';
+    }
+
     public function test_a_shown_http_exception_puts_its_message_on_the_error_page()
     {
         app()['env'] = 'production';

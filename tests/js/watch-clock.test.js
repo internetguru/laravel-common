@@ -635,6 +635,25 @@ describe('reloading unnoticed', () => {
 
     it.each([
         ['a typed text', () => Object.assign(document.createElement('input'), { defaultValue: 'a', value: 'b' })],
+        ['a chosen file', () => {
+            const input = Object.assign(document.createElement('input'), { type: 'file' });
+            setProperty(input, 'files', [new File([], 'a.txt')]);
+            return input;
+        }],
+        ['an open modal', () => {
+            const modal = Object.assign(document.createElement('div'), { className: 'modal show' });
+            modal.getClientRects = () => [{}];
+            return modal;
+        }],
+    ])('never reloads over %s', (_, element) => {
+        watch();
+        document.body.append(element());
+
+        expect(clock.isEditing()).toBe(true);
+        expect(clock.canReloadUnnoticed()).toBe(false);
+    });
+
+    it.each([
         ['a ticked checkbox', () => Object.assign(document.createElement('input'), { type: 'checkbox', checked: true })],
         ['a chosen option', () => {
             const select = document.createElement('select');
@@ -642,12 +661,54 @@ describe('reloading unnoticed', () => {
             select.value = '2';
             return select;
         }],
-    ])('never reloads over %s', (_, field) => {
+        ['an open menu', () => {
+            const menu = Object.assign(document.createElement('div'), { className: 'dropdown-menu show' });
+            menu.getClientRects = () => [{}];
+            return menu;
+        }],
+    ])('reloads over %s', (_, element) => {
         watch();
-        document.body.append(field());
+        document.body.append(element());
 
-        expect(clock.isEditing()).toBe(true);
-        expect(clock.canReloadUnnoticed()).toBe(false);
+        expect(clock.canReloadUnnoticed()).toBe(true);
+    });
+
+    it('reloads over selected text', () => {
+        watch();
+        const text = Object.assign(document.createElement('p'), { textContent: 'Order 123' });
+        document.body.append(text);
+        window.getSelection().selectAllChildren(text);
+
+        expect(window.getSelection().toString()).toBe('Order 123');
+        expect(clock.canReloadUnnoticed()).toBe(true);
+        window.getSelection().removeAllRanges();
+    });
+
+    it('reloads over a pending Livewire change of a choice only', () => {
+        watch();
+        const el = document.createElement('form');
+        el.setAttribute('wire:id', 'parent');
+        el.innerHTML = '<input type="checkbox" wire:model="checks" value="a"><select wire:model.live="form.branch"></select><input wire:model="form.note"><div wire:id="child"><input type="checkbox" wire:model="draft"></div>';
+        const component = { name: 'redeem', el, canonical: { checks: [], form: { branch: '', note: '' } } };
+        window.Livewire = { all: () => [component] };
+
+        component.reactive = { checks: ['a'], form: { branch: '2', note: '' } };
+        expect(clock.unsavedWork()).toBeNull();
+
+        component.reactive.form.note = 'secret';
+        expect(clock.unsavedWork()).toBe('a change not sent yet: redeem.form');
+
+        component.canonical = { draft: '' };
+        component.reactive = { draft: 'secret' };
+        expect(clock.unsavedWork()).toBe('a change not sent yet: redeem.draft');
+        delete window.Livewire;
+    });
+
+    it('names what it would lose, never its content', () => {
+        watch();
+        document.body.append(Object.assign(document.createElement('input'), { name: 'charge-note-4', value: 'secret' }));
+
+        expect(clock.unsavedWork()).toBe('a changed field: charge-note-4');
     });
 
     it('ignores the settings Laravel Debugbar fills in from its script', () => {
