@@ -11,7 +11,7 @@ class NoticeBarTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        Config::set(['app.demo' => false, 'app.readonly' => false, 'app.env' => 'production', 'mail.default' => 'array']);
+        Config::set(['app.demo' => false, 'app.readonly' => false, 'app.env' => 'production', 'mail.default' => 'smtp', 'mail.mailers.smtp.host' => 'smtp.example.com']);
     }
 
     /**

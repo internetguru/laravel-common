@@ -5,7 +5,7 @@ return [
     'title' => 'Privacy Policy',
     'lead' => 'How we collect, use and protect your personal data.',
 
-    // Shown only while APP_DEBUG is on, when the required contact e-mail is not configured.
+    // Shown only while APP_DEBUG is on, when the required contact email is not configured.
     'missing_email' => 'The privacy page is not configured: set ig-common.privacy.email (IG_PRIVACY_EMAIL).',
     // Shown in production in place of the contact email when it is not configured.
     'email_unknown' => '(contact email not provided)',
@@ -16,7 +16,7 @@ return [
     'data.body' => 'To provide and secure the service, the application records some technical data by default:',
     'data.logs' => 'Server and request logs — your IP address, the time and the page requested — kept for 30 days to keep the service secure and running (legitimate interest).',
     'data.cookies' => 'Strictly necessary cookies only: a session cookie, a form security token, your language choice and which message above the header is open. We use no analytics or advertising cookies.',
-    'data.mail' => 'A log of the e-mails we send you (recipient address and subject), kept for :days days to troubleshoot delivery and then deleted automatically.',
+    'data.mail' => 'A log of the emails we send you (recipient address and subject), kept for :days days to troubleshoot delivery and then deleted automatically.',
 
     'sharing.title' => 'Sharing your data',
     'sharing.body' => 'We do not sell your personal data. We share it only with the service providers needed to run the service, with your consent, or where the law requires it.',

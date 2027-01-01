@@ -9,6 +9,7 @@ class DemoInfoTest extends TestCase
 {
     private function mail(bool $captured): void
     {
+        Config::set('ig-common.email_rule_in_tests', true);
         Config::set('mail.default', 'smtp');
         Config::set('mail.mailers.smtp.host', $captured ? 'mailpit' : 'smtp.example.com');
     }
@@ -31,31 +32,32 @@ class DemoInfoTest extends TestCase
         $html = $this->blade('<x-ig::demo-info />');
         $html->assertSee('alert-info', false);
         $html->assertDontSee('alert-warning', false);
-        $html->assertSee('>captured here</a>', false);
+        $html->assertSee('>read them here</a>', false);
         $html->assertSee('localhost:8025', false);
     }
 
-    public function test_a_demo_that_sends_real_mail_warns()
+    public function test_an_illegal_email_configuration_says_emails_are_blocked_without_a_link()
     {
-        Config::set('app.demo', true);
-        $this->mail(false);
+        Config::set('app.url', 'https://example.com');
 
-        $html = $this->blade('<x-ig::demo-info />');
-        $html->assertSee('alert-warning', false);
-        $html->assertSee('real addresses', false);
-        $html->assertDontSee('</a>', false);
+        foreach ([['local', false, false], ['production', true, false], ['production', false, true]] as [$env, $isDemo, $isCaptured]) {
+            Config::set(['app.env' => $env, 'app.demo' => $isDemo]);
+            $this->mail($isCaptured);
+
+            $html = $this->blade('<x-ig::demo-info />');
+            $html->assertSee('alert-danger', false);
+            $html->assertSee('Emails blocked');
+            $html->assertDontSee('</a>', false);
+        }
     }
 
-    public function test_a_live_site_that_captures_mail_warns_and_links_the_inbox()
+    public function test_a_demo_that_logs_its_emails_has_no_inbox_to_link()
     {
-        Config::set('app.demo', false);
-        Config::set('app.env', 'production');
-        Config::set('app.url', 'https://example.com');
-        $this->mail(true);
+        Config::set(['app.demo' => true, 'app.env' => 'production', 'mail.default' => 'log']);
 
         $html = $this->blade('<x-ig::demo-info />');
-        $html->assertSee('alert-warning', false);
-        $html->assertSee('>captured here</a>', false);
+        $html->assertSee('Emails captured');
+        $html->assertDontSee('</a>', false);
     }
 
     public function test_localhost_with_captured_mail_is_an_info_notice()
@@ -69,22 +71,8 @@ class DemoInfoTest extends TestCase
         $html->assertSee('alert-info', false);
         $html->assertDontSee('alert-warning', false);
         $html->assertSee('data-testid="local-mode-info"', false);
-        $html->assertSee('>captured here</a>', false);
+        $html->assertSee('>read them here</a>', false);
         $html->assertSee('localhost:8025', false);
-    }
-
-    public function test_localhost_that_delivers_real_mail_warns()
-    {
-        Config::set('app.demo', false);
-        Config::set('app.env', 'local');
-        Config::set('app.url', 'http://localhost');
-        $this->mail(false);
-
-        $html = $this->blade('<x-ig::demo-info />');
-        $html->assertSee('alert-warning', false);
-        $html->assertSee('data-testid="local-mode-info"', false);
-        $html->assertSee('real addresses', false);
-        $html->assertDontSee('</a>', false);
     }
 
     public function test_read_only_and_safe_mode_share_one_bar_with_the_most_restrictive_first()

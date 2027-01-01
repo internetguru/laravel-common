@@ -8,6 +8,7 @@ use Illuminate\Contracts\Http\Kernel as HttpKernelContract;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Events\LocaleUpdated;
 use Illuminate\Foundation\Http\Kernel as HttpKernel;
+use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Notifications\Events\NotificationSending;
 use Illuminate\Notifications\Events\NotificationSent;
 use Illuminate\Support\Facades\Blade;
@@ -29,10 +30,12 @@ use InternetGuru\LaravelCommon\Http\Middleware\InjectUmamiScript;
 use InternetGuru\LaravelCommon\Http\Middleware\KeepOutOfHistory;
 use InternetGuru\LaravelCommon\Http\Middleware\LogRequest;
 use InternetGuru\LaravelCommon\Http\Middleware\PreventDuplicateSubmissions;
+use InternetGuru\LaravelCommon\Http\Middleware\RefuseIllegalEmailConfiguration;
 use InternetGuru\LaravelCommon\Http\Middleware\ReportImageProblems;
 use InternetGuru\LaravelCommon\Http\Middleware\SecurityHeaders;
 use InternetGuru\LaravelCommon\Http\Middleware\SetPrevPage;
 use InternetGuru\LaravelCommon\Http\Middleware\ThrottleRequests;
+use InternetGuru\LaravelCommon\Listeners\BlockEmail;
 use InternetGuru\LaravelCommon\Listeners\HoldBackNotification;
 use InternetGuru\LaravelCommon\Listeners\LogSentNotification;
 use InternetGuru\LaravelCommon\Livewire\Messages;
@@ -67,6 +70,7 @@ class CommonServiceProvider extends ServiceProvider
         SecurityHeaders::class,
         // Next, so a refused request costs nothing else, such as a slot in the duplicate check
         ThrottleRequests::class,
+        RefuseIllegalEmailConfiguration::class,
         CheckPostItemNames::class,
         InjectMetaRobots::class,
         InjectUmamiScript::class,
@@ -417,6 +421,7 @@ class CommonServiceProvider extends ServiceProvider
 
     private function registerEvents(): void
     {
+        Event::listen(MessageSending::class, [BlockEmail::class, 'handle']);
         Event::listen(NotificationSending::class, [HoldBackNotification::class, 'handle']);
         Event::listen(NotificationSent::class, [LogSentNotification::class, 'handle']);
 

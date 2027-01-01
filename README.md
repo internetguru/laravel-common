@@ -54,6 +54,7 @@
   - [Tag Cloud](#tag-cloud-blade-component)
   - [Label](#label-blade-component)
   - [Page Heading](#page-heading-blade-component)
+  - [Email Configuration](#email-configuration)
   - [Mode Info](#mode-info-blade-component)
   - [Notice Bar](#notice-bar-blade-component)
   - [Notice Styles](#notice-styles)
@@ -167,7 +168,7 @@ Auto-registered via package discovery. It provides:
 - Automatic registration of all [middleware](#middleware) into the `web` middleware group.
 - Queue connection safety check — throws an exception at boot if the queue connection is set to `sync` (except during unit tests).
 - SQLite defaults — every `sqlite` connection that leaves them unset gets `busy_timeout` 5000, `journal_mode` `wal` and `transaction_mode` `IMMEDIATE` (`DEFERRED`, the Laravel skeleton default, counts as unset), so concurrent writers wait for the lock instead of failing with `database is locked`. They are not applied while unit tests run. Set a value in the connection to keep your own, or `IG_SQLITE_DEFAULTS=false` to leave all of them alone.
-- Masked query values — every connection in `database.connections` gets `mask_bindings_in_exception_messages`, so the SQL in a failed query's exception message, and in the log, shows `?` in place of each value, such as an e-mail address, a PIN or a token. The database's own error text is left as it is, and MySQL or PostgreSQL may quote a value there, e.g. `Duplicate entry '…'`. It overrides `DB_MASK_BINDINGS`, is off while unit tests run, and does not reach a connection added at runtime. Set `IG_MASK_QUERY_BINDINGS=false` to keep the values, e.g. for local debugging.
+- Masked query values — every connection in `database.connections` gets `mask_bindings_in_exception_messages`, so the SQL in a failed query's exception message, and in the log, shows `?` in place of each value, such as an email address, a PIN or a token. The database's own error text is left as it is, and MySQL or PostgreSQL may quote a value there, e.g. `Duplicate entry '…'`. It overrides `DB_MASK_BINDINGS`, is off while unit tests run, and does not reach a connection added at runtime. Set `IG_MASK_QUERY_BINDINGS=false` to keep the values, e.g. for local debugging.
 
 ### ReadOnlyServiceProvider
 
@@ -480,7 +481,7 @@ php artisan ig:safe                                 # tells whether it is on
 Both `$request->validate()` and a Livewire component's `$this->validate()` reach `Illuminate\Validation\Factory::resolve()`, and the `CommonServiceProvider` claims its resolver. Everything below follows from that single hook.
 
 ```php
-// Controller - the e-mail is normalized in the validated array *and* in the request
+// Controller - the email is normalized in the validated array *and* in the request
 $validated = $request->validate(['email' => 'required|email']);
 $validated['email'];        // "foo@example.com"
 $request->input('email');   // "foo@example.com"
@@ -640,7 +641,7 @@ if (is_array($types)) {
 
 - **`Validator::resolver()` holds one closure.** An application that registers its own resolver after this package boots silently replaces this one and disables sanitization.
 - **`Request::validate()` mirrors framework internals.** The override copies the body Laravel registers in `FoundationServiceProvider::registerRequestValidation()`, including its Precognition handling, because there is no public accessor for an existing macro. Keep it in sync when upgrading the framework.
-- **Lowercasing e-mail changes lookups.** On a database with a case-sensitive collation, a user stored as `Foo@Example.com` will no longer be found by a login form that now sends `foo@example.com`. Normalize existing rows before enabling this on an application with such data.
+- **Lowercasing email changes lookups.** On a database with a case-sensitive collation, a user stored as `Foo@Example.com` will no longer be found by a login form that now sends `foo@example.com`. Normalize existing rows before enabling this on an application with such data.
 
 ## Helper Methods
 
@@ -674,7 +675,7 @@ Available methods:
 | `createTitle($separator, $homeRoute)` | Generates a page title from breadcrumb segments (reversed, separated). |
 | `getEmailClientLink()` | Returns a link to the Mailpit inbox when using Mailpit mailer. |
 | `isMailCaptured()` | Whether outgoing mail is caught by Mailpit instead of delivered. |
-| `mailpitInboxUrl()` | The Mailpit inbox URL for this instance, or `null` when mail is not captured. |
+| `mailpitInboxUrl()` | The Mailpit inbox URL for this instance, or `null` when mail is not captured or [the email configuration is illegal](#email-configuration). |
 | `verifyRequestSignature(Request $request)` | Verifies HMAC-SHA256 request signature (`X-Signature` + `X-Timestamp` headers). |
 
 For full implementation details, see the [Helpers](src/Support/Helpers.php) class.
@@ -1404,6 +1405,23 @@ Styles come from `ig::common/label`. Labels, card badges and tag cloud chips are
 - Register the solid `faCircleInfo`, `faCircleCheck` and `faTriangleExclamation` icons; warning and danger share the triangle. The application initializes Bootstrap tooltips.
 - Styles come from `ig::common/page-heading`.
 
+### Email Configuration
+
+> Demo (`app.demo`) and localhost (`APP_ENV=local`) must capture emails. All other sites must send them.
+
+Emails are captured by Mailpit (`MAIL_HOST=mailpit`) and by the `log` and `array` mailers. Automated tests are exempt, unless a test sets `config(['ig-common.email_rule_in_tests' => true])`. Any other combination is illegal:
+
+- In debug mode every page of the `web` group returns a 500 page stating the rule. Artisan and the queue keep running.
+- Otherwise the site runs, every email is blocked and logged as an error, and `<x-ig::mode-info />` shows that emails are blocked.
+
+Where a page tells that an email was sent, let `EmailRule::result()` pick the message. It returns `type` and `message`: the given text with a link to the inbox when there is one, or a warning that the email was not sent.
+
+```php
+['type' => $type, 'message' => $message] = EmailRule::result(__('order.emailed'));
+
+return back()->with($type, $message);
+```
+
 ### Mode Info Blade Component
 
 > Renders the [notice bar](#notice-bar-blade-component) above the header with a notice for each active mode: read-only (`app.readonly`), [safe mode](#safe-mode), demo (`app.demo`), localhost and mail delivery.
@@ -1414,8 +1432,8 @@ Styles come from `ig::common/label`. Labels, card badges and tag cloud chips are
 
 Place it unconditionally; it renders nothing on a live site that delivers mail. Wrapping it in `@if (config('app.demo'))` suppresses the other notices.
 
-- **Mail:** when Mailpit catches outgoing mail (`MAIL_HOST=mailpit`), it says so, with the word "captured" linking to the inbox (`Helpers::mailpitInboxUrl()`).
-- **Type:** read-only and safe mode are warnings, and so is a mail mismatch, that is a demo or localhost that sends real mail, or a live site that catches it. The others are info.
+- **Email:** demo and localhost say that emails are captured, with a link to the Mailpit inbox (`Helpers::mailpitInboxUrl()`). An [illegal email configuration](#email-configuration) shows that emails are blocked.
+- **Type:** blocked emails are danger, read-only and safe mode are warnings, the others are info.
 - `<x-ig::demo-info />` and `<x-ig::read-only-mode-info />` are its former names and draw the same bar, once a page even when both are placed.
 
 ### Notice Bar Blade Component
@@ -1962,7 +1980,7 @@ Each log entry includes, under `extra.context`:
 - **App info**: Git `branch` and `commit`.
 - **Request info**: `request_info` with `url` (the path), `ip`, `http_method` and `server`.
 
-It deliberately leaves out names, e-mail addresses, request input, the raw session ID, the referrer and the user agent, so the log holds no personal data or secrets on its own. Pass what a line is about in its context, as ids: `Log::info('Settings updated', ['setting_ids' => $ids])`.
+It deliberately leaves out names, email addresses, request input, the raw session ID, the referrer and the user agent, so the log holds no personal data or secrets on its own. Pass what a line is about in its context, as ids: `Log::info('Settings updated', ['setting_ids' => $ids])`.
 
 Configuration in `config/logging.php`:
 
@@ -2017,7 +2035,7 @@ Changes worth considering that were not carried out yet: what to do and why.
 - **Applications: drop the throttle mode override.** giftcarder_www, internetguru-laravel, martapavelka, ohana-laravel and steakgrill set `throttle.mode` to `enforce` in `config/ig-common.php`, which is the package's default since 15.0.0. Once an application updates to it, and not before, as 14 only logs by default, remove the `mode` line and its comment, and the whole `throttle` key where nothing else is in it.
 - **laravel-user, giftcarder: count IPv6 guests by network in route limits too.** Laravel's own `throttle:` middleware counts single addresses, so a guest on IPv6 can still reset the PIN verification limit (laravel-user, `throttle:5,10`) and the order resend limit (giftcarder, `throttle:3,1`) by changing the address. Once `Throttle::guestAddress()` is released, replace both with a named limiter or budget that counts by it.
 - **Mail log: store the bare address.** `LogSentNotification` stores the whole header in `mail_logs.to` and `replyto`, e.g. `To: jane@example.com`. Store only the addresses, from `getAddresses()`, and decide whether to strip the prefix from the rows already stored.
-- **Applications: update to 9.6.2 or later.** Apps on an older version still log names, e-mail addresses and form input on every line, and keep e-mail texts with sign-in PINs. giftcarder, steakgrill and martapavelka are updated; the other apps deployed by docker-ansible (moss, petrolbusiness, cut-tech, ak-beranek, vokom and the rest in its `group_vars`) are not. Each needs `migrate` in the same deploy as the update, since mail fails without the `notification` column; do not publish the migrations, `migrate` runs the package's own.
+- **Applications: update to 9.6.2 or later.** Apps on an older version still log names, email addresses and form input on every line, and keep email texts with sign-in PINs. giftcarder, steakgrill and martapavelka are updated; the other apps deployed by docker-ansible (moss, petrolbusiness, cut-tech, ak-beranek, vokom and the rest in its `group_vars`) are not. Each needs `migrate` in the same deploy as the update, since mail fails without the `notification` column; do not publish the migrations, `migrate` runs the package's own.
 - **Security: keep values out of database error texts in the log.** Query values are masked in the SQL of a failed query since 14.0.0, but MySQL and MariaDB quote the value in their own error text (`Duplicate entry 'jane@example.com' for key 'users_email_unique'`), and PostgreSQL does too (`Key (email)=(…) already exists`). Mask quoted values in the message of a `QueryException` and of the driver exception it wraps in `RedactingJsonFormatter` and `RedactSecrets`, keeping the constraint name. Nothing in the applications to remove.
 - **Applications: try the device's share menu on an Android phone.** Automated tests replace `navigator.share`, and only an iPhone has opened the real menu so far. Over HTTPS, open "Share via…" on Android, check the shared title and URL, and that closing the menu shows no error. Nothing in the applications to remove.
 - **giftcarder_www: keep the footer's link styles off buttons.** Its `resources/sass/layout/_footer.scss` styles every link in the footer (`.site-footer a`, `.frow a`), which holds the share modal too, so the "Share via…" button would get dark text on blue, aligned left. Scope both rules to `a:not(.btn)` when that application updates to the version with the button.
@@ -2028,7 +2046,7 @@ Changes worth considering that were not carried out yet: what to do and why.
 - **Toasts: a subtle type icon in the background.** The letter-sized type icon before a toast's message was dropped in favor of the colored border alone. Consider instead a big, dark icon of the type (a check in a circle for success, an exclamation mark in a triangle for an error or warning) drawn faintly in the toast's background, perhaps only part of it, cut off by the toast's edge, so the type reads at a glance without taking space from the text. The dropped version, in `resources/sass/_messages.scss` up to 10.12.0, has the Font Awesome shapes cropped to their bounds and drawn as a CSS mask, which a background icon could reuse.
 - **docker-ansible: serve the maintenance page while a container restarts.** Traefik has no route for a restarting application and answers its own bare 404, so a page opened or refreshed at that moment stays on it. An open page already waits the restart out through `resources/js/site-check.js`. Add a low-priority fallback route for the hosted domains that serves `templates/maintenance.html` with a 503. Keep the check here, since it also covers other proxies; nothing in the applications to remove.
 - **Decide whether a public demo links the Mailpit inbox for anonymous visitors.** `<x-ig::demo-info>` links the word "captured" to the inbox on every page, and a demo inbox can hold other visitors' PINs and login links. Decide whether to show the link only in `local`, behind auth, or to gate the `mail.<domain>` UI itself. The link is inert until that UI is exposed, so nothing to remove yet.
-- **Applications: enable the privacy page or opt out of its test.** The shared `CommonTests` suite now checks the footer privacy link for every application by default, so each one must enable the `/privacy` page (`IG_PRIVACY_PAGE`) and set its contact e-mail (`IG_PRIVACY_EMAIL`, or `PrivacyPolicy::resolveEmailUsing()`), or pass `CommonTests::register(privacy: false)` when it has no public privacy page. The apps deployed by docker-ansible (moss, petrolbusiness, cut-tech, ak-beranek, vokom and the rest in its `group_vars`) have not enabled it yet; coordinate it with the mail-log update above. Drop this item once every application has enabled the page or opted out.
+- **Applications: enable the privacy page or opt out of its test.** The shared `CommonTests` suite now checks the footer privacy link for every application by default, so each one must enable the `/privacy` page (`IG_PRIVACY_PAGE`) and set its contact email (`IG_PRIVACY_EMAIL`, or `PrivacyPolicy::resolveEmailUsing()`), or pass `CommonTests::register(privacy: false)` when it has no public privacy page. The apps deployed by docker-ansible (moss, petrolbusiness, cut-tech, ak-beranek, vokom and the rest in its `group_vars`) have not enabled it yet; coordinate it with the mail-log update above. Drop this item once every application has enabled the page or opted out.
 - **reCAPTCHA notice: a real visibility check needs a browser test.** The `CommonTests` reCAPTCHA test now rejects the usual CSS hiding (`d-none`, inline `display:none`, etc.) by parsing the static HTML, but it computes no styles, so an off-screen, zero-size or transparent notice still passes. For a true guarantee, add browser-test infrastructure to the package and assert computed visibility there; drop the static-HTML heuristic in `CommonTests::visible()` (covers the reCAPTCHA notice and the privacy link) once that exists.
 - **giftcarder, steakgrill: drop the applications' own submit scripts.** `resources/js/form-submit.js` (giftcarder) and `resources/js/submit-form.js` (steakgrill) enable a clicked button again after a second, although the submit guard still ignores it. Once the application uses 14.17.1, delete the script and its import, and check a form sent by a click.
 

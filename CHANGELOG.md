@@ -6,6 +6,16 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Demo and localhost must capture emails and all other sites must send them. With any other configuration pages return 500 in debug mode; otherwise every email is blocked and logged, and the notice bar says so.
+- `EmailRule::result()` picks the message after sending an email: the given one, or a warning that the email was not sent.
+
+### Changed
+
+- The notices of the modes use the default icon of their type, and those for localhost and captured emails have clearer titles.
+- English texts spell "email" without a hyphen.
+
 ## [15.4.0] - 2026-12-31
 
 _Stable release based on [15.4.0-rc.1]._
