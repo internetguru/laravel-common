@@ -15,6 +15,7 @@ return [
     'notice.success' => 'Úspěch',
     'notice.warning' => 'Upozornění',
     'notice.danger' => 'Důležité',
+    'notice.hint' => 'Tip',
 
     'translated' => 'Přeloženo',
     'missing-en' => 'Chybí anglický překlad',

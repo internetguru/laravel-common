@@ -15,6 +15,7 @@ return [
     'notice.success' => 'Succes',
     'notice.warning' => 'Advarsel',
     'notice.danger' => 'Vigtigt',
+    'notice.hint' => 'Tip',
 
     'translated' => 'Oversat',
     'missing-da' => 'Mangler dansk oversættelse',

@@ -8,7 +8,7 @@
 @import 'notice-variables';
 @import 'chip';
 
-.container-fluid.alert:is(.alert-info, .alert-success, .alert-warning, .alert-danger) {
+.container-fluid.alert:is(.alert-info, .alert-success, .alert-warning, .alert-danger, .alert-hint) {
     --#{$prefix}alert-bg: transparent;
     --#{$prefix}alert-color: #{$notice-color};
     --#{$prefix}alert-border-color: transparent;
@@ -30,8 +30,8 @@
     }
 }
 
-/// Several notices share one line: the open one is read as text, the others wait
-/// as chips. Where they would not fit, the open one takes the first row on its own.
+/// Several notices share one line: at most one is open and read as text, the
+/// others are chips. Where they would not fit, the open one takes the first row.
 .ig-notices {
     display: flex;
     flex-wrap: wrap;
@@ -50,57 +50,72 @@
         }
     }
 
-    svg {
+    &:not(.ig-notice-open) > .ig-notice-toggle {
+        @include ig-chip;
+
+        .ig-notice-colon {
+            display: none;
+        }
+
+        // The icon stands in for the dot
+        &::before {
+            content: none;
+        }
+
+        > svg {
+            margin-right: $ig-label-gap;
+        }
+
+        @if $ig-label-wrap {
+            @include ig-chip-hanging-mark($mark: $ig-label-icon-width);
+
+            > svg {
+                @include ig-chip-mark-hung;
+                width: $ig-label-icon-width;
+            }
+        }
+    }
+}
+
+.ig-notice-toggle {
+    border: 0;
+
+    > svg {
         color: var(--ig-label-dot);
+    }
+
+    &:hover .ig-notice-label {
+        text-decoration: underline;
     }
 }
 
 .ig-notice-open {
     order: -1;
     flex-basis: 100%;
+    padding-inline: max(0rem, (100% - #{$notice-max-width}) / 2);
     text-align: center;
+
+    > .ig-notice-toggle {
+        display: inline;
+        padding: 0;
+        color: inherit;
+        background: none;
+        font-weight: $font-weight-bold;
+
+        > svg {
+            margin-right: .25em;
+        }
+    }
 
     @include media-4 {
         order: 0;
         flex-basis: auto;
-    }
-}
+        max-width: min(100%, #{$notice-max-width});
+        padding-inline: 0;
 
-.ig-notice-text {
-    display: inline-block;
-    max-width: min(100%, #{$notice-max-width});
-
-    // Beside chips the text stays on one line rather than in a narrow column
-    @include media-4 {
-        .ig-notice:not(:only-child) > & {
+        // Beside chips the text stays on one line rather than in a narrow column
+        .ig-notices:has(> .ig-notice:not([hidden], .d-none) ~ .ig-notice:not([hidden], .d-none)) > & {
             max-width: 100%;
         }
-    }
-}
-
-.ig-notice-chip {
-    @include ig-chip;
-    border: 0;
-
-    // The icon stands in for the dot
-    &::before {
-        content: none;
-    }
-
-    svg {
-        margin-right: $ig-label-gap;
-    }
-
-    @if $ig-label-wrap {
-        @include ig-chip-hanging-mark($mark: $ig-label-icon-width);
-
-        svg {
-            @include ig-chip-mark-hung;
-            width: $ig-label-icon-width;
-        }
-    }
-
-    &:hover {
-        text-decoration: underline;
     }
 }

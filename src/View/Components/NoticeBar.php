@@ -10,25 +10,40 @@ use InternetGuru\LaravelCommon\Support\Notice;
 
 class NoticeBar extends Component
 {
-    /**
-     * @param  array<int, Notice>  $notices
-     * @param  array<int, Notice>  $hints
-     */
-    public function __construct(private array $notices = [], private array $hints = []) {}
+    // Holds the set of messages it was saved for and the open one, or none when all are folded
+    public const COOKIE = 'ig_notices';
+
+    /** @param  array<int, Notice>  $notices */
+    public function __construct(private array $notices = []) {}
 
     public function render(): View
     {
         $modes = $this->modes();
-        // Of one type, the application's own notices go before the modes, and hints after them
-        $notices = Notice::sort([...$this->notices, ...$modes, ...$this->hints]);
-        $open = array_find($notices, fn (Notice $notice) => ! $notice->hidden);
+        // Of one type, the application's own notices go before the modes
+        $notices = Notice::sort([...$this->notices, ...$modes]);
+        $shown = Notice::shown($notices);
+        $set = hash('crc32b', implode('|', array_map(fn (Notice $notice) => $notice->key(), $shown)));
+        $remembered = $this->remembered($set);
 
         return view('ig-common::components.notice-bar', [
             'sortedNotices' => $notices,
-            'open' => $open,
-            'variant' => ($open ?? $notices[0] ?? null)?->type,
+            'shown' => $shown,
+            'open' => $remembered === null
+                ? $shown[0] ?? null
+                : array_find($shown, fn (Notice $notice) => $notice->key() === $remembered),
+            'set' => $set,
+            'remembered' => $remembered,
+            'variant' => ($shown[0] ?? $notices[0] ?? null)?->type,
             'testid' => $modes ? 'demo-info' : 'notice-bar',
         ]);
+    }
+
+    private function remembered(string $set): ?string
+    {
+        $cookie = request()->cookie(self::COOKIE);
+        $isValid = is_string($cookie) && preg_match('/^([0-9a-f]{8})\.([0-9a-f]{8})?$/D', $cookie, $match) && $match[1] === $set;
+
+        return $isValid ? $match[2] ?? '' : null;
     }
 
     /**

@@ -1,9 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import noticeBar from '../../resources/js/notice-bar';
 
-function bar(...hidden) {
-    document.body.innerHTML = `<div class="alert alert-info mb-0"><ul>${hidden.map((isHidden, index) => `
-        <li class="${isHidden ? 'd-none' : ''}" data-type="${['warning', 'info'][index] ?? 'success'}"><button class="ig-notice-chip"></button><span class="ig-notice-text" tabindex="-1"></span></li>`).join('')}</ul></div>`;
+/** Each notice is given as its type, with a leading `-` when a script hides it. */
+function bar(types, remembered) {
+    document.body.innerHTML = `<div class="alert alert-info mb-0"><ul data-set="set" ${remembered === undefined ? '' : `data-remembered="${remembered}"`}>${types.map((type, index) => `
+        <li class="${type.startsWith('-') ? 'd-none' : ''}" data-type="${type.replace('-', '')}" data-key="key${index}"><button class="ig-notice-toggle"></button><span class="ig-notice-description"></span></li>`).join('')}</ul></div>`;
     const instance = Object.assign(noticeBar(), { $root: document.querySelector('ul') });
     instance.init();
 
@@ -11,46 +12,68 @@ function bar(...hidden) {
 }
 
 const notices = () => [...document.querySelectorAll('li')];
-const open = () => notices().map((notice) => !notice.querySelector('.ig-notice-text').hidden);
-const chips = () => notices().map((notice) => !notice.querySelector('.ig-notice-chip').hidden);
+const open = () => notices().flatMap((notice, index) => (notice.querySelector('.ig-notice-description').hidden ? [] : [index]));
+const shown = () => notices().map((notice) => !notice.hidden && !notice.classList.contains('d-none'));
+const alert = () => document.querySelector('.alert').className;
 
 describe('notice bar', () => {
-    it('opens the first shown notice', () => {
-        bar(true, false, false);
-
-        expect(open()).toEqual([false, true, false]);
+    beforeEach(() => {
+        document.cookie = 'ig_notices=; path=/; max-age=0';
     });
 
-    it('opens the chosen notice in place of the previous one and moves the focus to it', () => {
-        const instance = bar(false, false);
-        expect(document.querySelector('.alert').className).toBe('alert alert-warning mb-0');
-        instance.choose(notices()[1]);
+    it('opens the first shown notice and takes its color', () => {
+        bar(['-danger', 'warning', 'info']);
 
-        expect(open()).toEqual([false, true]);
-        expect(chips()).toEqual([true, false]);
-        expect(document.querySelector('.alert').className).toBe('alert alert-info mb-0');
-        expect(document.activeElement).toBe(notices()[1].querySelector('.ig-notice-text'));
+        expect(open()).toEqual([1]);
+        expect(alert()).toBe('alert alert-warning mb-0');
+        expect(document.cookie).toBe('');
     });
 
-    it('keeps the chosen notice until it is hidden', () => {
-        const instance = bar(false, false);
-        instance.choose(notices()[1]);
-        instance.refresh();
-        expect(open()).toEqual([false, true]);
+    it('opens one notice at a time, folds it on a second click and remembers both', () => {
+        const instance = bar(['warning', 'info']);
 
+        instance.toggle(notices()[1]);
+        expect(open()).toEqual([1]);
+        expect(notices().map((notice) => notice.querySelector('button').getAttribute('aria-expanded'))).toEqual(['false', 'true']);
+        expect(document.cookie).toBe('ig_notices=set.key1');
+
+        instance.toggle(notices()[1]);
+        expect(open()).toEqual([]);
+        expect(document.cookie).toBe('ig_notices=set.');
+    });
+
+    it('starts in the remembered state and keeps it on a refresh', () => {
+        bar(['warning', 'info'], 'key1').refresh();
+        expect(open()).toEqual([1]);
+
+        bar(['warning', 'info'], '').refresh();
+        expect(open()).toEqual([]);
+    });
+
+    it('opens the first notice again once the chosen one is hidden', () => {
+        const instance = bar(['warning', 'info'], 'key1');
         notices()[1].classList.add('d-none');
         instance.refresh();
-        expect(open()).toEqual([true, false]);
+
+        expect(open()).toEqual([0]);
+    });
+
+    it('shows hints only while there is nothing else', () => {
+        const instance = bar(['info', 'hint']);
+        expect(shown()).toEqual([true, false]);
+
+        notices()[0].classList.add('d-none');
+        instance.refresh();
+        expect(shown()).toEqual([false, true]);
+        expect(open()).toEqual([1]);
     });
 
     it('shows only with a notice to show', () => {
-        const instance = bar(true);
-        const isHidden = () => document.querySelector('.alert').classList.contains('d-none');
-        expect(isHidden()).toBe(true);
+        const instance = bar(['-hint']);
+        expect(alert()).toContain('d-none');
 
         notices()[0].classList.remove('d-none');
         instance.refresh();
-        expect(isHidden()).toBe(false);
-        expect(open()).toEqual([true]);
+        expect(alert()).toBe('alert alert-hint mb-0');
     });
 });

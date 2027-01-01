@@ -1420,7 +1420,7 @@ Place it unconditionally; it renders nothing on a live site that delivers mail. 
 
 ### Notice Bar Blade Component
 
-> Shows several messages in one line above the header: one is open as `icon label: description`, the others are chips with their icon and label. Clicking a chip opens its message and folds the previous one.
+> Shows several messages in one line above the header: at most one is open as `icon label: description`, the others are chips with their icon and label. Clicking a chip opens its message and folds the previous one; clicking the label of the open one folds it too.
 
 ```blade
 <x-ig::notice-bar :notices="[
@@ -1428,13 +1428,17 @@ Place it unconditionally; it renders nothing on a live site that delivers mail. 
 ]" />
 ```
 
-It includes the notices of `<x-ig::mode-info />`, so place only one of the two. Notices are sorted by severity (`danger`, `warning`, `info`, `success`), and the most severe one is open. Of one type, `notices` go first, then the modes, then `hints`, a second list for less important tips. Give each message a notice of its own instead of joining texts.
+It includes the notices of `<x-ig::mode-info />`, so place only one of the two. Notices are sorted by severity (`danger`, `warning`, `info`, `success`), and the most severe one is open; of one type, `notices` go before the modes. Give each message a notice of its own instead of joining texts.
+
+A `hint` is a tip a person may ignore for good. Hints show only when there is no other notice.
+
+What the person opens or folds is kept in the `ig_notices` cookie for a year, until the set of shown messages changes: a new message starts again with the most severe one open. A message is recognized by its type, `testid` and label, so its description may hold a changing date or amount.
 
 | `Notice` argument | Default | Description |
 | --- | --- | --- |
-| `type` | – | `danger`, `warning`, `info` or `success`; any other value is `info`. |
-| `description` | – | HTML of the message, printed as it is. It follows the label, so it should not repeat it. |
-| `label` | `null` | Short name of the message. Without one the chip is named by the type, and the open message shows no label. |
+| `type` | – | `danger`, `warning`, `info`, `success` or `hint`; any other value is `info`. |
+| `description` | – | HTML of the message, printed as it is, so escape what comes from people. It follows the label, so it should not repeat it. |
+| `label` | `null` | Short name of the message. Without one the message is named by its type. |
 | `icon` | the type's icon | Font Awesome classes. |
 | `testid` | `null` | `data-testid` of the notice. |
 | `class` | `''` | Classes a script finds the notice by. |
@@ -1454,7 +1458,7 @@ $notice-max-width: 30em;
 @import 'ig::common/notice';
 ```
 
-The types `info`, `success`, `warning` and `danger` each get an icon (circle-info, circle-check, and triangle-exclamation for both warning and danger) and a color, set by `$notice-{type}-color` and `$notice-{type}-icon`. The `p` markup draws its icon in CSS; the bar takes the icon of each notice. The other `$notice-*` variables set the column width, the icon width, the gap between notices and the text and link colors; give them before the stylesheet is imported.
+The types `info`, `success`, `warning`, `danger` and `hint` each get an icon (circle-info, circle-check, lightbulb for a hint, and triangle-exclamation for both warning and danger) and a color, set by `$notice-{type}-color` and `$notice-{type}-icon`. The `p` markup draws its icon in CSS; the bar takes the icon of each notice. The other `$notice-*` variables set the column width, the icon width, the gap between notices and the text and link colors; give them before the stylesheet is imported.
 
 ### Foldable Styles
 

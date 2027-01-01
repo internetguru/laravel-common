@@ -15,6 +15,7 @@ return [
     'notice.success' => 'Success',
     'notice.warning' => 'Warning',
     'notice.danger' => 'Important',
+    'notice.hint' => 'Tip',
 
     'translated' => 'Translated',
     'missing-cs' => 'Missing Czech translation',

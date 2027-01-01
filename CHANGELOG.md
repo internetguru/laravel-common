@@ -8,7 +8,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Added
 
-- `<x-ig::notice-bar>` shows several messages above the header in one line: the most severe is open, the others are chips with an icon and a label that open on click.
+- `<x-ig::notice-bar>` shows several messages above the header in one line: the most severe is open, the others are chips with an icon and a label. Each opens and folds on click, and the browser remembers it in the `ig_notices` cookie until the messages change.
+- A notice of type `hint` shows only when there is no other message.
 
 ### Changed
 
