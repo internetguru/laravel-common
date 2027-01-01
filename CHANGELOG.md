@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- Server error pages, such as 500 and 503, are in Czech for Slovak browsers when the application offers Czech but not Slovak.
+
 ## [15.6.0] - 2026-12-31
 
 _Stable release based on [15.6.0-rc.1]._
