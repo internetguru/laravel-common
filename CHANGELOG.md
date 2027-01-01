@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `<x-ig::label-bubble>` is a label that opens its description in a bubble on a click; the description may hold links and buttons.
+
 ### Changed
 
 - The demo and localhost notices say themselves that emails are captured, instead of a separate notice, and the latter is titled just "Localhost".

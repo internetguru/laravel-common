@@ -61,7 +61,7 @@ describe('notice bar', () => {
             bubble.getBoundingClientRect = () => ({ left, right });
             instance.fit();
 
-            return bubble.style.getPropertyValue('--ig-notice-shift');
+            return bubble.style.getPropertyValue('--ig-bubble-shift');
         };
         Object.defineProperty(document.documentElement, 'clientWidth', { value: 1000, configurable: true });
 

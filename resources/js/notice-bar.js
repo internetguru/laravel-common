@@ -1,3 +1,5 @@
+import fitBubble from './fit-bubble';
+
 // A script that shows or hides a notice by its `d-none` class dispatches `ig-notices-changed`
 export default () => ({
     // The key of the open notice, empty when all are folded, null until the person chooses
@@ -48,23 +50,11 @@ export default () => ({
         this.fit();
     },
 
-    // The bubble of a chip near the edge is moved back into the window
     fit() {
         const bubble = this.$root.querySelector('.ig-notice-open > .ig-notice-bubble');
 
-        if (!bubble) {
-            return;
-        }
-
-        bubble.style.removeProperty('--ig-notice-shift');
-
-        const { left, right } = bubble.getBoundingClientRect();
-        const width = document.documentElement.clientWidth;
-        const margin = 8;
-        const shift = Math.max(margin - left, 0) || Math.min(width - margin - right, 0);
-
-        if (shift !== 0) {
-            bubble.style.setProperty('--ig-notice-shift', `${shift}px`);
+        if (bubble) {
+            fitBubble(bubble);
         }
     },
 

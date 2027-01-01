@@ -7,6 +7,7 @@
 /// so it takes its type's color and needs no script.
 @import 'notice-variables';
 @import 'chip';
+@import 'bubble';
 
 .container-fluid.alert:is(.alert-info, .alert-success, .alert-warning, .alert-danger, .alert-hint) {
     --#{$prefix}alert-bg: transparent;
@@ -80,53 +81,17 @@
     }
 
     .ig-notice-open > & {
-        background-color: color-mix(in srgb, var(--ig-label-dot) 12%, #{$white});
-
-        &::after {
-            background: var(--ig-label-dot);
-        }
+        @include ig-chip-open;
     }
 }
 
 .ig-notice-bubble {
-    position: absolute;
-    z-index: $zindex-dropdown;
-    top: calc(100% + #{$notice-gap});
-    left: 50%;
-    translate: calc(-50% + var(--ig-notice-shift, 0rem));
-    width: max-content;
+    @include ig-bubble;
     max-width: min(100%, #{$notice-max-width});
-    padding: ($spacer * .75) ($spacer * 3) ($spacer * .75) $spacer;
-    text-align: left;
-    color: $notice-color;
-    background-color: $white;
-    border: thin solid var(--ig-label-dot);
-    border-radius: $border-radius-lg;
-    box-shadow: $box-shadow;
-
-    // It would print over the page header
-    @media print {
-        display: none;
-    }
 
     @include media-4 {
         max-width: $notice-max-width;
-
-        // The tip that points at the chip
-        &::before {
-            content: "";
-            position: absolute;
-            top: -.4em;
-            left: calc(50% - .4em - var(--ig-notice-shift, 0rem));
-            width: .8em;
-            height: .8em;
-            rotate: 45deg;
-            background-color: inherit;
-            border: inherit;
-            border-right-color: transparent;
-            border-bottom-color: transparent;
-            clip-path: polygon(0 0, 100% 0, 0 100%);
-        }
+        @include ig-bubble-tip;
     }
 }
 
@@ -140,8 +105,5 @@
 }
 
 .ig-notice-close {
-    position: absolute;
-    top: 0;
-    right: 0;
-    padding: $spacer * .75;
+    @include ig-bubble-close;
 }
