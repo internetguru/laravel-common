@@ -33,6 +33,9 @@ return [
     'unknown' => 'Unknown error',
     'unknown_message' => 'Sorry, an unknown error has occurred. Please try again later.',
 
+    'illegal_email' => 'Illegal email configuration',
+    'illegal_email_message' => 'Demo and localhost must capture emails. All other sites must send them.',
+
     'connection_error' => 'Failed to connect to the remote server. Please try again later.',
     'ratelimit' => 'Request rate limit exceeded. Please try again shortly.',
     'session_expired' => 'Session expired. Please try again.',

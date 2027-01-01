@@ -4,6 +4,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [15.5.0] - 2026-12-31
+
+_Stable release based on [15.5.0-rc.1]._
+
+## [15.5.0-rc.1] - 2026-12-31
+
+### Added
+
+- Demo and localhost must capture emails and all other sites must send them. With any other configuration pages return 500 in debug mode; otherwise every email is blocked and logged, and the notice bar says so.
+- `EmailRule::result()` picks the message after sending an email: the given one, or a warning that the email was not sent.
+
+### Changed
+
+- The notices of the modes use the default icon of their type, and those for localhost and captured emails have clearer titles.
+- English texts spell "email" without a hyphen.
+
 ## [15.4.0] - 2026-12-31
 
 _Stable release based on [15.4.0-rc.1]._
@@ -3375,6 +3391,8 @@ _Stable release based on [0.1.0-rc.1]._
 
 ## [0.0.0] - 2024-09-12
 
+[15.5.0]: https://github.com/internetguru/laravel-common/compare/v15.4.0...v15.5.0
+[15.5.0-rc.1]: https://github.com/internetguru/laravel-common/compare/v15.4.0...staging
 [15.4.0]: https://github.com/internetguru/laravel-common/compare/v15.3.0...v15.4.0
 [15.4.0-rc.1]: https://github.com/internetguru/laravel-common/compare/v15.3.0...staging
 [15.3.0]: https://github.com/internetguru/laravel-common/compare/v15.2.0...v15.3.0

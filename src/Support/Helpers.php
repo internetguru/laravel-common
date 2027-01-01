@@ -170,7 +170,8 @@ class Helpers
     /** The Mailpit inbox URL for this instance, or null when mail is not captured. */
     public static function mailpitInboxUrl(): ?string
     {
-        if (! self::isMailCaptured()) {
+        // A live site must not lead its visitors to other people's emails
+        if (! self::isMailCaptured() || EmailRule::isBroken()) {
             return null;
         }
         $url = (string) config('app.url');
