@@ -4,6 +4,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [15.4.0] - 2026-12-31
+
+_Stable release based on [15.4.0-rc.1]._
+
+## [15.4.0-rc.1] - 2026-12-31
+
+### Added
+
+- `<x-ig::notice-bar>` shows several messages above the header in one line: the most severe is open, the others are chips with an icon and a label. Each opens and folds on click, and the browser remembers it in the `ig_notices` cookie until the messages change.
+- A notice of type `hint` shows only when there is no other message.
+
+### Changed
+
+- `<x-ig::mode-info>` shows each mode as a notice of its own, with its own type and icon, instead of joining them into one sentence.
+- The texts `layouts.readonly_mode`, `layouts.safe_mode`, `messages.demo.warning` and `messages.mail.local` hold only the description; the name moved to the same key with `.label`. Shorten them where an application overrides them.
+
 ## [15.3.0] - 2026-12-31
 
 _Stable release based on [15.3.0-rc.1]._
@@ -3359,6 +3375,8 @@ _Stable release based on [0.1.0-rc.1]._
 
 ## [0.0.0] - 2024-09-12
 
+[15.4.0]: https://github.com/internetguru/laravel-common/compare/v15.3.0...v15.4.0
+[15.4.0-rc.1]: https://github.com/internetguru/laravel-common/compare/v15.3.0...staging
 [15.3.0]: https://github.com/internetguru/laravel-common/compare/v15.2.0...v15.3.0
 [15.3.0-rc.1]: https://github.com/internetguru/laravel-common/compare/v15.2.0...staging
 [15.2.0]: https://github.com/internetguru/laravel-common/compare/v15.1.0...v15.2.0

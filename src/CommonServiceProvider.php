@@ -5,6 +5,7 @@ namespace InternetGuru\LaravelCommon;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Http\Kernel as HttpKernelContract;
+use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Events\LocaleUpdated;
 use Illuminate\Foundation\Http\Kernel as HttpKernel;
 use Illuminate\Notifications\Events\NotificationSending;
@@ -50,6 +51,7 @@ use InternetGuru\LaravelCommon\Support\Sanitizer;
 use InternetGuru\LaravelCommon\Support\ShareMenu;
 use InternetGuru\LaravelCommon\Support\Uuid32;
 use InternetGuru\LaravelCommon\Support\WatchedPage;
+use InternetGuru\LaravelCommon\View\Components\NoticeBar;
 use InternetGuru\LaravelFeedback\FeedbackServiceProvider;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -120,6 +122,8 @@ class CommonServiceProvider extends ServiceProvider
     {
         PhoneNumber::pinDefaultRegion();
         $this->registerMiddleware();
+        // Written in the browser, so it comes unencrypted
+        EncryptCookies::except(NoticeBar::COOKIE);
         $this->registerRoutes();
         $this->registerPrivacySections();
         $this->registerViews();

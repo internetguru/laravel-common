@@ -1,13 +1,14 @@
 /// The full-width notices above the page header (demo and read-only mode, and
-/// laravel-user's system message and app hints), rendered by the packages as
-/// `div.container-fluid.alert.alert-{type} > p`. A notice is a remark about the
+/// laravel-user's system message and app hints), rendered by `x-ig::notice-bar`,
+/// or by an application as `div.container-fluid.alert.alert-{type} > p`. A notice is a remark about the
 /// page rather than a surface on it: no background, border or shadow, only a
 /// narrow centered line with its icon right before the first word, like the
 /// page heading description. The icon is a Font Awesome glyph drawn as a mask,
 /// so it takes its type's color and needs no script.
 @import 'notice-variables';
+@import 'chip';
 
-.container-fluid.alert:is(.alert-info, .alert-success, .alert-warning, .alert-danger) {
+.container-fluid.alert:is(.alert-info, .alert-success, .alert-warning, .alert-danger, .alert-hint) {
     --#{$prefix}alert-bg: transparent;
     --#{$prefix}alert-color: #{$notice-color};
     --#{$prefix}alert-border-color: transparent;
@@ -25,6 +26,96 @@
     @each $type, $look in $notice-types {
         &.alert-#{$type} > p::before {
             @include notice-icon($look);
+        }
+    }
+}
+
+/// Several notices share one line: at most one is open and read as text, the
+/// others are chips. Where they would not fit, the open one takes the first row.
+.ig-notices {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: $notice-gap;
+    padding-block: $spacer * .75;
+}
+
+.ig-notice {
+    max-width: 100%;
+
+    @each $type, $look in $notice-types {
+        &.ig-notice-#{$type} {
+            --ig-label-dot: #{nth($look, 1)};
+        }
+    }
+
+    &:not(.ig-notice-open) > .ig-notice-toggle {
+        @include ig-chip;
+
+        .ig-notice-colon {
+            display: none;
+        }
+
+        // The icon stands in for the dot
+        &::before {
+            content: none;
+        }
+
+        > svg {
+            margin-right: $ig-label-gap;
+        }
+
+        @if $ig-label-wrap {
+            @include ig-chip-hanging-mark($mark: $ig-label-icon-width);
+
+            > svg {
+                @include ig-chip-mark-hung;
+                width: $ig-label-icon-width;
+            }
+        }
+    }
+}
+
+.ig-notice-toggle {
+    border: 0;
+
+    > svg {
+        color: var(--ig-label-dot);
+    }
+
+    &:hover .ig-notice-label {
+        text-decoration: underline;
+    }
+}
+
+.ig-notice-open {
+    order: -1;
+    flex-basis: 100%;
+    padding-inline: max(0rem, (100% - #{$notice-max-width}) / 2);
+    text-align: center;
+
+    > .ig-notice-toggle {
+        display: inline;
+        padding: 0;
+        color: inherit;
+        background: none;
+        font-weight: $font-weight-bold;
+
+        > svg {
+            margin-right: .25em;
+        }
+    }
+
+    @include media-4 {
+        order: 0;
+        flex-basis: auto;
+        max-width: min(100%, #{$notice-max-width});
+        padding-inline: 0;
+
+        // Beside chips the text stays on one line rather than in a narrow column
+        .ig-notices:has(> .ig-notice:not([hidden], .d-none) ~ .ig-notice:not([hidden], .d-none)) > & {
+            max-width: 100%;
         }
     }
 }
