@@ -1438,7 +1438,7 @@ Place it unconditionally; it renders nothing on a live site that delivers mail. 
 
 ### Notice Bar Blade Component
 
-> Shows several messages in one line above the header: at most one is open as `icon label: description`, the others are chips with their icon and label. Clicking a chip opens its message and folds the previous one; clicking the label of the open one folds it too.
+> Shows several messages above the header as a row of chips with their icon and label. At most one is open, its description in a bubble under its chip. Clicking a chip opens its message and folds the previous one; clicking the chip again, the close button or Escape folds it.
 
 ```blade
 <x-ig::notice-bar :notices="[

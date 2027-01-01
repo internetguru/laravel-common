@@ -43,8 +43,29 @@ export default () => ({
 
             notice.classList.toggle('ig-notice-open', isOpen);
             notice.querySelector('.ig-notice-toggle').setAttribute('aria-expanded', String(isOpen));
-            notice.querySelector('.ig-notice-description').hidden = !isOpen;
+            notice.querySelector('.ig-notice-bubble').hidden = !isOpen;
         });
+        this.fit();
+    },
+
+    // The bubble of a chip near the edge is moved back into the window
+    fit() {
+        const bubble = this.$root.querySelector('.ig-notice-open > .ig-notice-bubble');
+
+        if (!bubble) {
+            return;
+        }
+
+        bubble.style.removeProperty('--ig-notice-shift');
+
+        const { left, right } = bubble.getBoundingClientRect();
+        const width = document.documentElement.clientWidth;
+        const margin = 8;
+        const shift = Math.max(margin - left, 0) || Math.min(width - margin - right, 0);
+
+        if (shift !== 0) {
+            bubble.style.setProperty('--ig-notice-shift', `${shift}px`);
+        }
     },
 
     toggle(notice) {
@@ -53,6 +74,15 @@ export default () => ({
         this.chosen = isOpen ? '' : notice.dataset.key;
         this.open(isOpen ? undefined : notice);
         this.remember();
+    },
+
+    close() {
+        const opened = this.notices().find((notice) => notice.classList.contains('ig-notice-open'));
+
+        if (opened) {
+            this.toggle(opened);
+            opened.querySelector('.ig-notice-toggle').focus({ preventScroll: true });
+        }
     },
 
     // A cookie, so the server draws the bar in this state at once
