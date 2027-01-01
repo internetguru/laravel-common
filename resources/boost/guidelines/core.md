@@ -14,7 +14,7 @@ Shared foundation of every Internet Guru application: Blade components, input sa
 - An action that is unavailable now stays in place as `<x-ig::inactive :hint="…" class="btn …">`, or `<x-ig::submit :inactive="$hint">`, grayed out with the reason in a tooltip; do not hide it. A field takes `:disabled` and `tooltip`. Refuse the action on the server too.
 - `<x-ig::notice-bar :notices="[new Notice(…)]">` shows several messages above the header, at most one open and the others as chips, sorted by severity, with a `hint` only when there is nothing else, and includes those of `mode-info`; add a message as a `Notice` instead of joining texts or stacking bars.
 - **Emails:** demo and localhost must capture emails (`MAIL_HOST=mailpit`), all other sites must send them; otherwise pages return 500 in debug mode and every email is blocked. Tell a person that an email was sent through `EmailRule::result(__('…'))`, which returns the `type` and `message` to flash.
-- `<x-ig::mode-info>` draws one bar for read-only, safe mode, demo, localhost and captured mail; place it unconditionally, as it decides what to show. `demo-info` and `read-only-mode-info` are its former names.
+- `<x-ig::mode-info>` draws one bar for read-only, safe mode, demo, localhost and blocked emails; place it unconditionally, as it decides what to show. `demo-info` and `read-only-mode-info` are its former names.
 
 ## Icons
 

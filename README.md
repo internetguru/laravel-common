@@ -1432,7 +1432,7 @@ return back()->with($type, $message);
 
 Place it unconditionally; it renders nothing on a live site that delivers mail. Wrapping it in `@if (config('app.demo'))` suppresses the other notices.
 
-- **Email:** demo and localhost say that emails are captured, with a link to the Mailpit inbox (`Helpers::mailpitInboxUrl()`). An [illegal email configuration](#email-configuration) shows that emails are blocked.
+- **Email:** the notices of demo and localhost also say that emails are not delivered, with a link to the Mailpit inbox (`Helpers::mailpitInboxUrl()`). An [illegal email configuration](#email-configuration) shows that emails are blocked.
 - **Type:** blocked emails are danger, read-only and safe mode are warnings, the others are info.
 - `<x-ig::demo-info />` and `<x-ig::read-only-mode-info />` are its former names and draw the same bar, once a page even when both are placed.
 

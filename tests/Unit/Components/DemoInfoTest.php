@@ -47,6 +47,7 @@ class DemoInfoTest extends TestCase
             $html = $this->blade('<x-ig::demo-info />');
             $html->assertSee('alert-danger', false);
             $html->assertSee('Emails blocked');
+            $html->assertDontSee('Emails are not delivered');
             $html->assertDontSee('</a>', false);
         }
     }
@@ -56,7 +57,7 @@ class DemoInfoTest extends TestCase
         Config::set(['app.demo' => true, 'app.env' => 'production', 'mail.default' => 'log']);
 
         $html = $this->blade('<x-ig::demo-info />');
-        $html->assertSee('Emails captured');
+        $html->assertSee('Emails are not delivered.');
         $html->assertDontSee('</a>', false);
     }
 
@@ -71,6 +72,7 @@ class DemoInfoTest extends TestCase
         $html->assertSee('alert-info', false);
         $html->assertDontSee('alert-warning', false);
         $html->assertSee('data-testid="local-mode-info"', false);
+        $html->assertDontSee('mail-mode-info', false);
         $html->assertSee('>read them here</a>', false);
         $html->assertSee('localhost:8025', false);
     }

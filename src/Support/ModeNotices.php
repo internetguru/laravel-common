@@ -14,23 +14,20 @@ class ModeNotices
         return array_values(array_filter([
             config('app.readonly') ? self::notice('warning', 'readonly-mode-info', __('ig-common::layouts.readonly_mode.label'), __('ig-common::layouts.readonly_mode')) : null,
             SafeMode::active() ? self::notice('warning', 'safe-mode-info', __('ig-common::layouts.safe_mode.label'), __('ig-common::layouts.safe_mode')) : null,
-            config('app.demo') ? self::notice('info', 'demo-mode-info', __('ig-common::messages.demo.warning.label'), __('ig-common::messages.demo.warning')) : null,
-            config('app.env') === 'local' ? self::notice('info', 'local-mode-info', __('ig-common::messages.mail.local.label'), __('ig-common::messages.mail.local')) : null,
-            self::mail(),
+            EmailRule::isBroken() ? self::notice('danger', 'mail-mode-info', __('ig-common::messages.mail.blocked.label'), __('ig-common::messages.mail.blocked')) : null,
+            config('app.demo') ? self::notice('info', 'demo-mode-info', __('ig-common::messages.demo.warning.label'), __('ig-common::messages.demo.warning') . self::capturedEmails()) : null,
+            config('app.env') === 'local' ? self::notice('info', 'local-mode-info', __('ig-common::messages.mail.local.label'), __('ig-common::messages.mail.local') . self::capturedEmails()) : null,
         ]));
     }
 
-    private static function mail(): ?Notice
+    private static function capturedEmails(): string
     {
-        if (EmailRule::isBroken()) {
-            return self::notice('danger', 'mail-mode-info', __('ig-common::messages.mail.blocked.label'), __('ig-common::messages.mail.blocked'));
-        }
-        if (! EmailRule::mustCapture() || EmailRule::delivers()) {
-            return null;
+        if (EmailRule::delivers()) {
+            return '';
         }
         $inbox = Helpers::mailpitInboxUrl();
 
-        return self::notice('info', 'mail-mode-info', __('ig-common::messages.mail.captured.label'), $inbox === null
+        return ' ' . ($inbox === null
             ? __('ig-common::messages.mail.captured.no-inbox')
             : __('ig-common::messages.mail.captured', ['url' => $inbox]));
     }
