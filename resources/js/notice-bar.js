@@ -1,3 +1,5 @@
+import fitBubble from './fit-bubble';
+
 // A script that shows or hides a notice by its `d-none` class dispatches `ig-notices-changed`
 export default () => ({
     // The key of the open notice, empty when all are folded, null until the person chooses
@@ -43,8 +45,17 @@ export default () => ({
 
             notice.classList.toggle('ig-notice-open', isOpen);
             notice.querySelector('.ig-notice-toggle').setAttribute('aria-expanded', String(isOpen));
-            notice.querySelector('.ig-notice-description').hidden = !isOpen;
+            notice.querySelector('.ig-notice-bubble').hidden = !isOpen;
         });
+        this.fit();
+    },
+
+    fit() {
+        const bubble = this.$root.querySelector('.ig-notice-open > .ig-notice-bubble');
+
+        if (bubble) {
+            fitBubble(bubble);
+        }
     },
 
     toggle(notice) {
@@ -53,6 +64,15 @@ export default () => ({
         this.chosen = isOpen ? '' : notice.dataset.key;
         this.open(isOpen ? undefined : notice);
         this.remember();
+    },
+
+    close() {
+        const opened = this.notices().find((notice) => notice.classList.contains('ig-notice-open'));
+
+        if (opened) {
+            this.toggle(opened);
+            opened.querySelector('.ig-notice-toggle').focus({ preventScroll: true });
+        }
     },
 
     // A cookie, so the server draws the bar in this state at once

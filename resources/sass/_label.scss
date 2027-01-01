@@ -1,4 +1,5 @@
 @import 'chip';
+@import 'bubble';
 @import 'notice-variables';
 
 /// A chip naming one value out of a set, soft enough to sit in a table cell
@@ -90,4 +91,31 @@ $ig-label-slim-gap: .4em !default;
             }
         }
     }
+}
+
+/// A label whose description opens in a bubble under it (`x-ig::label-bubble`).
+.ig-label-bubble {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+    vertical-align: middle;
+
+    > .ig-label {
+        border: 0;
+
+        &[aria-expanded="true"] {
+            @include ig-chip-open;
+        }
+    }
+}
+
+.ig-label-bubble-body {
+    @include ig-bubble;
+    @include ig-bubble-tip;
+    max-width: min(#{$notice-max-width}, 100vw - 1rem);
+    white-space: normal;
+}
+
+.ig-label-bubble-close {
+    @include ig-bubble-close;
 }

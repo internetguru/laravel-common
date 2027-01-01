@@ -1,0 +1,51 @@
+/// The bubble a chip opens its description in, shared by `notice` and `label`.
+/// Its border takes the color of the chip, and `fitBubble()` moves it back into
+/// the window where it would reach over the edge.
+@import 'notice-variables';
+
+@mixin ig-bubble {
+    position: absolute;
+    z-index: $zindex-dropdown;
+    top: calc(100% + #{$notice-gap});
+    left: 50%;
+    translate: calc(-50% + var(--ig-bubble-shift, 0rem));
+    width: max-content;
+    max-width: $notice-max-width;
+    padding: ($spacer * .75) ($spacer * 3) ($spacer * .75) $spacer;
+    text-align: left;
+    color: $notice-color;
+    background-color: $white;
+    border: thin solid var(--ig-label-dot);
+    border-radius: $border-radius-lg;
+    box-shadow: $box-shadow;
+
+    // It would print over the page
+    @media print {
+        display: none;
+    }
+}
+
+/// The tip that points at the chip
+@mixin ig-bubble-tip {
+    &::before {
+        content: "";
+        position: absolute;
+        top: -.4em;
+        left: calc(50% - .4em - var(--ig-bubble-shift, 0rem));
+        width: .8em;
+        height: .8em;
+        rotate: 45deg;
+        background-color: inherit;
+        border: inherit;
+        border-right-color: transparent;
+        border-bottom-color: transparent;
+        clip-path: polygon(0 0, 100% 0, 0 100%);
+    }
+}
+
+@mixin ig-bubble-close {
+    position: absolute;
+    top: 0;
+    right: 0;
+    padding: $spacer * .75;
+}

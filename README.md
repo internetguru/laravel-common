@@ -53,6 +53,7 @@
   - [Card Row](#card-row-blade-component)
   - [Tag Cloud](#tag-cloud-blade-component)
   - [Label](#label-blade-component)
+  - [Label Bubble](#label-bubble-blade-component)
   - [Page Heading](#page-heading-blade-component)
   - [Email Configuration](#email-configuration)
   - [Mode Info](#mode-info-blade-component)
@@ -1380,6 +1381,22 @@ Styles come from `ig::common/label`. Labels, card badges and tag cloud chips are
 - the border glows in the dot color at the bottom right corner and faintly at the top left, set by `$ig-label-accent-*`
 - one line, with a text too long for its place cut short; `$ig-label-wrap: true` lets it wrap instead
 
+### Label Bubble Blade Component
+
+> A [label](#label-blade-component) that opens its description in a bubble under it, as the chips of the [notice bar](#notice-bar-blade-component) do. Unlike a tooltip, the bubble opens on a click and may hold links and buttons.
+
+```blade
+<x-ig::label-bubble text="Unpaid" variant="warning">
+    Waiting for the payment. <a href="/pay">Pay now</a>
+</x-ig::label-bubble>
+```
+
+It takes the props of the label; the slot is the description, so the label itself is always given as `text`. The bubble starts closed. Clicking the label again, the close button or Escape closes it. Other attributes go to the element around both.
+
+- The component may stand in a paragraph, so keep the description to inline elements such as `span`, `a` and `button`.
+- It works inside an Alpine component, whose data and methods the description can use.
+- It needs the `labelBubble` Alpine.js component, which `ig::common-js` registers, and the styles of `ig::common/label`.
+
 ### Page Heading Blade Component
 
 > Renders the page heading with a remark about the page, such as a list showing only some records.
@@ -1432,13 +1449,13 @@ return back()->with($type, $message);
 
 Place it unconditionally; it renders nothing on a live site that delivers mail. Wrapping it in `@if (config('app.demo'))` suppresses the other notices.
 
-- **Email:** demo and localhost say that emails are captured, with a link to the Mailpit inbox (`Helpers::mailpitInboxUrl()`). An [illegal email configuration](#email-configuration) shows that emails are blocked.
+- **Email:** the notices of demo and localhost also say that emails are captured, with a link to the Mailpit inbox (`Helpers::mailpitInboxUrl()`). An [illegal email configuration](#email-configuration) shows that emails are blocked.
 - **Type:** blocked emails are danger, read-only and safe mode are warnings, the others are info.
 - `<x-ig::demo-info />` and `<x-ig::read-only-mode-info />` are its former names and draw the same bar, once a page even when both are placed.
 
 ### Notice Bar Blade Component
 
-> Shows several messages in one line above the header: at most one is open as `icon label: description`, the others are chips with their icon and label. Clicking a chip opens its message and folds the previous one; clicking the label of the open one folds it too.
+> Shows several messages above the header as a row of chips with their icon and label. At most one is open, its description in a bubble under its chip. Clicking a chip opens its message and folds the previous one; clicking the chip again, the close button or Escape folds it.
 
 ```blade
 <x-ig::notice-bar :notices="[
