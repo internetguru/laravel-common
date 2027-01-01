@@ -32,7 +32,7 @@ class DemoInfoTest extends TestCase
         $html = $this->blade('<x-ig::demo-info />');
         $html->assertSee('alert-info', false);
         $html->assertDontSee('alert-warning', false);
-        $html->assertSee('>read them here</a>', false);
+        $html->assertSee('>captured here</a>', false);
         $html->assertSee('localhost:8025', false);
     }
 
@@ -73,7 +73,7 @@ class DemoInfoTest extends TestCase
         $html->assertDontSee('alert-warning', false);
         $html->assertSee('data-testid="local-mode-info"', false);
         $html->assertDontSee('mail-mode-info', false);
-        $html->assertSee('>read them here</a>', false);
+        $html->assertSee('>captured here</a>', false);
         $html->assertSee('localhost:8025', false);
     }
 

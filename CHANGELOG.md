@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Changed
 
-- The demo and localhost notices say themselves that emails are not delivered, instead of a separate notice, and the latter is titled just "Localhost".
+- The demo and localhost notices say themselves that emails are captured, instead of a separate notice, and the latter is titled just "Localhost".
 - The chips of the notice bar do not change on hover.
 
 ## [15.5.0] - 2026-12-31

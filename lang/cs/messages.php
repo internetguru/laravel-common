@@ -8,7 +8,7 @@ return [
     'demo.warning.label' => 'Režim demo',
     'mail.local' => 'toto je vývojová kopie webu.',
     'mail.local.label' => 'Localhost',
-    'mail.captured' => 'E-maily se nedoručují, [přečtěte si je zde](:url).',
+    'mail.captured' => 'E-maily se [zachytávají zde](:url).',
     'mail.captured.no-inbox' => 'E-maily se nedoručují.',
     'mail.blocked.label' => 'E-maily jsou blokované',
     'mail.blocked' => 'nepovolené nastavení e-mailů. Dokud se nezmění, žádné e-maily se neodesílají.',

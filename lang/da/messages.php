@@ -8,7 +8,7 @@ return [
     'demo.warning.label' => 'Demotilstand',
     'mail.local' => 'dette er en udviklingskopi af webstedet.',
     'mail.local.label' => 'Localhost',
-    'mail.captured' => 'E-mails leveres ikke, [læs dem her](:url).',
+    'mail.captured' => 'E-mails [opfanges her](:url).',
     'mail.captured.no-inbox' => 'E-mails leveres ikke.',
     'mail.blocked.label' => 'E-mails er blokeret',
     'mail.blocked' => 'ugyldig e-mailkonfiguration. Der sendes ingen e-mails, før den er ændret.',

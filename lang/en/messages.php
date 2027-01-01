@@ -8,7 +8,7 @@ return [
     'demo.warning.label' => 'Demo mode',
     'mail.local' => 'this is a development copy of the site.',
     'mail.local.label' => 'Localhost',
-    'mail.captured' => 'Emails are not delivered, [read them here](:url).',
+    'mail.captured' => 'Emails are [captured here](:url).',
     'mail.captured.no-inbox' => 'Emails are not delivered.',
     'mail.blocked.label' => 'Emails blocked',
     'mail.blocked' => 'illegal email configuration. No emails are sent until it is changed.',
