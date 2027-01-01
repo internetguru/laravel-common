@@ -46,6 +46,15 @@ class EmailRuleTest extends TestCase
         ];
     }
 
+    public function test_a_mailer_url_overrides_the_host()
+    {
+        $this->site('production', true, 'smtp', 'mailpit');
+        $this->assertFalse(EmailRule::isBroken());
+
+        config(['mail.mailers.smtp.url' => 'smtp://user:secret@smtp.example.com:587']);
+        $this->assertTrue(EmailRule::isBroken());
+    }
+
     public function test_automated_tests_are_exempt_unless_they_ask_for_the_rule()
     {
         $this->site('production', false, 'log');

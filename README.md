@@ -1409,7 +1409,7 @@ Styles come from `ig::common/label`. Labels, card badges and tag cloud chips are
 
 > Demo (`app.demo`) and localhost (`APP_ENV=local`) must capture emails. All other sites must send them.
 
-Emails are captured by Mailpit (`MAIL_HOST=mailpit`) and by the `log` and `array` mailers. Automated tests are exempt, unless a test sets `config(['ig-common.email_rule_in_tests' => true])`. Any other combination is illegal:
+Emails are captured by Mailpit (`MAIL_HOST=mailpit`) and by the `log` and `array` mailers. Automated tests are exempt, unless a test sets `config(['ig-common.email_rule_in_tests' => true])`. The rule judges the default mailer (`MAIL_MAILER`), so do not send through another one by name. Any other combination is illegal:
 
 - In debug mode every page of the `web` group returns a 500 page stating the rule. Artisan and the queue keep running.
 - Otherwise the site runs, every email is blocked and logged as an error, and `<x-ig::mode-info />` shows that emails are blocked.
@@ -2024,6 +2024,7 @@ php artisan vendor:publish --tag=ig-common:lang
 
 Changes worth considering that were not carried out yet: what to do and why.
 
+- **steakgrill: tell when an email was not sent.** Its reservations and daily menu confirm an email with `Helpers::getEmailClientLink()` even while emails are blocked. Once it uses laravel-common 15.5, take the message from `EmailRule::result()` in `ReservationForm`, `ReservationDetail` and `DailyItemList`. Drop this item then.
 - **giftcarder, ohana-laravel: use `<x-ig::inactive>`.** Both have a component of their own for an unavailable action, `<x-inactive-button>` with `.btn-inactive` and `<x-no-permission>` with `.is-inactive`. Replace and delete them once they update to laravel-common 15.2. In ohana-laravel also let the provider styles in `_users.scss` and `_sign-in.scss` match a `button`, as laravel-user's do, or paused provider buttons look different.
 - **Applications: show tooltips.** `<x-ig::inactive>` tells its reason in a Bootstrap tooltip, which an application has to initialize itself (see giftcarder's `resources/js/bootstrap-init.js`). When they update to 15.2: steakgrill and bookshelf initialize none on their own, and giftcarder_www, martapavelka and internetguru-laravel only those on the page at load, not those Livewire adds. Consider initializing them in `ig::common-js`.
 - **Safe mode: turn it on and off automatically.** Decide what turns it on (spent shared budgets, refused reCAPTCHA) and when it ends, and alert managers by log and email at each change. Until then only `ig:safe` does.

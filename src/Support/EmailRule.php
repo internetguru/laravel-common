@@ -50,6 +50,9 @@ class EmailRule
             return array_any((array) ($config['mailers'] ?? []), fn (string $name) => self::mailerDelivers($name));
         }
 
-        return ! in_array($transport, self::KEEPING_TRANSPORTS, true) && ($config['host'] ?? null) !== 'mailpit';
+        // A URL overrides the host
+        $host = parse_url((string) ($config['url'] ?? ''), PHP_URL_HOST) ?: ($config['host'] ?? null);
+
+        return ! in_array($transport, self::KEEPING_TRANSPORTS, true) && $host !== 'mailpit';
     }
 }
