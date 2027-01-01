@@ -7,6 +7,7 @@
 /// so it takes its type's color and needs no script.
 @import 'notice-variables';
 @import 'chip';
+@import 'bubble';
 
 .container-fluid.alert:is(.alert-info, .alert-success, .alert-warning, .alert-danger, .alert-hint) {
     --#{$prefix}alert-bg: transparent;
@@ -30,15 +31,16 @@
     }
 }
 
-/// Several notices share one line: at most one is open and read as text, the
-/// others are chips. Where they would not fit, the open one takes the first row.
+/// The notices stand in a row of chips that never moves; the open one has its
+/// text in a bubble over the page. Where the chips may take more rows, the
+/// bubble opens below them all rather than over the next row.
 .ig-notices {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    align-items: center;
     gap: $notice-gap;
-    padding-block: $spacer * .75;
+    margin-block: $spacer * .75;
 }
 
 .ig-notice {
@@ -50,72 +52,58 @@
         }
     }
 
-    &:not(.ig-notice-open) > .ig-notice-toggle {
-        @include ig-chip;
-
-        .ig-notice-colon {
-            display: none;
-        }
-
-        // The icon stands in for the dot
-        &::before {
-            content: none;
-        }
-
-        > svg {
-            margin-right: $ig-label-gap;
-        }
-
-        @if $ig-label-wrap {
-            @include ig-chip-hanging-mark($mark: $ig-label-icon-width);
-
-            > svg {
-                @include ig-chip-mark-hung;
-                width: $ig-label-icon-width;
-            }
-        }
+    @include media-4 {
+        position: relative;
     }
 }
 
 .ig-notice-toggle {
+    @include ig-chip;
     border: 0;
 
+    // The icon stands in for the dot
+    &::before {
+        content: none;
+    }
+
     > svg {
+        margin-right: $ig-label-gap;
         color: var(--ig-label-dot);
     }
 
-    &:hover .ig-notice-label {
-        text-decoration: underline;
+    @if $ig-label-wrap {
+        @include ig-chip-hanging-mark($mark: $ig-label-icon-width);
+
+        > svg {
+            @include ig-chip-mark-hung;
+            width: $ig-label-icon-width;
+        }
+    }
+
+    .ig-notice-open > & {
+        @include ig-chip-open;
     }
 }
 
-.ig-notice-open {
-    order: -1;
-    flex-basis: 100%;
-    padding-inline: max(0rem, (100% - #{$notice-max-width}) / 2);
-    text-align: center;
-
-    > .ig-notice-toggle {
-        display: inline;
-        padding: 0;
-        color: inherit;
-        background: none;
-        font-weight: $font-weight-bold;
-
-        > svg {
-            margin-right: .25em;
-        }
-    }
+.ig-notice-bubble {
+    @include ig-bubble;
+    max-width: min(100%, #{$notice-max-width});
 
     @include media-4 {
-        order: 0;
-        flex-basis: auto;
-        max-width: min(100%, #{$notice-max-width});
-        padding-inline: 0;
-
-        // Beside chips the text stays on one line rather than in a narrow column
-        .ig-notices:has(> .ig-notice:not([hidden], .d-none) ~ .ig-notice:not([hidden], .d-none)) > & {
-            max-width: 100%;
-        }
+        max-width: $notice-max-width;
+        @include ig-bubble-tip;
     }
+}
+
+// It starts lowercase, as it follows the title
+.ig-notice-description {
+    display: block;
+
+    &::first-letter {
+        text-transform: uppercase;
+    }
+}
+
+.ig-notice-close {
+    @include ig-bubble-close;
 }

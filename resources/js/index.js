@@ -3,6 +3,7 @@ import print from './print';
 import clearable from './clearable';
 import cardRow from './card-row';
 import nativeShare from './native-share';
+import labelBubble from './label-bubble';
 import noticeBar from './notice-bar';
 import tagCloud from './tag-cloud';
 import registerLivewireErrorHandling from './livewire-error-handling';
@@ -20,6 +21,7 @@ document.addEventListener('alpine:init', () => {
     Alpine.data('clearable', clearable);
     Alpine.data('cardRow', cardRow);
     Alpine.data('nativeShare', nativeShare);
+    Alpine.data('labelBubble', labelBubble);
     Alpine.data('noticeBar', noticeBar);
     Alpine.data('tagCloud', tagCloud);
     Alpine.data('igWatch', watch);
@@ -34,4 +36,4 @@ registerDatePlaceholders();
 registerSubmitGuard();
 fitToasts();
 
-export { initEditable, print, clearable, cardRow, nativeShare, noticeBar, tagCloud, watch, pageWatch };
+export { initEditable, print, clearable, cardRow, nativeShare, labelBubble, noticeBar, tagCloud, watch, pageWatch };
