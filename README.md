@@ -1393,7 +1393,7 @@ Styles come from `ig::common/label`. Labels, card badges and tag cloud chips are
 </x-ig::label-bubble>
 ```
 
-It takes the props of the label; the slot is the description, so the label itself is always given as `text`. The bubble starts closed. Clicking the label again, the close button or Escape closes it. Other attributes go to the element around both.
+It takes the props of the label; the slot is the description, so the label itself is always given as `text`. The bubble starts closed, or open with `:open="true"`, for a state somebody has to act on. Clicking the label again, the close button or Escape closes it. Other attributes go to the element around both.
 
 - The component may stand in a paragraph, so keep the description to inline elements such as `span`, `a` and `button`.
 - It works inside an Alpine component, whose data and methods the description can use.

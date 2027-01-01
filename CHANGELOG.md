@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `<x-ig::label-bubble>` takes `open` to show its bubble from the start.
+
 ## [15.7.0] - 2027-01-01
 
 _Stable release based on [15.7.0-rc.1]._
