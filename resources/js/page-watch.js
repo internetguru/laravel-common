@@ -1,4 +1,4 @@
-import { canReloadUnnoticed, holdCheck, holdChecksDuring, registerWatcher, showStale, storage } from './watch-clock';
+import { holdCheck, holdChecksDuring, registerWatcher, showStale, storage, unsavedWork } from './watch-clock';
 
 const RELOADED_KEY = 'ig-page-watch-reloaded';
 // Reloads in a row, each finding another change in its first check; more look like a source that never settles
@@ -105,14 +105,17 @@ export default ({ interval = 15, messages = {} } = {}) => ({
         // The reload showed this very state already, so a source never matches; don't loop
         const loops = last !== null && (last.fingerprint === fingerprint || last.count >= MAX_RELOADS);
         // The reload ends the page's own timers; announcing the stop first would change the page twice
-        if (!loops && canReloadUnnoticed()) {
+        const obstacle = loops ? 'it changes again after every reload' : unsavedWork();
+        if (obstacle === null) {
             this.reload(fingerprint, (last?.count ?? 0) + 1);
             return;
         }
-        this.offerReload(fingerprint);
+        this.offerReload(fingerprint, obstacle);
     },
 
-    offerReload(fingerprint) {
+    // The reason is for support: a person sees only the notice
+    offerReload(fingerprint, reason) {
+        console.info(`The changed page was not reloaded: ${reason}`);
         window.dispatchEvent(new Event('ig-watch:stopped'));
         showStale(undefined, () => this.reload(fingerprint, 1));
     },
@@ -125,7 +128,7 @@ export default ({ interval = 15, messages = {} } = {}) => ({
             await this.$wire.watchReload();
         } catch {
             storage.remove(RELOADED_KEY);
-            this.offerReload(fingerprint);
+            this.offerReload(fingerprint, 'the request to reload it failed');
         }
     },
 });

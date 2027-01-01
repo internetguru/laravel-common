@@ -145,3 +145,17 @@ describe('ownChange', () => {
         expect(reloaded()).toBe(true);
     });
 });
+
+describe('a page that is not reloaded', () => {
+    it('says in the console what stopped it', async () => {
+        const info = vi.spyOn(console, 'info').mockImplementation(() => {});
+        document.body.append(Object.assign(document.createElement('input'), { name: 'note', value: 'secret' }));
+        serve('b');
+
+        await component.check();
+
+        expect(reloaded()).toBe(false);
+        expect(info).toHaveBeenCalledExactlyOnceWith('The changed page was not reloaded: a changed field: note');
+        info.mockRestore();
+    });
+});

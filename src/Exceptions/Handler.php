@@ -257,6 +257,13 @@ class Handler extends ExceptionHandler
         $languages = array_unique(['en', ...array_keys((array) config('languages'))]);
         $available = array_values(array_filter($languages, fn (string $locale) => Lang::hasForLocale('ig-common::errors.500', $locale)));
 
+        // Slovak readers get Czech when Slovak is not offered
+        if (in_array('cs', $available, true) && ! in_array('sk', $available, true)) {
+            $locale = $request->getPreferredLanguage([...$available, 'sk']);
+
+            return $locale === 'sk' ? 'cs' : ($locale ?? 'en');
+        }
+
         return $request->getPreferredLanguage($available) ?? 'en';
     }
 
