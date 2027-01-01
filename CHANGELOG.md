@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Changed
 
+- A watched page reloads after a change also over a ticked checkbox, a chosen option, an open menu or selected text; only typed text, a chosen file, an open modal or another Livewire change not sent yet still gets the notice with Reload instead.
+- The browser console says why a changed page showed the notice with Reload.
 - Server error pages, such as 500 and 503, are in Czech for Slovak browsers when the application offers Czech but not Slovak.
 
 ## [15.6.0] - 2026-12-31

@@ -615,26 +615,60 @@ const isFieldDirty = (field) => {
     return field.value !== field.defaultValue;
 };
 
-// Livewire's own check, without $wire.$dirty(), which adds an interceptor on every call
-const hasPendingLivewireChanges = () => (window.Livewire?.all?.() ?? [])
-    .some((component) => JSON.stringify(component.canonical) !== JSON.stringify(component.reactive));
+// What a reload loses for one click to redo: ticks and choices, but never typed text or a chosen file
+const isChoice = (field) => ['checkbox', 'radio'].includes(field.type) || field instanceof HTMLSelectElement;
 
-export function isEditing() {
+function changedPaths(before, after, path = '') {
+    if (JSON.stringify(before) === JSON.stringify(after)) {
+        return [];
+    }
+    const isBranch = (value) => value !== null && typeof value === 'object';
+    if (!isBranch(before) || !isBranch(after)) {
+        return [path];
+    }
+    return [...new Set([...Object.keys(before), ...Object.keys(after)])]
+        .flatMap((key) => changedPaths(before[key], after[key], path === '' ? key : `${path}.${key}`));
+}
+
+const modelsOf = (field) => [...field.attributes]
+    .filter((attribute) => attribute.name.startsWith('wire:model'))
+    .map((attribute) => attribute.value);
+
+// Livewire's own check, without $wire.$dirty(), which adds an interceptor on every call
+function pendingLivewireChange() {
+    for (const { canonical, reactive, el, name } of window.Livewire?.all?.() ?? []) {
+        const choices = [...el?.querySelectorAll('input, select') ?? []]
+            .filter((field) => isChoice(field) && field.closest('[wire\\:id]') === el)
+            .flatMap(modelsOf);
+        const path = changedPaths(canonical, reactive)
+            .find((changed) => !choices.some((model) => changed === model || changed.startsWith(`${model}.`)));
+        if (path !== undefined) {
+            // A deeper key may be typed by a person
+            return `${name}.${path.split('.')[0]}`;
+        }
+    }
+    return null;
+}
+
+// What a reload would lose, named without its content, or null
+export function unsavedWork() {
     if (document.activeElement?.isContentEditable) {
-        return true;
+        return 'an edited text block';
     }
     // A closed x-ig::modal keeps .show and is hidden by its wrapper, so count only what is rendered
-    if ([...document.querySelectorAll('.modal.show, .dropdown-menu.show')].some((el) => el.getClientRects().length > 0)) {
-        return true;
+    const dialog = [...document.querySelectorAll('.modal.show')].find((el) => el.getClientRects().length > 0);
+    if (dialog) {
+        return `an open dialog: ${dialog.id || 'without an id'}`;
     }
-    if ((window.getSelection?.()?.toString() ?? '') !== '') {
-        return true;
+    const field = userFields(document).find((candidate) => !isChoice(candidate) && isFieldDirty(candidate));
+    if (field) {
+        return `a changed field: ${field.name || field.id || field.type}`;
     }
-    if (hasPendingLivewireChanges()) {
-        return true;
-    }
-    return userFields(document).some(isFieldDirty);
+    const pending = pendingLivewireChange();
+    return pending === null ? null : `a change not sent yet: ${pending}`;
 }
+
+export const isEditing = () => unsavedWork() !== null;
 
 // The morph skips what wire:ignore covers, and the attributes (an open menu's .show) of wire:ignore.self
 const keptByMorph = (el) => el.closest('[wire\\:ignore]') !== null || el.hasAttribute('wire:ignore.self');
@@ -658,7 +692,7 @@ export function wouldDisturb(root) {
         .some(isFieldDirty);
 }
 
-// Safe to reload on its own: nothing the user is in the middle of would be lost
+// Safe to reload on its own: nothing the user typed, chose to upload or has open in a dialog would be lost
 export const canReloadUnnoticed = () => !isEditing();
 
 // Deprecated: a page being read further down reloads as well, so there is nothing left to allow
