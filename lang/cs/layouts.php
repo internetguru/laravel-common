@@ -49,8 +49,10 @@ return [
     'support.subject' => 'Požadavek na technickou podporu',
     'support.link' => 'Technická podpora',
 
-    'readonly_mode' => '**Režim pro čtení**: Úpravy a ukládání dat nejsou povoleny.',
-    'safe_mode' => '**Bezpečný režim**: Některé funkce jsou dočasně omezené.',
+    'readonly_mode' => 'úpravy a ukládání dat nejsou povoleny.',
+    'readonly_mode.label' => 'Režim pro čtení',
+    'safe_mode' => 'některé funkce jsou dočasně omezené.',
+    'safe_mode.label' => 'Bezpečný režim',
 
     'just_now' => 'právě teď',
     'in_year' => 'za 1 rok',

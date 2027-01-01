@@ -55,6 +55,7 @@
   - [Label](#label-blade-component)
   - [Page Heading](#page-heading-blade-component)
   - [Mode Info](#mode-info-blade-component)
+  - [Notice Bar](#notice-bar-blade-component)
   - [Notice Styles](#notice-styles)
   - [Email Feedback](#email-feedback-blade-component)
   - [Editable](#editable-blade-component)
@@ -1405,7 +1406,7 @@ Styles come from `ig::common/label`. Labels, card badges and tag cloud chips are
 
 ### Mode Info Blade Component
 
-> Renders one notice bar above the header with a sentence for each active mode, the most restrictive first: read-only (`app.readonly`), [safe mode](#safe-mode), demo (`app.demo`), localhost and mail delivery.
+> Renders the [notice bar](#notice-bar-blade-component) above the header with a notice for each active mode: read-only (`app.readonly`), [safe mode](#safe-mode), demo (`app.demo`), localhost and mail delivery.
 
 ```html
 <x-ig::mode-info />
@@ -1414,14 +1415,42 @@ Styles come from `ig::common/label`. Labels, card badges and tag cloud chips are
 Place it unconditionally; it renders nothing on a live site that delivers mail. Wrapping it in `@if (config('app.demo'))` suppresses the other notices.
 
 - **Mail:** when Mailpit catches outgoing mail (`MAIL_HOST=mailpit`), it says so, with the word "captured" linking to the inbox (`Helpers::mailpitInboxUrl()`).
-- **Color:** a warning in read-only and safe mode, and on a mail mismatch, that is a demo or localhost that sends real mail, or a live site that catches it. Otherwise info.
+- **Type:** read-only and safe mode are warnings, and so is a mail mismatch, that is a demo or localhost that sends real mail, or a live site that catches it. The others are info.
 - `<x-ig::demo-info />` and `<x-ig::read-only-mode-info />` are its former names and draw the same bar, once a page even when both are placed.
+
+### Notice Bar Blade Component
+
+> Shows several messages in one line above the header: at most one is open as `icon label: description`, the others are chips with their icon and label. Clicking a chip opens its message and folds the previous one; clicking the label of the open one folds it too.
+
+```blade
+<x-ig::notice-bar :notices="[
+    new \InternetGuru\LaravelCommon\Support\Notice('warning', e(__('plan.overdue')), label: __('plan.label'), icon: 'fa-solid fa-coins'),
+]" />
+```
+
+It includes the notices of `<x-ig::mode-info />`, so place only one of the two. Notices are sorted by severity (`danger`, `warning`, `info`, `success`), and the most severe one is open; of one type, `notices` go before the modes. Give each message a notice of its own instead of joining texts.
+
+A `hint` is a tip a person may ignore for good. Hints show only when there is no other notice.
+
+What the person opens or folds is kept in the `ig_notices` cookie for a year, until the set of shown messages changes: a new message starts again with the most severe one open. A message is recognized by its type, `testid` and label, so its description may hold a changing date or amount.
+
+| `Notice` argument | Default | Description |
+| --- | --- | --- |
+| `type` | – | `danger`, `warning`, `info`, `success` or `hint`; any other value is `info`. |
+| `description` | – | HTML of the message, printed as it is, so escape what comes from people. It follows the label, so it should not repeat it. |
+| `label` | `null` | Short name of the message. Without one the message is named by its type. |
+| `icon` | the type's icon | Font Awesome classes. |
+| `testid` | `null` | `data-testid` of the notice. |
+| `class` | `''` | Classes a script finds the notice by. |
+| `hidden` | `false` | Renders the notice with `d-none`. A script that toggles the class dispatches `ig-notices-changed` on `window`, and the bar follows. |
+
+The bar needs the `noticeBar` Alpine.js component, which `ig::common-js` registers, and the styles below.
 
 ### Notice Styles
 
 > Styles the full-width notices above the page header as an icon and a short centred line of text, with no background, border or shadow.
 
-The demo and read-only banners above, and laravel-user's system message and app hints, render as `div.container-fluid.alert.alert-{type} > p` and look like Bootstrap's alert bars by default. Import the partial to restyle them:
+The partial styles the notice bar above and a notice an application writes itself as `div.container-fluid.alert.alert-{type} > p`. Import it after `ig::common/mixins`, together with `ig::common/icon`:
 
 ```scss
 $notice-max-width: 30em;
@@ -1429,7 +1458,7 @@ $notice-max-width: 30em;
 @import 'ig::common/notice';
 ```
 
-The types `info`, `success`, `warning` and `danger` each get an icon (circle-info, circle-check, and triangle-exclamation for both warning and danger) and a color, set by `$notice-{type}-color` and `$notice-{type}-icon`. The icons are drawn in CSS, so they need no Font Awesome registration. The other `$notice-*` variables set the column width, the icon width and the text and link colors; give them before the stylesheet is imported.
+The types `info`, `success`, `warning`, `danger` and `hint` each get an icon (circle-info, circle-check, lightbulb for a hint, and triangle-exclamation for both warning and danger) and a color, set by `$notice-{type}-color` and `$notice-{type}-icon`. The `p` markup draws its icon in CSS; the bar takes the icon of each notice. The other `$notice-*` variables set the column width, the icon width, the gap between notices and the text and link colors; give them before the stylesheet is imported.
 
 ### Foldable Styles
 
@@ -1977,6 +2006,7 @@ php artisan vendor:publish --tag=ig-common:lang
 
 Changes worth considering that were not carried out yet: what to do and why.
 
+- **giftcarder: separate the messages above the header.** Its layout joins the system message and the page's own notice with `<br>`, and the messages have no titles. Once it uses a laravel-user with the notice bar, pass a title in `sysMessageLabel` and the page's notice in `notices`, and split its texts into a title and a description. Drop this item then.
 - **giftcarder, ohana-laravel: use `<x-ig::inactive>`.** Both have a component of their own for an unavailable action, `<x-inactive-button>` with `.btn-inactive` and `<x-no-permission>` with `.is-inactive`. Replace and delete them once they update to laravel-common 15.2. In ohana-laravel also let the provider styles in `_users.scss` and `_sign-in.scss` match a `button`, as laravel-user's do, or paused provider buttons look different.
 - **Applications: show tooltips.** `<x-ig::inactive>` tells its reason in a Bootstrap tooltip, which an application has to initialize itself (see giftcarder's `resources/js/bootstrap-init.js`). When they update to 15.2: steakgrill and bookshelf initialize none on their own, and giftcarder_www, martapavelka and internetguru-laravel only those on the page at load, not those Livewire adds. Consider initializing them in `ig::common-js`.
 - **Safe mode: turn it on and off automatically.** Decide what turns it on (spent shared budgets, refused reCAPTCHA) and when it ends, and alert managers by log and email at each change. Until then only `ig:safe` does.

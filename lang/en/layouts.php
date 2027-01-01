@@ -49,8 +49,10 @@ return [
     'support.subject' => 'Tech Support Request',
     'support.link' => 'Technical support',
 
-    'readonly_mode' => '**Read-only mode**: Editing and saving data is not allowed.',
-    'safe_mode' => '**Safe mode**: Some features are temporarily restricted.',
+    'readonly_mode' => 'editing and saving data is not allowed.',
+    'readonly_mode.label' => 'Read-only mode',
+    'safe_mode' => 'some features are temporarily restricted.',
+    'safe_mode.label' => 'Safe mode',
 
     'just_now' => 'just now',
     'in_year' => 'in 1 year',

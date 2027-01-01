@@ -68,7 +68,7 @@ class DemoInfoTest extends TestCase
         $html = $this->blade('<x-ig::demo-info />');
         $html->assertSee('alert-info', false);
         $html->assertDontSee('alert-warning', false);
-        $html->assertSee('Running on localhost', false);
+        $html->assertSee('data-testid="local-mode-info"', false);
         $html->assertSee('>captured here</a>', false);
         $html->assertSee('localhost:8025', false);
     }
@@ -82,12 +82,12 @@ class DemoInfoTest extends TestCase
 
         $html = $this->blade('<x-ig::demo-info />');
         $html->assertSee('alert-warning', false);
-        $html->assertSee('Running on localhost', false);
+        $html->assertSee('data-testid="local-mode-info"', false);
         $html->assertSee('real addresses', false);
         $html->assertDontSee('</a>', false);
     }
 
-    public function test_read_only_and_safe_mode_share_one_warning_with_the_most_restrictive_first()
+    public function test_read_only_and_safe_mode_share_one_bar_with_the_most_restrictive_first()
     {
         Config::set(['app.demo' => false, 'app.env' => 'production', 'app.readonly' => true, 'ig-common.safe.enabled' => true]);
         $this->mail(false);
