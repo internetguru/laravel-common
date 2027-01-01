@@ -31,7 +31,7 @@ Shared foundation of every Internet Guru application: Blade components, input sa
 
 - A fixed set of values (status, role, payment type) is a backed string enum implementing `InternetGuru\LaravelCommon\Contracts\HasLabel` with the `RendersLabel` trait. It defines `label()` (a `match` with literal translation keys) and `variant()` (a theme color drawn in its palette tone, or null), and renders with `toLabelHtml()`. Cases without a variant get distinct colors from `Support\Palette`; override `labelColor()` to force a slot (integer) or a color of its own on a case.
 - A value without a fixed set, such as a branch name from the database, is rendered with `InternetGuru\LaravelCommon\View\Components\Label::html($text, seed: $stableValue)`. The color is hashed from the seed, so seed on something that does not change with the locale. Two values may share a color; when a set must differ, give each `color` its slot from `Palette::colors()`.
-- In Blade, use `<x-ig::label text="…" variant="success" />`, or `<x-ig::label-bubble text="…" variant="success">` with a description in the slot, which opens in a bubble on a click and may hold links and buttons. In PHP that returns markup (model browser formatters), use `toLabelHtml()` or `Label::html()`.
+- In Blade, use `<x-ig::label text="…" variant="success" />`, or `<x-ig::label-bubble text="…" variant="success">` with a description in the slot, which opens in a bubble on a click (`:open="true"` from the start) and may hold links and buttons. In PHP that returns markup (model browser formatters), use `toLabelHtml()` or `Label::html()`.
 
 ## Input sanitization
 

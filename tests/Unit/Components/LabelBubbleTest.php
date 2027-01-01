@@ -15,6 +15,15 @@ class LabelBubbleTest extends TestCase
         $this->assertMatchesRegularExpression('/<span class="ig-label-bubble-body" hidden[^>]*>\s*Wait or <a href="\/pay">pay<\/a>\./', $html);
     }
 
+    public function test_the_bubble_may_start_open()
+    {
+        $html = (string) $this->blade('<x-ig::label-bubble text="Lost" variant="danger" :open="true">Connect again.</x-ig::label-bubble>');
+
+        $this->assertStringContainsString('x-data="labelBubble(true)"', $html);
+        $this->assertStringContainsString('aria-expanded="true"', $html);
+        $this->assertDoesNotMatchRegularExpression('/ig-label-bubble-body"\s+hidden/', $html);
+    }
+
     public function test_it_takes_the_icon_and_size_of_a_label()
     {
         $html = $this->blade('<x-ig::label-bubble text="Paid" variant="success" icon="fa-solid fa-check" slim>Done.</x-ig::label-bubble>');

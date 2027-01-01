@@ -1393,10 +1393,11 @@ Styles come from `ig::common/label`. Labels, card badges and tag cloud chips are
 </x-ig::label-bubble>
 ```
 
-It takes the props of the label; the slot is the description, so the label itself is always given as `text`. The bubble starts closed. Clicking the label again, the close button or Escape closes it. Other attributes go to the element around both.
+It takes the props of the label; the slot is the description, so the label itself is always given as `text`. The bubble starts closed, or open with `:open="true"`, for a state somebody has to act on. Clicking the label again, the close button or Escape closes it. Other attributes go to the element around both.
 
 - The component may stand in a paragraph, so keep the description to inline elements such as `span`, `a` and `button`.
 - It works inside an Alpine component, whose data and methods the description can use.
+- Do not use `open` in a view a Livewire component renders again: the update shows the bubble anew after somebody closed it.
 - It needs the `labelBubble` Alpine.js component, which `ig::common-js` registers, and the styles of `ig::common/label`.
 
 ### Page Heading Blade Component
@@ -2043,6 +2044,8 @@ php artisan vendor:publish --tag=ig-common:lang
 
 Changes worth considering that were not carried out yet: what to do and why.
 
+- **Label bubble: keep its state over a Livewire update.** An update restores `hidden` and `aria-expanded` from the server, so a bubble opened by the user closes and one started with `open` shows again, while `isBubbleOpen` stays as it was. Set both again after a morph, then drop the note at `open` in this README.
+- **Label bubble: align it with a chip at the left edge of a panel.** Centered under the chip, the bubble reaches over what is left of the panel, such as the tabs of giftcarder's settings. Offer a bubble that starts where its chip does.
 - **steakgrill: tell when an email was not sent.** Its reservations and daily menu confirm an email with `Helpers::getEmailClientLink()` even while emails are blocked. Once it uses laravel-common 15.5, take the message from `EmailRule::result()` in `ReservationForm`, `ReservationDetail` and `DailyItemList`. Drop this item then.
 - **giftcarder, ohana-laravel: use `<x-ig::inactive>`.** Both have a component of their own for an unavailable action, `<x-inactive-button>` with `.btn-inactive` and `<x-no-permission>` with `.is-inactive`. Replace and delete them once they update to laravel-common 15.2. In ohana-laravel also let the provider styles in `_users.scss` and `_sign-in.scss` match a `button`, as laravel-user's do, or paused provider buttons look different.
 - **Applications: show tooltips.** `<x-ig::inactive>` tells its reason in a Bootstrap tooltip, which an application has to initialize itself (see giftcarder's `resources/js/bootstrap-init.js`). When they update to 15.2: steakgrill and bookshelf initialize none on their own, and giftcarder_www, martapavelka and internetguru-laravel only those on the page at load, not those Livewire adds. Consider initializing them in `ig::common-js`.
