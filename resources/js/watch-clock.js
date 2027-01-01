@@ -1,3 +1,4 @@
+import closeWhenSeen from './close-when-seen';
 import { forgetClientError, siteAnswers } from './site-check';
 
 // One clock for every watcher on the page; checks due in the same tick share one Livewire request
@@ -8,7 +9,6 @@ const CHECK_ALL_DEBOUNCE_MS = 1000;
 const CHECK_TIMEOUT_MS = 30000;
 const OFFLINE_DELAY_MS = 2000;
 const LOST_AFTER_FAILURES = 3;
-const AUTO_CLOSE_MS = 8000;
 // How long a page being left stays quiet; a download or a failed navigation leaves the user on it
 const LEAVING_MS = 30000;
 // Signed out, no access, record gone, page expired: the reload lets the server show which
@@ -252,7 +252,7 @@ function showAutoClosing(kind, text) {
     close?.addEventListener('click', () => hideAutoClosing(kind));
     container.append(shown);
     autoClosingToasts[kind.testid] = shown;
-    setTimeout(() => autoClosingToasts[kind.testid] === shown && hideAutoClosing(kind), AUTO_CLOSE_MS);
+    closeWhenSeen(shown, () => autoClosingToasts[kind.testid] === shown && hideAutoClosing(kind));
 }
 
 function hideAutoClosing(kind) {

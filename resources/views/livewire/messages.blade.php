@@ -54,7 +54,13 @@
                 toast.addEventListener('hidden.bs.toast', removeFromServer);
             }
 
-            new Toast(toast).show();
+            // Without ig::common-js Bootstrap closes it, even unseen
+            const waitsToBeSeen = closesItself && window.igCloseWhenSeen;
+            const instance = new Toast(toast, waitsToBeSeen ? { autohide: false } : {});
+            instance.show();
+            if (waitsToBeSeen) {
+                window.igCloseWhenSeen(toast, () => instance.hide());
+            }
 
             if (closesItself) {
                 removeFromServer();

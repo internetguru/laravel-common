@@ -1,3 +1,4 @@
+import closeWhenSeen from './close-when-seen';
 import initEditable from './editable';
 import print from './print';
 import clearable from './clearable';
@@ -30,6 +31,9 @@ document.addEventListener('alpine:init', () => {
 
 // The watch clock for apps: skip background checks in their error hooks, add background calls, allow a reload, check now, save without news
 window.igWatch = { isWatchRequest, addWatchMethods, allowReload, checkAll: checkWatchers, ownChange };
+
+// For the script of <livewire:ig-messages />
+window.igCloseWhenSeen = closeWhenSeen;
 
 registerLivewireErrorHandling();
 registerDatePlaceholders();
