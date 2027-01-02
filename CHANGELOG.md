@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [15.9.0] - 2027-01-01
+
+_Stable release based on [15.9.0-rc.1]._
+
+## [15.9.0-rc.1] - 2027-01-01
+
+### Added
+
+- Safe mode can turn itself on for an hour at signs of an attack: two spent shared limits, more than 100 blocked visitors or mostly refused reCAPTCHA checks. `IG_SAFE_AUTO` is `log` by default, which only logs it; set it to `on` to turn it on, or `off`.
+- A damaged SQLite database is logged as an error, `Database is damaged`, by `ig-common:check-database`, which runs every hour.
+
 ## [15.8.0] - 2027-01-01
 
 _Stable release based on [15.8.0-rc.1]._
@@ -3430,6 +3441,8 @@ _Stable release based on [0.1.0-rc.1]._
 
 ## [0.0.0] - 2024-09-12
 
+[15.9.0]: https://github.com/internetguru/laravel-common/compare/v15.8.0...v15.9.0
+[15.9.0-rc.1]: https://github.com/internetguru/laravel-common/compare/v15.8.0...staging
 [15.8.0]: https://github.com/internetguru/laravel-common/compare/v15.7.0...v15.8.0
 [15.8.0-rc.1]: https://github.com/internetguru/laravel-common/compare/v15.7.0...staging
 [15.7.0]: https://github.com/internetguru/laravel-common/compare/v15.6.0...v15.7.0
