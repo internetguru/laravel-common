@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ### Added
 
 - `Icon::exists()` tells whether a name is a known icon, without reporting a bad one.
+- The lists of the footer have the classes `ig-footer-tools` and `ig-footer-copy`.
 
 ### Fixed
 
