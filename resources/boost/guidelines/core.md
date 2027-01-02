@@ -18,7 +18,7 @@ Shared foundation of every Internet Guru application: Blade components, input sa
 
 ## Icons
 
-- Render icons with `<x-ig::icon name="fa-solid fa-fw fa-phone" />` (the classes an `<i>` would have; other attributes go on the `<svg>`; `Icon::html()` from PHP) and import `ig::common/icon` in `app.scss`. It needs no Font Awesome registration and fails the render on an unknown icon outside production. The package's components already use it.
+- Render icons with `<x-ig::icon name="fa-solid fa-fw fa-phone" />` (the classes an `<i>` would have; other attributes go on the `<svg>`; `Icon::html()` from PHP, `Icon::exists()` to validate a stored name) and import `ig::common/icon` in `app.scss`. It needs no Font Awesome registration and fails the render on an unknown icon outside production. The package's components already use it.
 - Link the favicons, Apple touch icon and web app manifest with `<x-ig::app-icons />` in the head, instead of hand-written `<link>` tags or a static `public/site.webmanifest`. Icon files go in `public/` under standard names (`favicon.ico`, `favicon.svg`, `favicon-32x32.png`, `favicon-16x16.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`); the package serves `/site.{locale}.webmanifest` named from `layouts.app_name` in that language, without a session. Icons from elsewhere, such as uploads: bind `Contracts\ProvidesAppIcons`.
 
 ## Keeping pages current

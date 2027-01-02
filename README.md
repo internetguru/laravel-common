@@ -765,7 +765,7 @@ All Blade components are registered under the `ig` namespace and can be used wit
 - The `<svg>` carries `svg-inline--fa`, the icon's own `fa-*` class and the modifiers, but not the style class, so Font Awesome's script leaves it alone where an application still runs it.
 - Import `ig::common/icon` in `app.scss` for the sizes, `fa-fw`, `fa-spin` and `fa-pulse`; other animations, stacks and layers are not supported. Font Awesome's script adds the same styles while an application still loads it; without either, an icon is still one line high.
 - An unknown icon fails the render outside production; in production it is reported and left out.
-- PHP that builds markup calls `Icon::html('fa-solid fa-check', ['class' => 'me-1'])`.
+- PHP that builds markup calls `Icon::html('fa-solid fa-check', ['class' => 'me-1'])`. `Icon::exists($name)` checks a name from a form or the database without reporting a bad one.
 - The icons come from `owenvoke/blade-fontawesome`: Font Awesome 7 with its 3.x (Laravel 12 or later on PHP 8.3 or later), Font Awesome 6 with 2.x. `php artisan icons:cache`, which `artisan optimize` runs, saves scanning the icon sets on each request.
 - An empty `name` renders nothing, as an empty icon prop does in the other components.
 

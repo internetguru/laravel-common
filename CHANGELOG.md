@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `Icon::exists()` tells whether a name is a known icon, without reporting a bad one.
+
 ### Fixed
 
 - A timeout after the connection is made shows the connection error again instead of a general 500, which Guzzle 8 caused.
