@@ -2,6 +2,9 @@
 
 namespace Tests\Unit\Components;
 
+use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Route;
+use InternetGuru\LaravelCommon\View\Components\LabelBubble;
 use Tests\TestCase;
 
 class LabelBubbleTest extends TestCase
@@ -22,6 +25,56 @@ class LabelBubbleTest extends TestCase
         $this->assertStringContainsString('x-data="labelBubble(true)"', $html);
         $this->assertStringContainsString('aria-expanded="true"', $html);
         $this->assertDoesNotMatchRegularExpression('/ig-label-bubble-body"\s+hidden/', $html);
+    }
+
+    public function test_a_remembered_bubble_starts_open_until_closed_on_any_page()
+    {
+        $template = '<x-ig::label-bubble text="Restricted" remember="restricted">Your own only.</x-ig::label-bubble>';
+        $key = hash('crc32b', 'restricted');
+
+        $html = (string) $this->blade($template);
+        $this->assertStringContainsString('aria-expanded="true"', $html);
+        $this->assertStringContainsString("data-remember=\"$key\"", $html);
+
+        request()->cookies->set('ig_bubbles', hash('crc32b', 'other'));
+        $this->assertStringContainsString('aria-expanded="true"', (string) $this->blade($template));
+
+        request()->cookies->set('ig_bubbles', hash('crc32b', 'other') . ".$key");
+        $html = (string) $this->blade($template);
+        $this->assertStringContainsString('aria-expanded="false"', $html);
+        $this->assertMatchesRegularExpression('/ig-label-bubble-body"\s+hidden/', $html);
+    }
+
+    public function test_the_cookie_of_the_browser_is_read_and_renewed()
+    {
+        $this->travelTo(now()->startOfSecond());
+        $key = hash('crc32b', 'restricted');
+        Route::middleware('web')->get('/bubble', fn () => Blade::render('<x-ig::label-bubble text="Restricted" remember="restricted">Your own only.</x-ig::label-bubble>'));
+
+        $response = $this->withUnencryptedCookie(LabelBubble::COOKIE, $key)->get('/bubble');
+
+        $response->assertSee('aria-expanded="false"', false)->assertPlainCookie(LabelBubble::COOKIE, $key);
+        $cookie = $response->getCookie(LabelBubble::COOKIE, false);
+        $this->assertSame(now()->addYear()->getTimestamp(), $cookie->getExpiresTime());
+        $this->assertFalse($cookie->isHttpOnly());
+        $this->assertNull($cookie->getDomain());
+    }
+
+    public function test_an_invalid_cookie_is_ignored()
+    {
+        Route::middleware('web')->get('/bubble', fn () => Blade::render('<x-ig::label-bubble text="Restricted" remember="restricted">Your own only.</x-ig::label-bubble>'));
+
+        $this->withUnencryptedCookie(LabelBubble::COOKIE, hash('crc32b', 'restricted') . '."><script>')->get('/bubble')
+            ->assertSee('aria-expanded="true"', false)
+            ->assertCookieMissing(LabelBubble::COOKIE);
+    }
+
+    public function test_an_empty_key_remembers_nothing()
+    {
+        $html = (string) $this->blade('<x-ig::label-bubble text="Paid" remember="">Done.</x-ig::label-bubble>');
+
+        $this->assertStringContainsString('aria-expanded="false"', $html);
+        $this->assertStringNotContainsString('data-remember', $html);
     }
 
     public function test_it_takes_the_icon_and_size_of_a_label()

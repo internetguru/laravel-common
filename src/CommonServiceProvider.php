@@ -56,6 +56,7 @@ use InternetGuru\LaravelCommon\Support\Sanitizer;
 use InternetGuru\LaravelCommon\Support\ShareMenu;
 use InternetGuru\LaravelCommon\Support\Uuid32;
 use InternetGuru\LaravelCommon\Support\WatchedPage;
+use InternetGuru\LaravelCommon\View\Components\LabelBubble;
 use InternetGuru\LaravelCommon\View\Components\NoticeBar;
 use InternetGuru\LaravelFeedback\FeedbackServiceProvider;
 use Livewire\Attributes\Locked;
@@ -130,7 +131,7 @@ class CommonServiceProvider extends ServiceProvider
         PhoneNumber::pinDefaultRegion();
         $this->registerMiddleware();
         // Written in the browser, so it comes unencrypted
-        EncryptCookies::except(NoticeBar::COOKIE);
+        EncryptCookies::except([NoticeBar::COOKIE, LabelBubble::COOKIE]);
         $this->registerRoutes();
         $this->registerPrivacySections();
         $this->registerViews();

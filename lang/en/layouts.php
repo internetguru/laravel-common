@@ -83,6 +83,8 @@ return [
     'share.title' => 'Share page',
     'share.scan' => 'Scan to open on another device',
 
+    'copy_text.link' => 'Copy',
+    'copy_text.error' => 'The text could not be copied. Select it and copy it yourself.',
     'copy_url.link' => 'Copy',
     'copy_url.error' => 'The link could not be copied to the clipboard.',
 

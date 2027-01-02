@@ -11,12 +11,49 @@ describe('label bubble', () => {
         toggle = document.querySelector('button');
         bubble = document.querySelector('span');
         instance = Object.assign(labelBubble(), {
+            $root: document.body,
             $refs: { bubble, bubbleToggle: toggle },
             $nextTick: (callback) => callback(),
         });
     });
 
-    afterEach(() => vi.unstubAllGlobals());
+    afterEach(() => {
+        vi.unstubAllGlobals();
+        delete document.body.dataset.remember;
+        document.cookie = 'ig_bubbles=; path=/; max-age=0';
+    });
+
+    it('remembers a closed bubble next to the others, also after it is opened again', () => {
+        document.cookie = 'ig_bubbles=aaaaaaaa; path=/';
+        document.body.dataset.remember = 'bbbbbbbb';
+
+        instance.toggleBubble();
+        expect(document.cookie).toBe('ig_bubbles=aaaaaaaa');
+        instance.closeBubble();
+        expect(document.cookie).toBe('ig_bubbles=aaaaaaaa.bbbbbbbb');
+        instance.toggleBubble();
+        instance.toggleBubble();
+        expect(document.cookie).toBe('ig_bubbles=aaaaaaaa.bbbbbbbb');
+    });
+
+    it('remembers only the last 50', () => {
+        document.cookie = `ig_bubbles=${Array(50).fill().map((_, index) => `key${index}`).join('.')}; path=/`;
+        document.body.dataset.remember = 'bbbbbbbb';
+
+        instance.toggleBubble();
+        instance.toggleBubble();
+
+        const keys = document.cookie.split('=')[1].split('.');
+        expect(keys).toHaveLength(50);
+        expect(keys[0]).toBe('key1');
+        expect(keys[49]).toBe('bbbbbbbb');
+    });
+
+    it('remembers nothing without a key', () => {
+        instance.toggleBubble();
+        instance.toggleBubble();
+        expect(document.cookie).toBe('');
+    });
 
     it('starts open when asked to, fitted whenever it comes into view', () => {
         let onResize;

@@ -1,0 +1,1 @@
+@if ($icon)<x-ig::icon :name="$icon" x-show="! copied" /><x-ig::icon :name="$copiedIcon" x-show="copied" x-cloak /> @endif<span @class(['visually-hidden' => $iconOnly])>{{ $label }}</span>

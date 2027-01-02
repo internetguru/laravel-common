@@ -1,6 +1,7 @@
 import closeWhenSeen from './close-when-seen';
 import initEditable from './editable';
 import print from './print';
+import copy, { copyButton } from './copy';
 import clearable from './clearable';
 import cardRow from './card-row';
 import nativeShare from './native-share';
@@ -20,6 +21,7 @@ document.addEventListener('alpine:init', () => {
     Alpine.data('editable', initEditable);
     Alpine.data('print', print);
     Alpine.data('clearable', clearable);
+    Alpine.data('copyButton', copyButton);
     Alpine.data('cardRow', cardRow);
     Alpine.data('nativeShare', nativeShare);
     Alpine.data('labelBubble', labelBubble);
@@ -32,6 +34,9 @@ document.addEventListener('alpine:init', () => {
 // The watch clock for apps: skip background checks in their error hooks, add background calls, allow a reload, check now, save without news
 window.igWatch = { isWatchRequest, addWatchMethods, allowReload, checkAll: checkWatchers, ownChange };
 
+// Copies a text or a formatted content, for the buttons of packages and applications
+window.igCopy = copy;
+
 // For the script of <livewire:ig-messages />
 window.igCloseWhenSeen = closeWhenSeen;
 
@@ -40,4 +45,4 @@ registerDatePlaceholders();
 registerSubmitGuard();
 fitToasts();
 
-export { initEditable, print, clearable, cardRow, nativeShare, labelBubble, noticeBar, tagCloud, watch, pageWatch };
+export { initEditable, print, clearable, copy, cardRow, nativeShare, labelBubble, noticeBar, tagCloud, watch, pageWatch };

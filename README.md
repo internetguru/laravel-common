@@ -50,6 +50,7 @@
   - [Native Share](#native-share-blade-component)
   - [Inactive](#inactive-blade-component)
   - [Copy URL](#copy-url-blade-component)
+  - [Copy Text](#copy-text-blade-component)
   - [Card](#card-blade-component)
   - [Card Row](#card-row-blade-component)
   - [Tag Cloud](#tag-cloud-blade-component)
@@ -1173,7 +1174,20 @@ The link is shown only where the browser supports sharing; desktop Firefox, for 
 | `copied-icon` | `fa-solid fa-fw fa-check` | Icon shown for two seconds after copying. |
 | `icon-only` | `false` | Show the icon alone; the text becomes its tooltip and stays for screen readers. |
 
-Clipboard access requires a secure context (HTTPS or localhost); when it is unavailable the failure is reported as an error message.
+A failure is reported as an error message. It needs `ig::common-js`.
+
+### Copy Text Blade Component
+
+> Renders a button that copies a plain value, such as a code or an account number, which has no address to link to.
+
+```html
+<x-ig::copy-text :text="$code" />
+<x-ig::copy-text :text="$account" icon-only title="Copy the account number">Copy the account number</x-ig::copy-text>
+```
+
+It takes the props of [Copy URL](#copy-url-blade-component), with the required `text` in place of `url`, and behaves the same. It is a `btn btn-link`, or an icon like the copy link with `icon-only`, styled by `ig::common/global`, and is not printed.
+
+Both use `window.igCopy(text, { html, error })`, which other buttons can call too. It returns a promise telling whether the text was copied, also works over plain HTTP, where browsers offer no clipboard, copies formatted content given as `html` together with its plain `text`, and shows `error`, when given, if the browser refuses. Escape what people wrote in `html`, as it is put into the page for a moment.
 
 ### Card Blade Component
 
@@ -1418,6 +1432,20 @@ It takes the props of the label; the slot is the description, so the label itsel
 - Do not use `open` in a view a Livewire component renders again: the update shows the bubble anew after somebody closed it.
 - It needs the `labelBubble` Alpine.js component, which `ig::common-js` registers, and the styles of `ig::common/label`.
 
+#### Explain a badge once
+
+To explain what a badge means, give the bubble a `remember` key. It starts open and, once the person closes it, stays closed on every page with the same key; they can still open it by clicking the label.
+
+```blade
+<x-ig::label-bubble text="Restricted" remember="restricted">You see only your own records.</x-ig::label-bubble>
+```
+
+- Name the key by the meaning, not by the page, and change it when the meaning changes. It replaces `open`.
+- Do not use it for a state somebody has to act on, which would start closed the next time it comes, nor for a description that differs by record.
+- Give a key to one bubble on a page only: all of them would start open, and closing one leaves the others open until the next page.
+- It may be used in a view a Livewire component renders again, unlike `open`.
+- The last 50 closed bubbles are kept in the `ig_bubbles` cookie of the browser for a year from the last page that shows one of them.
+
 ### Page Heading Blade Component
 
 > Renders the page heading with a remark about the page, such as a list showing only some records.
@@ -1435,6 +1463,7 @@ It takes the props of the label; the slot is the description, so the label itsel
 | `variant` | `null` | `info`, `success`, `warning` or `danger`. It colors the badge (`info` when empty) and gives the remark below the heading its icon; without it, that remark is plain text. |
 | `icon` | `null` | Font Awesome classes that replace the variant's icon on the badge. |
 | `tooltip` | `true` | With a badge, the slot opens in its bubble; `false` writes the slot below the heading instead, for a remark that must be read. |
+| `remember` | `null` | Starts the bubble of the badge open until the person closes it once, on any page with the same key; see [Explain a badge once](#explain-a-badge-once). Ignored without a bubble, as with a `badge` slot or `tooltip` set to `false`. |
 | `description-variant` | `variant` | The variant of the remark below the heading, when it should differ from the badge's, e.g. a warning status with advice in `info`. |
 
 - With a badge, the slot opens in its bubble, which may hold links but only inline elements, and nothing is written below the heading.
@@ -2063,6 +2092,7 @@ php artisan vendor:publish --tag=ig-common:lang
 Changes worth considering that were not carried out yet: what to do and why.
 
 - **Label bubble: keep its state over a Livewire update.** An update restores `hidden` and `aria-expanded` from the server, so a bubble opened by the user closes and one started with `open` shows again, while `isBubbleOpen` stays as it was. Set both again after a morph, then drop the note at `open` in this README.
+- **Notice bar: keep its state in Safari for longer than a week.** Safari drops a cookie written by a script after 7 days, so the bar forgets what was folded. Let `NoticeBar` send `ig_notices` again from the server, as `LabelBubble::renewCookie()` does. Nothing in the applications to remove.
 - **Label bubble: align it with a chip at the left edge of a panel.** Centered under the chip, the bubble reaches over what is left of the panel, such as the tabs of giftcarder's settings. Offer a bubble that starts where its chip does.
 - **giftcarder, ohana-laravel: use `<x-ig::inactive>`.** Both have a component of their own for an unavailable action, `<x-inactive-button>` with `.btn-inactive` and `<x-no-permission>` with `.is-inactive`. Replace and delete them once they update to laravel-common 15.2. In ohana-laravel also let the provider styles in `_users.scss` and `_sign-in.scss` match a `button`, as laravel-user's do, or paused provider buttons look different.
 - **Applications: show tooltips.** `<x-ig::inactive>` tells its reason in a Bootstrap tooltip, which an application has to initialize itself (see giftcarder's `resources/js/bootstrap-init.js`). When they update to 15.2: steakgrill and bookshelf initialize none on their own, and giftcarder_www, martapavelka and internetguru-laravel only those on the page at load, not those Livewire adds. Consider initializing them in `ig::common-js`.
