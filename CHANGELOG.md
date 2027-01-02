@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [15.9.1] - 2027-01-01
+
+### Fixed
+
+- The open message of the notice bar shows above a sticky or fixed page header, which hid its text. Remove an application's own `z-index` of `.ig-notice-bubble`.
+
 ## [15.9.0] - 2027-01-01
 
 _Stable release based on [15.9.0-rc.1]._
@@ -3441,6 +3447,7 @@ _Stable release based on [0.1.0-rc.1]._
 
 ## [0.0.0] - 2024-09-12
 
+[15.9.1]: https://github.com/internetguru/laravel-common/compare/v15.9.0...v15.9.1
 [15.9.0]: https://github.com/internetguru/laravel-common/compare/v15.8.0...v15.9.0
 [15.9.0-rc.1]: https://github.com/internetguru/laravel-common/compare/v15.8.0...staging
 [15.8.0]: https://github.com/internetguru/laravel-common/compare/v15.7.0...v15.8.0
