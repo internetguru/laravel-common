@@ -83,6 +83,8 @@ return [
     'share.title' => 'Del siden',
     'share.scan' => 'Scan for at åbne på en anden enhed',
 
+    'copy_text.link' => 'Kopiér',
+    'copy_text.error' => 'Teksten kunne ikke kopieres. Markér den, og kopiér den selv.',
     'copy_url.link' => 'Kopiér',
     'copy_url.error' => 'Linket kunne ikke kopieres til udklipsholderen.',
 

@@ -15,7 +15,7 @@ return [
     'data.title' => 'Údaje zpracovávané pro provoz webu',
     'data.body' => 'Pro poskytování a zabezpečení služby aplikace ve výchozím nastavení zaznamenává některé technické údaje:',
     'data.logs' => 'Serverové a požadavkové logy — vaši IP adresu, čas a požadovanou stránku — uchovávané 30 dní pro zabezpečení a provoz služby (oprávněný zájem).',
-    'data.cookies' => 'Pouze nezbytné cookies: cookie relace, bezpečnostní token formulářů, volbu jazyka a to, která zpráva nad záhlavím je otevřená. Analytické ani reklamní cookies nepoužíváme.',
+    'data.cookies' => 'Pouze nezbytné cookies: cookie relace, bezpečnostní token formulářů, volbu jazyka a to, která zpráva nad záhlavím je otevřená a která vysvětlení jste zavřeli. Analytické ani reklamní cookies nepoužíváme.',
     'data.mail' => 'Záznam o e-mailech, které vám odešleme (adresa příjemce a předmět), uchovávaný :days dní pro řešení problémů s doručením a poté automaticky smazaný.',
 
     'sharing.title' => 'Sdílení vašich údajů',

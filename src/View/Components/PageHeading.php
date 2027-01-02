@@ -35,6 +35,7 @@ class PageHeading extends Component
      * @param  string|null  $icon  Font Awesome classes replacing the variant's icon on the badge.
      * @param  bool  $tooltip  With a badge, let it open the remark in a bubble; false writes it below the heading.
      * @param  string|null  $descriptionVariant  The variant of the remark below the heading, when it differs from the badge's.
+     * @param  string|null  $remember  Starts the bubble of the badge open until it is closed once, see LabelBubble.
      */
     public function __construct(
         public string|Htmlable $heading,
@@ -43,6 +44,7 @@ class PageHeading extends Component
         ?string $icon = null,
         public bool $tooltip = true,
         public ?string $descriptionVariant = null,
+        public ?string $remember = null,
     ) {
         $this->variant = $this->knownVariant($variant);
         $this->descriptionVariant = $this->knownVariant($descriptionVariant) ?? $this->variant;
