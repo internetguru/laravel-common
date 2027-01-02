@@ -1512,11 +1512,11 @@ Place it unconditionally; it renders nothing on a live site that delivers mail. 
 ]" />
 ```
 
-It includes the notices of `<x-ig::mode-info />`, so place only one of the two. Notices are sorted by severity (`danger`, `warning`, `info`, `success`), and the most severe one is open; of one type, `notices` go before the modes. Give each message a notice of its own instead of joining texts.
+It includes the notices of `<x-ig::mode-info />`, so place only one of the two. Notices are sorted by severity (`danger`, `warning`, `info`, `success`), and the most severe one not seen yet is open; of one type, `notices` go before the modes. Give each message a notice of its own instead of joining texts.
 
 A `hint` is a tip a person may ignore for good. Hints show only when there is no other notice.
 
-What the person opens or folds is kept in the `ig_notices` cookie for a year, until the set of shown messages changes: a new message starts again with the most severe one open. A message is recognized by its type, `testid` and label, so its description may hold a changing date or amount.
+Opening or closing a message marks all those shown as seen, on every page, so none of them opens by itself again; a new message does. One opened from its chip is open on that page only. The `ig_notices` cookie keeps it for a year, and for a day with `danger`, as an error may come back under the same label. A message is recognized by its type, `testid` and label, so its description may hold a changing date or amount.
 
 | `Notice` argument | Default | Description |
 | --- | --- | --- |

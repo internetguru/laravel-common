@@ -71,28 +71,49 @@ class NoticeBarTest extends TestCase
         $this->assertFalse($isShown($this->bar([$hint, new Notice('success', 'Saved', testid: 'success')])));
     }
 
-    public function test_the_remembered_state_holds_until_the_messages_change()
+    private function seeUntil(\DateTimeInterface $time, Notice ...$notices): string
     {
-        $notices = fn (string $days) => [new Notice('danger', "Ends in $days days", 'Plan', testid: 'plan'), new Notice('info', 'Install', testid: 'app')];
-        preg_match('/data-set="(\w+)"/', $this->bar($notices('3')), $set);
+        $cookie = implode('.', array_map(fn (Notice $notice) => $notice->key() . '-' . base_convert((string) $time->getTimestamp(), 10, 36), $notices));
+        request()->cookies->set('ig_notices', $cookie);
 
-        request()->cookies->set('ig_notices', "$set[1]." . $notices('3')[1]->key());
-        $this->assertSame('app', $this->openNotice($this->bar($notices('2'))));
-        $this->assertSame("$set[1]." . $notices('3')[1]->key(), Cookie::queued('ig_notices')->getValue());
+        return $cookie;
+    }
 
-        request()->cookies->set('ig_notices', "$set[1].");
-        $this->assertStringNotContainsString('ig-notice-open', $this->bar($notices('2')));
+    public function test_a_seen_message_stays_closed_whatever_else_is_shown()
+    {
+        $plan = fn (string $days) => new Notice('warning', "Ends in $days days", 'Plan', testid: 'plan');
+        $app = new Notice('info', 'Install', testid: 'app');
+        $cookie = $this->seeUntil(now()->addYear(), $plan('3'), $app);
 
-        $this->assertSame('overdue', $this->openNotice($this->bar([new Notice('danger', 'Pay', testid: 'overdue'), ...$notices('2')])));
+        $this->assertStringNotContainsString('ig-notice-open', $this->bar([$plan('2'), $app]));
+        $this->assertStringNotContainsString('ig-notice-open', $this->bar([$app]));
+        $this->assertSame($cookie, Cookie::queued('ig_notices')->getValue());
+        $this->assertSame('overdue', $this->openNotice($this->bar([new Notice('danger', 'Pay', testid: 'overdue'), $plan('2'), $app])));
+        $this->assertSame('tip', $this->openNotice($this->bar([$app, new Notice('success', 'Saved', testid: 'tip')])));
+    }
+
+    public function test_a_seen_message_opens_again_once_it_is_forgotten()
+    {
+        $notice = new Notice('danger', 'Broken', testid: 'danger');
+        $this->seeUntil(now()->addDay(), $notice);
+        $this->assertStringNotContainsString('ig-notice-open', $this->bar([$notice]));
+
+        $this->travel(25)->hours();
+
+        $this->assertSame('danger', $this->openNotice($this->bar([$notice])));
     }
 
     public function test_an_invalid_cookie_is_ignored()
     {
-        request()->cookies->set('ig_notices', '"><script>');
+        $notice = new Notice('info', 'Install', testid: 'app');
 
-        $html = $this->bar([new Notice('info', 'Install', testid: 'app')]);
-        $this->assertSame('app', $this->openNotice($html));
-        $this->assertStringNotContainsString('data-remembered', $html);
+        foreach (['"><script>', 'e96fd033.', 'e96fd033.' . $notice->key()] as $cookie) {
+            request()->cookies->set('ig_notices', $cookie);
+
+            $html = $this->bar([$notice]);
+            $this->assertSame('app', $this->openNotice($html));
+            $this->assertStringNotContainsString('data-seen', $html);
+        }
     }
 
     public function test_a_notice_without_a_label_is_named_by_its_type()
