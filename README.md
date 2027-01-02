@@ -169,6 +169,7 @@ Auto-registered via package discovery. It provides:
 - Automatic registration of all [middleware](#middleware) into the `web` middleware group.
 - Queue connection safety check — throws an exception at boot if the queue connection is set to `sync` (except during unit tests).
 - SQLite defaults — every `sqlite` connection that leaves them unset gets `busy_timeout` 5000, `journal_mode` `wal` and `transaction_mode` `IMMEDIATE` (`DEFERRED`, the Laravel skeleton default, counts as unset), so concurrent writers wait for the lock instead of failing with `database is locked`. They are not applied while unit tests run. Set a value in the connection to keep your own, or `IG_SQLITE_DEFAULTS=false` to leave all of them alone.
+- SQLite check — `ig-common:check-database` runs every hour with the scheduler and logs the error `Database is damaged` when `PRAGMA integrity_check` on the default connection finds damage. Other databases are not checked.
 - Masked query values — every connection in `database.connections` gets `mask_bindings_in_exception_messages`, so the SQL in a failed query's exception message, and in the log, shows `?` in place of each value, such as an email address, a PIN or a token. The database's own error text is left as it is, and MySQL or PostgreSQL may quote a value there, e.g. `Duplicate entry '…'`. It overrides `DB_MASK_BINDINGS`, is off while unit tests run, and does not reach a connection added at runtime. Set `IG_MASK_QUERY_BINDINGS=false` to keep the values, e.g. for local debugging.
 
 ### ReadOnlyServiceProvider

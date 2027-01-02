@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Number;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Validator as ValidatorInstance;
+use InternetGuru\LaravelCommon\Console\CheckDatabase;
 use InternetGuru\LaravelCommon\Console\PruneFileCache;
 use InternetGuru\LaravelCommon\Console\SwitchSafeMode;
 use InternetGuru\LaravelCommon\Contracts\ProvidesAppIcons;
@@ -47,6 +48,7 @@ use InternetGuru\LaravelCommon\Middleware\VerifyCsrfToken;
 use InternetGuru\LaravelCommon\Models\MailLog;
 use InternetGuru\LaravelCommon\Support\AppManifest;
 use InternetGuru\LaravelCommon\Support\ConfigAppIcons;
+use InternetGuru\LaravelCommon\Support\Helpers;
 use InternetGuru\LaravelCommon\Support\LabelGroups;
 use InternetGuru\LaravelCommon\Support\PhoneNumber;
 use InternetGuru\LaravelCommon\Support\PrivacyPolicy;
@@ -142,6 +144,7 @@ class CommonServiceProvider extends ServiceProvider
         $this->registerFeedbackFields();
         $this->registerMailLogPruning();
         $this->registerFileCachePruning();
+        $this->registerDatabaseCheck();
         $this->ensureQueueIsNotSync();
     }
 
@@ -153,6 +156,18 @@ class CommonServiceProvider extends ServiceProvider
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule) {
             $schedule->command('ig-common:prune-file-cache')->hourly();
+        });
+    }
+
+    private function registerDatabaseCheck(): void
+    {
+        if ($this->app->runningInConsole()) {
+            $this->commands([CheckDatabase::class]);
+        }
+
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule) {
+            // A minute of its own for each application, as many share one server
+            $schedule->command('ig-common:check-database')->cron(sprintf('%d * * * *', Helpers::installSeed() % 60));
         });
     }
 
