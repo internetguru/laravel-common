@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ### Changed
 
 - The installation instructions recommend keeping the request counters in files, with `cache.limiter` in the application's `config/cache.php`.
+- A visitor's location is cached for 30 days instead of forever. Run `cache:clear` once to drop those stored before in a file or database store.
+
+### Fixed
+
+- A cached location loads where `cache.serializable_classes` is `false`, which failed on its second use.
 
 ## [15.10.0] - 2027-01-01
 

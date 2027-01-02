@@ -1871,7 +1871,7 @@ $request->validate([
 
 ### GeolocationService
 
-> Resolves an IP address to a geographic location using the `torann/geoip` package. Results are cached and rate-limited (5 lookups per 60 seconds).
+> Resolves an IP address to a geographic location using the `torann/geoip` package. Results are cached for 30 days and rate-limited (5 lookups per 60 seconds).
 
 ```php
 use InternetGuru\LaravelCommon\Services\GeolocationService;
