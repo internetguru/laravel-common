@@ -10,6 +10,7 @@
 
 - [Installation](#installation)
   - [Vite](#vite)
+  - [Request counters](#request-counters)
 - [Run Tests Locally](#run-tests-locally)
 - [Shared Tests](#shared-tests)
 - [Service Providers](#service-providers)
@@ -112,6 +113,18 @@ plugins: [laravel({ ... }), igDevWatch()],
 The dev server then skips what it never bundles: `vendor/` apart from the Internet Guru packages, and `storage/framework` and `storage/logs`. Watching them uses up the Linux limit on watched files that every application on the machine shares. A build never loads the plugin.
 
 Pages load their styles and scripts from the address in `APP_WWW` of the local `.env`, or from `localhost` without it, so they also work on a phone in the same network. An application needs no `server` block for that; its own `server.hmr.host` still wins.
+
+### Request counters
+
+The package counts every web request (see [`ThrottleRequests`](#throttlerequests-middleware)). Keep the counts in files by adding the store to the application's `config/cache.php`:
+
+```php
+'limiter' => env('CACHE_LIMITER', 'file'),
+```
+
+Without it they go to the default store. Laravel's `database` store keeps their expired rows, and `octane` counts in each worker separately on FrankenPHP, so the limits are looser than set. An application on several servers needs a store they share, such as Redis.
+
+Set `<env name="CACHE_LIMITER" value="array"/>` in `phpunit.xml`, so that counts do not carry over between test runs.
 
 ## Run Tests Locally
 

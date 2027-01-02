@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- The installation instructions recommend keeping the request counters in files, with `cache.limiter` in the application's `config/cache.php`.
+
 ## [15.10.0] - 2027-01-01
 
 _Stable release based on [15.10.0-rc.1]._
