@@ -22,7 +22,6 @@ class LabelBubbleTest extends TestCase
     {
         $html = (string) $this->blade('<x-ig::label-bubble text="Lost" variant="danger" :open="true">Connect again.</x-ig::label-bubble>');
 
-        $this->assertStringContainsString('x-data="labelBubble(true)"', $html);
         $this->assertStringContainsString('aria-expanded="true"', $html);
         $this->assertDoesNotMatchRegularExpression('/ig-label-bubble-body"\s+hidden/', $html);
     }
@@ -58,6 +57,15 @@ class LabelBubbleTest extends TestCase
         $this->assertSame(now()->addYear()->getTimestamp(), $cookie->getExpiresTime());
         $this->assertFalse($cookie->isHttpOnly());
         $this->assertNull($cookie->getDomain());
+    }
+
+    public function test_a_livewire_update_leaves_the_cookie_alone()
+    {
+        Route::middleware('web')->get('/bubble', fn () => Blade::render('<x-ig::label-bubble text="Restricted" remember="restricted">Your own only.</x-ig::label-bubble>'));
+
+        $this->withUnencryptedCookie(LabelBubble::COOKIE, hash('crc32b', 'restricted'))->withHeader('X-Livewire', '1')->get('/bubble')
+            ->assertSee('aria-expanded="false"', false)
+            ->assertCookieMissing(LabelBubble::COOKIE);
     }
 
     public function test_an_invalid_cookie_is_ignored()

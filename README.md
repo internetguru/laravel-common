@@ -1429,7 +1429,7 @@ It takes the props of the label; the slot is the description, so the label itsel
 
 - The component may stand in a paragraph, so keep the description to inline elements such as `span`, `a` and `button`.
 - It works inside an Alpine component, whose data and methods the description can use.
-- Do not use `open` in a view a Livewire component renders again: the update shows the bubble anew after somebody closed it.
+- A Livewire update changes the label and the description, but leaves the bubble open or closed as the person left it, even when `open` changes. Give the element a `wire:key` where others may appear before it, or Livewire may draw it anew.
 - It needs the `labelBubble` Alpine.js component, which `ig::common-js` registers, and the styles of `ig::common/label`.
 
 #### Explain a badge once
@@ -1443,7 +1443,6 @@ To explain what a badge means, give the bubble a `remember` key. It starts open 
 - Name the key by the meaning, not by the page, and change it when the meaning changes. It replaces `open`.
 - Do not use it for a state somebody has to act on, which would start closed the next time it comes, nor for a description that differs by record.
 - Give a key to one bubble on a page only: all of them would start open, and closing one leaves the others open until the next page.
-- It may be used in a view a Livewire component renders again, unlike `open`.
 - The last 50 closed bubbles are kept in the `ig_bubbles` cookie of the browser for a year from the last page that shows one of them.
 
 ### Page Heading Blade Component
@@ -2091,8 +2090,6 @@ php artisan vendor:publish --tag=ig-common:lang
 
 Changes worth considering that were not carried out yet: what to do and why.
 
-- **Label bubble: keep its state over a Livewire update.** An update restores `hidden` and `aria-expanded` from the server, so a bubble opened by the user closes and one started with `open` shows again, while `isBubbleOpen` stays as it was. Set both again after a morph, then drop the note at `open` in this README.
-- **Notice bar: keep its state in Safari for longer than a week.** Safari drops a cookie written by a script after 7 days, so the bar forgets what was folded. Let `NoticeBar` send `ig_notices` again from the server, as `LabelBubble::renewCookie()` does. Nothing in the applications to remove.
 - **Label bubble: align it with a chip at the left edge of a panel.** Centered under the chip, the bubble reaches over what is left of the panel, such as the tabs of giftcarder's settings. Offer a bubble that starts where its chip does.
 - **giftcarder, ohana-laravel: use `<x-ig::inactive>`.** Both have a component of their own for an unavailable action, `<x-inactive-button>` with `.btn-inactive` and `<x-no-permission>` with `.is-inactive`. Replace and delete them once they update to laravel-common 15.2. In ohana-laravel also let the provider styles in `_users.scss` and `_sign-in.scss` match a `button`, as laravel-user's do, or paused provider buttons look different.
 - **Applications: show tooltips.** `<x-ig::inactive>` tells its reason in a Bootstrap tooltip, which an application has to initialize itself (see giftcarder's `resources/js/bootstrap-init.js`). When they update to 15.2: steakgrill and bookshelf initialize none on their own, and giftcarder_www, martapavelka and internetguru-laravel only those on the page at load, not those Livewire adds. Consider initializing them in `ig::common-js`.

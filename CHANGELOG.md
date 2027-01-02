@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- The bubble of `<x-ig::label-bubble>` stays open or closed as the person left it when Livewire updates the page.
+- The notice bar remembers for a year in Safari too, instead of a week, which message is open.
+
 ## [15.13.0] - 2027-01-02
 
 _Stable release based on [15.13.0-rc.1]._

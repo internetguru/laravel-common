@@ -3,6 +3,7 @@
 namespace Tests\Unit\Components;
 
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Cookie;
 use InternetGuru\LaravelCommon\Support\Notice;
 use Tests\TestCase;
 
@@ -77,6 +78,7 @@ class NoticeBarTest extends TestCase
 
         request()->cookies->set('ig_notices', "$set[1]." . $notices('3')[1]->key());
         $this->assertSame('app', $this->openNotice($this->bar($notices('2'))));
+        $this->assertSame("$set[1]." . $notices('3')[1]->key(), Cookie::queued('ig_notices')->getValue());
 
         request()->cookies->set('ig_notices', "$set[1].");
         $this->assertStringNotContainsString('ig-notice-open', $this->bar($notices('2')));
