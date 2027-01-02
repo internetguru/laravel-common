@@ -18,6 +18,14 @@
         Bootstrap defaults apply.
     --}}
     <style data-testid="ig-modal-style">
+        /* Out of the page's flow, so an address naming a dialog does not scroll to where its markup stands. */
+        .ig-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1055;
+        }
+
         .ig-modal .modal,
         .ig-modal .modal-backdrop {
             top: var(--ig-modal-top, 0);
