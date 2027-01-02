@@ -7,7 +7,7 @@ let toggle;
 
 describe('label bubble', () => {
     beforeEach(() => {
-        document.body.innerHTML = '<button></button><span></span>';
+        document.body.innerHTML = '<button></button><span class="ig-label-bubble-body" hidden></span>';
         toggle = document.querySelector('button');
         bubble = document.querySelector('span');
         instance = Object.assign(labelBubble(), {
@@ -66,12 +66,12 @@ describe('label bubble', () => {
         });
         Object.defineProperty(document.documentElement, 'clientWidth', { value: 1000, configurable: true });
         bubble.getBoundingClientRect = () => ({ left: -50, right: 400 });
-        const open = Object.assign(labelBubble(true), { $refs: instance.$refs, $nextTick: instance.$nextTick });
+        bubble.hidden = false;
 
-        open.init();
+        instance.init();
         onResize();
 
-        expect(open.isBubbleOpen).toBe(true);
+        expect(instance.isBubbleOpen).toBe(true);
         expect(observe).toHaveBeenCalledWith(bubble);
         expect(bubble.style.getPropertyValue('--ig-bubble-shift')).toBe('58px');
     });

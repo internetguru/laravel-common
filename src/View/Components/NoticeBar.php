@@ -5,6 +5,7 @@ namespace InternetGuru\LaravelCommon\View\Components;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\View as ViewFactory;
 use Illuminate\View\Component;
+use InternetGuru\LaravelCommon\Support\BrowserCookie;
 use InternetGuru\LaravelCommon\Support\ModeNotices;
 use InternetGuru\LaravelCommon\Support\Notice;
 
@@ -43,7 +44,12 @@ class NoticeBar extends Component
         $cookie = request()->cookie(self::COOKIE);
         $isValid = is_string($cookie) && preg_match('/^([0-9a-f]{8})\.([0-9a-f]{8})?$/D', $cookie, $match) && $match[1] === $set;
 
-        return $isValid ? $match[2] ?? '' : null;
+        if (! $isValid) {
+            return null;
+        }
+        BrowserCookie::renew(self::COOKIE, $cookie);
+
+        return $match[2] ?? '';
     }
 
     /**
