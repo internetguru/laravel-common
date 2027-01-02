@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - A page behind an ability without a model, such as `can:manage-settings`, is no longer missing in the breadcrumb, and an ability gets all models of its route.
 - A page opened with the address of a dialog, such as `#share-page`, no longer scrolls to the footer. Remove an application's own `position` of `.ig-modal`.
 - Closing a dialog with no element to give the focus back to, such as one the address opened, gives it to the button that opens the dialog, named by `aria-controls`.
+- A link styled as a button keeps its own bottom border instead of a link's underline.
 
 ## [15.9.1] - 2027-01-01
 
