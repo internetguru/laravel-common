@@ -50,6 +50,7 @@
   - [Native Share](#native-share-blade-component)
   - [Inactive](#inactive-blade-component)
   - [Copy URL](#copy-url-blade-component)
+  - [Copy Text](#copy-text-blade-component)
   - [Card](#card-blade-component)
   - [Card Row](#card-row-blade-component)
   - [Tag Cloud](#tag-cloud-blade-component)
@@ -1173,7 +1174,20 @@ The link is shown only where the browser supports sharing; desktop Firefox, for 
 | `copied-icon` | `fa-solid fa-fw fa-check` | Icon shown for two seconds after copying. |
 | `icon-only` | `false` | Show the icon alone; the text becomes its tooltip and stays for screen readers. |
 
-Clipboard access requires a secure context (HTTPS or localhost); when it is unavailable the failure is reported as an error message.
+A failure is reported as an error message. It needs `ig::common-js`.
+
+### Copy Text Blade Component
+
+> Renders a button that copies a plain value, such as a code or an account number, which has no address to link to.
+
+```html
+<x-ig::copy-text :text="$code" />
+<x-ig::copy-text :text="$account" icon-only title="Copy the account number">Copy the account number</x-ig::copy-text>
+```
+
+It takes the props of [Copy URL](#copy-url-blade-component), with the required `text` in place of `url`, and behaves the same. It is a `btn btn-link`, or an icon like the copy link with `icon-only`, styled by `ig::common/global`, and is not printed.
+
+Both use `window.igCopy(text, { html, error })`, which other buttons can call too. It returns a promise telling whether the text was copied, also works over plain HTTP, where browsers offer no clipboard, copies formatted content given as `html` together with its plain `text`, and shows `error`, when given, if the browser refuses. Escape what people wrote in `html`, as it is put into the page for a moment.
 
 ### Card Blade Component
 

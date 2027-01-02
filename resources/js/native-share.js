@@ -1,3 +1,5 @@
+import showError from './show-error';
+
 // The link's address and title are read on use, as Livewire may change them after Alpine has started
 export default () => ({
     supported: false,
@@ -22,12 +24,7 @@ export default () => ({
                 return;
             }
             console.error(e);
-            const message = this.$root.dataset.shareError;
-            if (window.Livewire) {
-                window.Livewire.dispatch('ig-message', { type: 'error', message });
-                return;
-            }
-            window.alert(message);
+            showError(this.$root.dataset.shareError);
         }
     },
 });

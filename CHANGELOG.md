@@ -6,6 +6,19 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `<x-ig::copy-text>` is a button that copies a plain value, such as a code or an account number.
+- `window.igCopy(text, { html, error })` copies a text or formatted content, tells whether it worked and shows the error.
+
+### Changed
+
+- `<x-ig::copy-url>` needs `ig::common-js`.
+
+### Fixed
+
+- `<x-ig::copy-url>`, as in the share modal, also copies over plain HTTP, where it always failed.
+
 ## [15.12.0] - 2027-01-01
 
 _Stable release based on [15.12.0-rc.1]._
