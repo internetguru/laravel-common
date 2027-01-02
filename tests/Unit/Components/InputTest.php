@@ -91,4 +91,14 @@ class InputTest extends TestCase
         $this->blade('<x-ig::input type="select" name="lang" :options="[\'cs\']">Language</x-ig::input>')
             ->assertDontSee('clearable', false);
     }
+
+    public function test_a_checkbox_keeps_its_value()
+    {
+        $this->withViewErrors([]);
+
+        $this->blade('<x-ig::input type="checkbox" name="checks" id="check-id" value="id">ID</x-ig::input>')
+            ->assertSee('value="id"', false);
+        $this->blade('<x-ig::input type="checkbox" name="agree">Agree</x-ig::input>')
+            ->assertDontSee('value=', false);
+    }
 }

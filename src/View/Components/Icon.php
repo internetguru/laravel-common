@@ -68,6 +68,19 @@ class Icon extends Component
         }
     }
 
+    /** Whether the classes name an icon, for a value that comes from a person or the database; reports nothing. */
+    public static function exists(string $name): bool
+    {
+        try {
+            [$set, $icon] = self::parse($name);
+            app(Factory::class)->svg("{$set}-{$icon}");
+
+            return true;
+        } catch (SvgNotFound|InvalidArgumentException) {
+            return false;
+        }
+    }
+
     /**
      * @return array{string, string, list<string>}
      */

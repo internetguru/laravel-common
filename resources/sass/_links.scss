@@ -5,11 +5,12 @@ a {
     padding-bottom: 0;
     color: rgba(var(--link-color), 1);
 
-    &[href] {
+    // A button keeps its own border, unless it looks like a link; :where() leaves the weight of the selector as it is
+    &[href]:where(:not(.btn:not(.btn-link))) {
         border-bottom: thin solid rgba(var(--link-color), 0.5);
     }
 
-    &[href="#"] {
+    &[href="#"]:where(:not(.btn:not(.btn-link))) {
         border-bottom: none;
     }
 

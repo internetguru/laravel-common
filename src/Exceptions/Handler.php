@@ -2,7 +2,7 @@
 
 namespace InternetGuru\LaravelCommon\Exceptions;
 
-use GuzzleHttp\Exception\ConnectException;
+use GuzzleHttp\Exception\ResponseTimeoutException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Container\BoundMethod;
 use Illuminate\Container\Util;
@@ -38,6 +38,7 @@ use Livewire\ImplicitlyBoundMethod;
 use Livewire\Mechanisms\HandleComponents\CorruptComponentPayloadException;
 use Livewire\Mechanisms\HandleComponents\HandleComponents;
 use Livewire\Wrapped;
+use Psr\Http\Client\NetworkExceptionInterface;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
 use TypeError;
@@ -143,7 +144,7 @@ class Handler extends ExceptionHandler
             }
 
             // connection error from remote server, e.g. dns not resolved or timeout
-            if ($e instanceof ConnectException || $e instanceof HttpClientConnectionException) {
+            if ($this->isConnectionError($e)) {
                 if ($isLivewireRequest) {
                     return $this->errorPage($request, $e, 500, 'connection_error');
                 }
@@ -196,6 +197,14 @@ class Handler extends ExceptionHandler
 
             return $this->errorPage($request, $e, $statusCode);
         });
+    }
+
+    // Guzzle 8 tells a failed connection, a timeout before the response and one while reading it apart
+    private function isConnectionError(Throwable $e): bool
+    {
+        return $e instanceof NetworkExceptionInterface
+            || $e instanceof ResponseTimeoutException
+            || $e instanceof HttpClientConnectionException;
     }
 
     // An unexpected error's own message may tell a query, a path or a class, which belong only to the log
