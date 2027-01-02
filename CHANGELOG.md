@@ -4,6 +4,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [15.11.0] - 2027-01-01
+
+_Stable release based on [15.11.0-rc.1]._
+
+## [15.11.0-rc.1] - 2027-01-01
+
+### Changed
+
+- The installation instructions recommend keeping the request counters in files, with `cache.limiter` in the application's `config/cache.php`.
+- A visitor's location is cached for 30 days instead of forever. Run `cache:clear` once to drop those stored before in a file or database store.
+
+### Fixed
+
+- A cached location loads where `cache.serializable_classes` is `false`, which failed on its second use.
+
 ## [15.10.0] - 2027-01-01
 
 _Stable release based on [15.10.0-rc.1]._
@@ -3471,6 +3486,8 @@ _Stable release based on [0.1.0-rc.1]._
 
 ## [0.0.0] - 2024-09-12
 
+[15.11.0]: https://github.com/internetguru/laravel-common/compare/v15.10.0...v15.11.0
+[15.11.0-rc.1]: https://github.com/internetguru/laravel-common/compare/v15.10.0...staging
 [15.10.0]: https://github.com/internetguru/laravel-common/compare/v15.9.1...v15.10.0
 [15.10.0-rc.1]: https://github.com/internetguru/laravel-common/compare/v15.9.1...staging
 [15.9.1]: https://github.com/internetguru/laravel-common/compare/v15.9.0...v15.9.1

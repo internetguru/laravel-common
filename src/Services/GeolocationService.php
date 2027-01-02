@@ -14,6 +14,8 @@ use Torann\GeoIP\Location;
 
 class GeolocationService
 {
+    private const CACHE_DAYS = 30;
+
     protected function isBot(): bool
     {
         return Helpers::isBot();
@@ -89,8 +91,10 @@ class GeolocationService
 
         $cacheKey = "geoip_$ip";
 
-        if (Cache::has($cacheKey)) {
-            return Cache::get($cacheKey);
+        // Anything but an array is an object stored by an older version, which not every store can load
+        $cached = Cache::get($cacheKey);
+        if (is_array($cached)) {
+            return new Location($cached);
         }
 
         if (RateLimiter::tooManyAttempts('geoip-lookup', 5)) {
@@ -112,7 +116,7 @@ class GeolocationService
             set_time_limit($previousLimit);
         }
 
-        Cache::put($cacheKey, $location);
+        Cache::put($cacheKey, $location->toArray(), now()->addDays(self::CACHE_DAYS));
 
         return $location;
     }
