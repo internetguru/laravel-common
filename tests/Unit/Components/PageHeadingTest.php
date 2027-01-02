@@ -19,6 +19,16 @@ class PageHeadingTest extends TestCase
         $this->assertStringNotContainsString('page-heading-desc', $html);
     }
 
+    public function test_the_bubble_of_a_badge_may_be_remembered()
+    {
+        $template = '<x-ig::page-heading heading="Orders" badge="Restricted" remember="restricted">Your own only.</x-ig::page-heading>';
+
+        $this->blade($template)->assertSee('aria-expanded="true"', false);
+
+        request()->cookies->set('ig_bubbles', hash('crc32b', 'restricted'));
+        $this->blade($template)->assertSee('aria-expanded="false"', false);
+    }
+
     public function test_a_badge_without_a_description_has_no_bubble()
     {
         $html = $this->blade('<x-ig::page-heading heading="Orders" badge="Restricted" />');

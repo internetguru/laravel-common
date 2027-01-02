@@ -15,7 +15,7 @@ return [
     'data.title' => 'Data vi behandler for at drive sitet',
     'data.body' => 'For at levere og sikre tjenesten registrerer applikationen som standard nogle tekniske data:',
     'data.logs' => 'Server- og anmodningslogge — din IP-adresse, tidspunktet og den anmodede side — gemt i 30 dage for at holde tjenesten sikker og kørende (legitim interesse).',
-    'data.cookies' => 'Kun strengt nødvendige cookies: en sessionscookie, et sikkerhedstoken til formularer, dit sprogvalg og hvilken besked over sidehovedet der er åben. Vi bruger ingen analyse- eller reklamecookies.',
+    'data.cookies' => 'Kun strengt nødvendige cookies: en sessionscookie, et sikkerhedstoken til formularer, dit sprogvalg, hvilken besked over sidehovedet der er åben, og hvilke forklaringer du har lukket. Vi bruger ingen analyse- eller reklamecookies.',
     'data.mail' => 'En log over de e-mails, vi sender dig (modtageradresse og emne), gemt i :days dage til fejlfinding af levering og derefter slettet automatisk.',
 
     'sharing.title' => 'Deling af dine data',

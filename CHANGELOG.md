@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Added
 
+- `<x-ig::label-bubble>` and `<x-ig::page-heading>` take `remember`, a key of what the badge means: the bubble starts open and, once closed, stays closed on every page with that key. The `ig_bubbles` cookie keeps it.
 - `<x-ig::copy-text>` is a button that copies a plain value, such as a code or an account number.
 - `window.igCopy(text, { html, error })` copies a text or formatted content, tells whether it worked and shows the error.
 

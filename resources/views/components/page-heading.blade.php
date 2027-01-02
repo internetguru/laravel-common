@@ -8,7 +8,7 @@
 @elseif ($badge !== null)
     <p class="ig-page-heading-badge">
         @if ($hasBubble)
-            <x-ig::label-bubble :text="$badge" :variant="$badgeVariant" :icon="$badgeIcon" data-testid="page-heading-badge">{{ $slot }}</x-ig::label-bubble>
+            <x-ig::label-bubble :text="$badge" :variant="$badgeVariant" :icon="$badgeIcon" :remember="$remember" data-testid="page-heading-badge">{{ $slot }}</x-ig::label-bubble>
         @else
             <x-ig::label :text="$badge" :variant="$badgeVariant" :icon="$badgeIcon" data-testid="page-heading-badge" />
         @endif
