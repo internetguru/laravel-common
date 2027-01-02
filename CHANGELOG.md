@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- The hourly cleanup of a file cache also deletes the visitors' locations stored before 15.11.0, which never expired. Do not run `cache:clear` for it, as 15.11.0 advised at first: it also deletes tokens, locks and counters an application keeps in the cache.
+
 ## [15.11.0] - 2027-01-01
 
 _Stable release based on [15.11.0-rc.1]._
@@ -15,7 +19,7 @@ _Stable release based on [15.11.0-rc.1]._
 ### Changed
 
 - The installation instructions recommend keeping the request counters in files, with `cache.limiter` in the application's `config/cache.php`.
-- A visitor's location is cached for 30 days instead of forever. Run `cache:clear` once to drop those stored before in a file or database store.
+- A visitor's location is cached for 30 days instead of forever.
 
 ### Fixed
 
