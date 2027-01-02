@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [15.10.0] - 2027-01-01
+
+_Stable release based on [15.10.0-rc.1]._
+
 ## [15.10.0-rc.1] - 2027-01-01
 
 ### Added
@@ -3470,6 +3474,7 @@ _Stable release based on [0.1.0-rc.1]._
 ## [0.0.0] - 2024-09-12
 
 [Unreleased]: https://github.com/internetguru/laravel-common/compare/staging...dev
+[15.10.0]: https://github.com/internetguru/laravel-common/compare/v15.9.1...v15.10.0
 [15.10.0-rc.1]: https://github.com/internetguru/laravel-common/compare/v15.9.1...staging
 [15.9.1]: https://github.com/internetguru/laravel-common/compare/v15.9.0...v15.9.1
 [15.9.0]: https://github.com/internetguru/laravel-common/compare/v15.8.0...v15.9.0
