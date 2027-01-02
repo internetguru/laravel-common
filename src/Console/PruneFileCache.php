@@ -12,6 +12,9 @@ use SplFileInfo;
 // The file store deletes an expired entry only when the same key is read again, which a guest's throttle counter never is
 class PruneFileCache extends Command
 {
+    // How a visitor's location stored before 15.11 begins: an object with the IP address, kept forever
+    private const OLD_LOCATION = 'O:21:"Torann\GeoIP\Location":';
+
     protected $signature = 'ig-common:prune-file-cache {--store= : The cache store, by default the rate limiter\'s}';
 
     protected $description = 'Delete expired entries from a file cache store';
@@ -36,7 +39,7 @@ class PruneFileCache extends Command
             /** @var SplFileInfo $entry */
             if ($entry->isDir()) {
                 @rmdir($entry->getPathname());
-            } elseif ($this->deleteIfExpired($entry->getPathname())) {
+            } elseif ($this->deleteIfStale($entry->getPathname())) {
                 $deleted++;
             }
         }
@@ -47,7 +50,7 @@ class PruneFileCache extends Command
     }
 
     // Checked again under the lock, so an entry rewritten meanwhile is kept
-    private function deleteIfExpired(string $path): bool
+    private function deleteIfStale(string $path): bool
     {
         $handle = @fopen($path, 'r');
         if ($handle === false) {
@@ -59,7 +62,10 @@ class PruneFileCache extends Command
                 return false;
             }
             $expiry = fread($handle, 10);
-            if (! is_string($expiry) || ! ctype_digit($expiry) || (int) $expiry > now()->getTimestamp()) {
+            if (! is_string($expiry) || ! ctype_digit($expiry)) {
+                return false;
+            }
+            if ((int) $expiry > now()->getTimestamp() && fread($handle, strlen(self::OLD_LOCATION)) !== self::OLD_LOCATION) {
                 return false;
             }
 
