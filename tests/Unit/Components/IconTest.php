@@ -3,6 +3,8 @@
 namespace Tests\Unit\Components;
 
 use BladeUI\Icons\Exceptions\SvgNotFound;
+use Illuminate\Support\Facades\Exceptions;
+use InternetGuru\LaravelCommon\View\Components\Icon;
 use InvalidArgumentException;
 use Tests\TestCase;
 
@@ -95,6 +97,18 @@ class IconTest extends TestCase
 
         $this->assertSame('', trim((string) $this->blade('<x-ig::icon name="fa-light fa-phone" />')));
         $this->assertSame('', trim((string) $this->blade('<x-ig::icon name="bi bi-phone" />')));
+    }
+
+    public function test_it_tells_whether_an_icon_exists_without_reporting()
+    {
+        $this->app['env'] = 'production';
+        Exceptions::fake();
+
+        $this->assertTrue(Icon::exists('fa-solid fa-fw fa-phone'));
+        foreach (['', 'fa-solid fa-nonsense', 'phone', 'fa-phone fa-check'] as $name) {
+            $this->assertFalse(Icon::exists($name), $name);
+        }
+        Exceptions::assertNothingReported();
     }
 
     /**

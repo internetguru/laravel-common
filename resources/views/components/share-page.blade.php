@@ -2,6 +2,7 @@
     @if ($link)
         <a
             href="javascript:void(0)"
+            aria-controls="{{ $id }}"
             data-testid="share-page-link"
             onclick="window.igModal.open('{{ $id }}'); return false;"
             {{ $attributes->merge(['class' => $icon ? 'link-ico' : '']) }}

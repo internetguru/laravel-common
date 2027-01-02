@@ -159,6 +159,23 @@ describe('modal focus', () => {
         expect(document.activeElement).toBe(byId('trigger'));
     });
 
+    it('gives the focus to the visible opener of a modal that the address opened', async () => {
+        document.body.innerHTML = `<button type="button" class="d-none" aria-controls="a"></button><button type="button" aria-controls="a" data-testid="opener"></button>
+            ${modal('a', '<button type="button" data-testid="a-next">Next</button>')}${modal('b')}`;
+        ['a', 'b'].forEach((id) => window.igModal.register(id));
+        window.igModal.open('a');
+        await settle();
+        byId('a-next').focus();
+        window.igModal.close('a');
+        window.igModal.open('b');
+        await settle();
+
+        window.igModal.close('b');
+        await settle();
+
+        expect(document.activeElement).toBe(byId('opener'));
+    });
+
     it('leaves the focus in another modal that opened meanwhile', async () => {
         render(modal('a') + modal('b', '<input data-testid="b-field" autofocus>'), ['a', 'b']);
         await openFromTrigger('a');

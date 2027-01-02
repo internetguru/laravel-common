@@ -42,7 +42,7 @@
             <x-ig::lang-switch />
         @endif
 
-        <ul class="list-inline" data-testid="footer-tools">
+        <ul class="list-inline ig-footer-tools" data-testid="footer-tools">
             @if ($share)
                 <li class="list-inline-item"><x-ig::share-page /></li>
             @endif
@@ -70,7 +70,7 @@
             @endif
         </ul>
 
-        <ul class="list-inline">
+        <ul class="list-inline ig-footer-copy">
             {{-- The inquiry link follows the copyright in the same sentence, so it must not be broken onto its own line. --}}
             <li class="list-inline-item" data-testid="footer-copy"><x-ig::footer-copy />@if ($hasFeedback && $inquiry) <x-dynamic-component
                     component="ig-feedback::link"

@@ -11,7 +11,7 @@ use InternetGuru\LaravelCommon\Exceptions\LabelException;
 
 /**
  * The heading of a page with a remark about it, given as the slot. With a badge,
- * the badge stands above the heading and the remark is its tooltip; without one,
+ * the badge stands above the heading and opens the remark in a bubble; without one,
  * the remark follows the heading as a line of its own. The variant colors either
  * and picks the icon that goes with it.
  */
@@ -33,7 +33,7 @@ class PageHeading extends Component
      * @param  string|null  $badge  The text of a badge above the heading.
      * @param  string|null  $variant  One of info, success, warning or danger; the badge falls back to info, the remark shows no icon without it.
      * @param  string|null  $icon  Font Awesome classes replacing the variant's icon on the badge.
-     * @param  bool  $tooltip  With a badge, make the remark its tooltip; false writes it below the heading.
+     * @param  bool  $tooltip  With a badge, let it open the remark in a bubble; false writes it below the heading.
      * @param  string|null  $descriptionVariant  The variant of the remark below the heading, when it differs from the badge's.
      */
     public function __construct(

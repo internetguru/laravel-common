@@ -108,9 +108,9 @@ class Helpers
                         break;
                     }
                     if (strpos($item, 'can:') === 0) {
-                        [$permission, $model] = explode(',', substr($item, 4));
-                        $modelInstance = array_key_exists($model, $parameters) ? $parameters[$model] : $model;
-                        if (! Gate::allows($permission, $modelInstance)) {
+                        $models = explode(',', substr($item, 4));
+                        $permission = array_shift($models);
+                        if (! Gate::allows($permission, array_map(fn (string $model) => array_key_exists($model, $parameters) ? $parameters[$model] : $model, $models))) {
                             // If user does not have permission, return the route name and empty URI
                             $uri = '';
                         }

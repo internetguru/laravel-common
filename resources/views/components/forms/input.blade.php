@@ -67,6 +67,7 @@
             id="{{ $id }}"
             name="{{ $name }}"
             data-testid="input-{{ $id }}"
+            @if (isset($value) && $value !== '') value="{{ $value }}" @endif
             @if (old($name) ?? $checked) checked @endif
             @if ($disabled) disabled @endif
             {{ $attributes->merge(['class' => 'form-check-input me-2' . ((isset($errors) && $errors->has($name)) ? ' is-invalid' : '')]) }}

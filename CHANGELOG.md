@@ -4,6 +4,30 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [15.10.0] - 2027-01-01
+
+_Stable release based on [15.10.0-rc.1]._
+
+## [15.10.0-rc.1] - 2027-01-01
+
+### Added
+
+- `Icon::exists()` tells whether a name is a known icon, without reporting a bad one.
+- The lists of the footer have the classes `ig-footer-tools` and `ig-footer-copy`.
+
+### Changed
+
+- The badge of `<x-ig::page-heading>` opens its description in a bubble on a click instead of a tooltip, so it may hold links, but only inline elements. It needs `ig::common-js`.
+
+### Fixed
+
+- A timeout after the connection is made shows the connection error again instead of a general 500, which Guzzle 8 caused.
+- A checkbox of `<x-ig::input>` keeps its `value`, so ticking one of a group no longer ticks them all.
+- A page behind an ability without a model, such as `can:manage-settings`, is no longer missing in the breadcrumb, and an ability gets all models of its route.
+- A page opened with the address of a dialog, such as `#share-page`, no longer scrolls to the footer. Remove an application's own `position` of `.ig-modal`.
+- Closing a dialog with no element to give the focus back to, such as one the address opened, gives it to the button that opens the dialog, named by `aria-controls`.
+- A link styled as a button keeps its own bottom border instead of a link's underline.
+
 ## [15.9.1] - 2027-01-01
 
 ### Fixed
@@ -3447,6 +3471,8 @@ _Stable release based on [0.1.0-rc.1]._
 
 ## [0.0.0] - 2024-09-12
 
+[15.10.0]: https://github.com/internetguru/laravel-common/compare/v15.9.1...v15.10.0
+[15.10.0-rc.1]: https://github.com/internetguru/laravel-common/compare/v15.9.1...staging
 [15.9.1]: https://github.com/internetguru/laravel-common/compare/v15.9.0...v15.9.1
 [15.9.0]: https://github.com/internetguru/laravel-common/compare/v15.8.0...v15.9.0
 [15.9.0-rc.1]: https://github.com/internetguru/laravel-common/compare/v15.8.0...staging

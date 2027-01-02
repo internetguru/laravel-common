@@ -1,18 +1,17 @@
 @php
     $description = trim($slot);
     $descriptionBelow = $description !== '' && ($badge === null || ! $tooltip);
-    // A bag passed whole is printed as it is, so its values are escaped here
-    $tooltipAttributes = $description === '' || ! $tooltip ? [] : [
-        'data-bs-toggle' => 'tooltip',
-        'data-bs-title' => e(trim(html_entity_decode(strip_tags($description), ENT_QUOTES))),
-        'tabindex' => '0',
-    ];
+    $hasBubble = $description !== '' && $tooltip;
 @endphp
 @if ($badge instanceof Illuminate\View\ComponentSlot)
     <p class="ig-page-heading-badge" data-testid="page-heading-badge">{{ $badge }}</p>
 @elseif ($badge !== null)
     <p class="ig-page-heading-badge">
-        <x-ig::label :text="$badge" :variant="$badgeVariant" :icon="$badgeIcon" data-testid="page-heading-badge" :attributes="new Illuminate\View\ComponentAttributeBag($tooltipAttributes)" />
+        @if ($hasBubble)
+            <x-ig::label-bubble :text="$badge" :variant="$badgeVariant" :icon="$badgeIcon" data-testid="page-heading-badge">{{ $slot }}</x-ig::label-bubble>
+        @else
+            <x-ig::label :text="$badge" :variant="$badgeVariant" :icon="$badgeIcon" data-testid="page-heading-badge" />
+        @endif
     </p>
 @endif
 <h1{{ $attributes->isEmpty() ? '' : ' ' }}{{ $attributes }}>{{ $heading }}</h1>

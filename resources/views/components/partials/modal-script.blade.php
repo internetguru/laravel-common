@@ -18,6 +18,14 @@
         Bootstrap defaults apply.
     --}}
     <style data-testid="ig-modal-style">
+        /* Out of the page's flow, so an address naming a dialog does not scroll to where its markup stands. */
+        .ig-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1055;
+        }
+
         .ig-modal .modal,
         .ig-modal .modal-backdrop {
             top: var(--ig-modal-top, 0);
@@ -133,15 +141,25 @@
                     return;
                 }
                 let target = this.returnTargets.get(modal);
+                let origin = modal;
                 const visited = new Set([modal]);
                 // A target inside a modal closed along with this one hands over to that modal's own target
                 for (let closed = target?.closest?.('.ig-modal.d-none'); closed && ! visited.has(closed); closed = target?.closest?.('.ig-modal.d-none')) {
                     visited.add(closed);
+                    origin = closed;
                     target = this.returnTargets.get(closed);
                 }
                 if (target?.isConnected && target !== document.body) {
                     target.focus();
+                } else {
+                    // Nothing to go back to, as when the address opened it; without a scroll, as its opener may be in the footer
+                    this.openerOf(origin)?.focus({ preventScroll: true });
                 }
+            },
+            openerOf(modal) {
+                return [...document.querySelectorAll('[aria-controls]')].find((element) => element.getAttribute('aria-controls').split(/\s+/).includes(modal.id)
+                    && ! element.closest('[hidden], .d-none, [inert]')
+                    && (element.checkVisibility?.({ visibilityProperty: true }) ?? true));
             },
             focusables(modal) {
                 const candidates = [...modal.querySelectorAll('a[href], area[href], button, input, select, textarea, summary, iframe, audio[controls], video[controls], [tabindex], [contenteditable]:not([contenteditable="false"])')]
