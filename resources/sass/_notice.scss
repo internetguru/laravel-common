@@ -87,6 +87,8 @@
 
 .ig-notice-bubble {
     @include ig-bubble;
+    // The header right below may be sticky or fixed
+    z-index: $zindex-fixed + 1;
     max-width: min(100%, #{$notice-max-width});
 
     @include media-4 {
