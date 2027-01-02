@@ -9,23 +9,22 @@ use Tests\TestCase;
 
 class PageHeadingTest extends TestCase
 {
-    public function test_a_badge_stands_above_the_heading_with_the_description_as_its_tooltip()
+    public function test_a_badge_stands_above_the_heading_and_opens_the_description_in_a_bubble()
     {
         $html = (string) $this->blade('<x-ig::page-heading heading="Orders" badge="Restricted" variant="warning">You see your own &amp; related orders.</x-ig::page-heading>');
 
         $this->assertLessThan(strpos($html, '<h1'), strpos($html, 'data-testid="page-heading-badge"'));
-        $this->assertStringContainsString('data-bs-toggle="tooltip"', $html);
-        $this->assertStringContainsString('data-bs-title="You see your own &amp; related orders."', $html);
+        $this->assertMatchesRegularExpression('/class="ig-label-bubble-body" hidden[^>]*>\s*You see your own &amp; related orders\./', $html);
         $this->assertStringContainsString('fa-triangle-exclamation', $html);
         $this->assertStringNotContainsString('page-heading-desc', $html);
     }
 
-    public function test_a_badge_without_a_description_has_no_tooltip()
+    public function test_a_badge_without_a_description_has_no_bubble()
     {
         $html = $this->blade('<x-ig::page-heading heading="Orders" badge="Restricted" />');
 
         $html->assertSee('Restricted');
-        $html->assertDontSee('data-bs-toggle', false);
+        $html->assertDontSee('ig-label-bubble', false);
     }
 
     public function test_without_a_badge_the_description_follows_the_heading()
@@ -118,7 +117,7 @@ class PageHeadingTest extends TestCase
 
         $this->assertLessThan(strpos($html, '<h1'), strpos($html, 'data-testid="page-heading-badge"'));
         $this->assertLessThan(strpos($html, 'data-testid="page-heading-desc"'), strpos($html, '<h1'));
-        $this->assertStringNotContainsString('data-bs-toggle', $html);
+        $this->assertStringNotContainsString('ig-label-bubble', $html);
     }
 
     public function test_an_htmlable_heading_keeps_its_markup()

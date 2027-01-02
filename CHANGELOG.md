@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - `Icon::exists()` tells whether a name is a known icon, without reporting a bad one.
 - The lists of the footer have the classes `ig-footer-tools` and `ig-footer-copy`.
 
+### Changed
+
+- The badge of `<x-ig::page-heading>` opens its description in a bubble on a click instead of a tooltip, so it may hold links, but only inline elements. It needs `ig::common-js`.
+
 ### Fixed
 
 - A timeout after the connection is made shows the connection error again instead of a general 500, which Guzzle 8 caused.
