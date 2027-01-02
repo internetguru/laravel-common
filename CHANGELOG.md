@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- The open message of the notice bar shows above a sticky or fixed page header, which hid its text. Remove an application's own `z-index` of `.ig-notice-bubble`.
+
 ## [15.9.0] - 2027-01-01
 
 _Stable release based on [15.9.0-rc.1]._
