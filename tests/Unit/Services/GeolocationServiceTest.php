@@ -43,12 +43,48 @@ class GeolocationServiceTest extends TestCase
             'city' => 'Mountain View',
         ]);
 
-        Cache::put("geoip_$ip", $mockLocation);
+        Cache::put("geoip_$ip", $mockLocation->toArray());
 
         $location = $this->service->getLocation($ip);
 
         $this->assertInstanceOf(Location::class, $location);
         $this->assertEquals($ip, $location->ip);
+    }
+
+    public function test_a_location_survives_a_store_that_loads_no_objects_and_expires()
+    {
+        $this->useStoreWithoutObjects();
+        $this->fakeLookup();
+
+        $this->service->getLocation('8.8.8.8');
+        $this->assertSame('Europe/Prague', $this->service->getLocation('8.8.8.8')->timezone);
+        Http::assertSentCount(1);
+
+        $this->travel(31)->days();
+        $this->service->getLocation('8.8.8.8');
+        Http::assertSentCount(2);
+    }
+
+    public function test_an_object_stored_by_an_older_version_is_looked_up_again()
+    {
+        $this->useStoreWithoutObjects();
+        $this->fakeLookup();
+        Cache::forever('geoip_8.8.8.8', new Location(['ip' => '8.8.8.8', 'timezone' => 'UTC']));
+
+        $this->assertSame('Europe/Prague', $this->service->getLocation('8.8.8.8')->timezone);
+        $this->assertIsArray(Cache::get('geoip_8.8.8.8'));
+    }
+
+    private function useStoreWithoutObjects(): void
+    {
+        config(['cache.stores.no-objects' => ['driver' => 'array', 'serialize' => true], 'cache.serializable_classes' => false]);
+        Cache::setDefaultDriver('no-objects');
+    }
+
+    private function fakeLookup(): void
+    {
+        config(['geoip.service' => 'ipapi', 'geoip.services.ipapi' => ['lang' => 'en']]);
+        Http::fake(['*' => Http::response(['status' => 'success', 'timezone' => 'Europe/Prague'])]);
     }
 
     public function test_get_location_throws_exception_when_rate_limited()
@@ -106,7 +142,7 @@ class GeolocationServiceTest extends TestCase
         $ip = '8.8.8.8';
         $mockLocation = new Location(['ip' => $ip, 'country' => 'US', 'city' => 'Mountain View']);
 
-        Cache::put("geoip_$ip", $mockLocation);
+        Cache::put("geoip_$ip", $mockLocation->toArray());
 
         $this->app['request']->headers->set('User-Agent', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36');
 
