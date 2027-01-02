@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ### Fixed
 
 - A timeout after the connection is made shows the connection error again instead of a general 500, which Guzzle 8 caused.
+- A checkbox of `<x-ig::input>` keeps its `value`, so ticking one of a group no longer ticks them all.
 
 ## [15.9.1] - 2027-01-01
 
