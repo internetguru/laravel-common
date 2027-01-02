@@ -13,11 +13,14 @@ const rememberClosed = (key) => {
     document.cookie = `${COOKIE}=${keys}; path=/; max-age=31536000; samesite=lax${secure}`;
 };
 
-export default (startsOpen = false) => ({
-    isBubbleOpen: startsOpen,
+export default () => ({
+    isBubbleOpen: false,
 
     init() {
-        if (startsOpen) {
+        // Read from the page, as Livewire resets the data of a component whose `x-data` changes
+        this.isBubbleOpen = ! this.$root.querySelector('.ig-label-bubble-body').hidden;
+
+        if (this.isBubbleOpen) {
             // Also fits it once a closed tab or section around it opens
             this.$nextTick(() => new ResizeObserver(() => this.fitBubble()).observe(this.$refs.bubble));
         }

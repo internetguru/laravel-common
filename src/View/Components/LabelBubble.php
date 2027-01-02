@@ -2,9 +2,8 @@
 
 namespace InternetGuru\LaravelCommon\View\Components;
 
-use Illuminate\Support\Facades\Cookie;
 use Illuminate\View\View;
-use Symfony\Component\HttpFoundation\Cookie as HttpCookie;
+use InternetGuru\LaravelCommon\Support\BrowserCookie;
 use UnitEnum;
 
 /**
@@ -44,15 +43,9 @@ class LabelBubble extends Label
         if (! is_string($cookie) || ! preg_match('/^[0-9a-f]{8}(\.[0-9a-f]{8})*$/D', $cookie) || ! in_array($key, explode('.', $cookie), true)) {
             return false;
         }
-        $this->renewCookie($cookie);
+        BrowserCookie::renew(self::COOKIE, $cookie);
 
         return true;
-    }
-
-    // Safari drops a cookie written by a script after a week, but not one the server sent
-    private function renewCookie(string $value): void
-    {
-        Cookie::queue(HttpCookie::create(self::COOKIE, $value, now()->addYear(), httpOnly: false));
     }
 
     public function render(): View
