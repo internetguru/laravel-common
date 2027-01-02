@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- A message of the notice bar once closed stays closed on every page, whatever else is shown there; closing one on a page with other messages opened it again. An error stays closed for a day, the others for a year. A message opened from its chip is open on that page only. Every message opens once more after the update.
+
 ## [15.14.0] - 2027-01-02
 
 _Stable release based on [15.14.0-rc.1]._

@@ -11,7 +11,7 @@ use InternetGuru\LaravelCommon\Support\Notice;
 
 class NoticeBar extends Component
 {
-    // Holds the set of messages it was saved for and the open one, or none when all are folded
+    // Holds the keys of the messages seen, each with the time it is forgotten: `key-time.key-time`
     public const COOKIE = 'ig_notices';
 
     /** @param  array<int, Notice>  $notices */
@@ -23,33 +23,38 @@ class NoticeBar extends Component
         // Of one type, the application's own notices go before the modes
         $notices = Notice::sort([...$this->notices, ...$modes]);
         $shown = Notice::shown($notices);
-        $set = hash('crc32b', implode('|', array_map(fn (Notice $notice) => $notice->key(), $shown)));
-        $remembered = $this->remembered($set);
+        $seen = $this->seen();
 
         return view('ig-common::components.notice-bar', [
             'sortedNotices' => $notices,
             'shown' => $shown,
-            'open' => $remembered === null
-                ? $shown[0] ?? null
-                : array_find($shown, fn (Notice $notice) => $notice->key() === $remembered),
-            'set' => $set,
-            'remembered' => $remembered,
+            'open' => array_find($shown, fn (Notice $notice) => ! in_array($notice->key(), $seen, true)),
+            'seen' => $seen,
             'variant' => ($shown[0] ?? $notices[0] ?? null)?->type,
             'testid' => $modes ? 'demo-info' : 'notice-bar',
         ]);
     }
 
-    private function remembered(string $set): ?string
+    /**
+     * @return list<string>
+     */
+    private function seen(): array
     {
         $cookie = request()->cookie(self::COOKIE);
-        $isValid = is_string($cookie) && preg_match('/^([0-9a-f]{8})\.([0-9a-f]{8})?$/D', $cookie, $match) && $match[1] === $set;
-
-        if (! $isValid) {
-            return null;
+        if (! is_string($cookie) || ! preg_match('/^[0-9a-f]{8}-[0-9a-z]{1,8}(\.[0-9a-f]{8}-[0-9a-z]{1,8})*$/D', $cookie)) {
+            return [];
         }
         BrowserCookie::renew(self::COOKIE, $cookie);
 
-        return $match[2] ?? '';
+        $seen = [];
+        foreach (explode('.', $cookie) as $entry) {
+            [$key, $forgottenAt] = explode('-', $entry);
+            if (intval($forgottenAt, 36) > now()->getTimestamp()) {
+                $seen[] = $key;
+            }
+        }
+
+        return $seen;
     }
 
     /**

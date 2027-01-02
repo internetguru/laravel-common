@@ -1,12 +1,35 @@
 import fitBubble from './fit-bubble';
 
+const COOKIE = 'ig_notices';
+const MAX_REMEMBERED = 50;
+// What the server accepts; it ignores the cookie when any entry differs, such as one of an older version
+const ENTRY = /^[0-9a-f]{8}-[0-9a-z]{1,8}$/;
+const DAY = 24 * 60 * 60;
+// An error may come back under the same title, so it is not hushed for long
+const secondsToForget = (notice) => (notice.dataset.type === 'danger' ? DAY : 365 * DAY);
+
+// A cookie, so the server draws the bar in this state at once
+const rememberSeen = (notices) => {
+    const now = Math.floor(Date.now() / 1000);
+    const saved = document.cookie.split('; ').find((cookie) => cookie.startsWith(`${COOKIE}=`)) ?? '';
+    const keys = notices.map((notice) => notice.dataset.key);
+    const others = saved.slice(COOKIE.length + 1).split('.').filter((entry) => {
+        const [key, forgottenAt] = entry.split('-');
+
+        return ENTRY.test(entry) && parseInt(forgottenAt, 36) > now && !keys.includes(key);
+    });
+    const seen = notices.map((notice) => `${notice.dataset.key}-${(now + secondsToForget(notice)).toString(36)}`);
+    const secure = window.location.protocol === 'https:' ? '; secure' : '';
+
+    document.cookie = `${COOKIE}=${[...others, ...seen].slice(-MAX_REMEMBERED).join('.')}; path=/; max-age=${365 * DAY}; samesite=lax${secure}`;
+};
+
 // A script that shows or hides a notice by its `d-none` class dispatches `ig-notices-changed`
 export default () => ({
-    // The key of the open notice, empty when all are folded, null until the person chooses
+    // The key of the notice opened on this page, empty when all are folded, null until the person chooses
     chosen: null,
 
     init() {
-        this.chosen = this.$root.dataset.remembered ?? null;
         this.refresh();
     },
 
@@ -36,7 +59,7 @@ export default () => ({
         this.notices().forEach((notice) => {
             notice.hidden = !shown.includes(notice);
         });
-        this.open(this.chosen === '' ? undefined : chosen ?? shown[0]);
+        this.open(this.chosen === '' ? undefined : chosen ?? shown.find((notice) => !('seen' in notice.dataset)));
     },
 
     open(opened) {
@@ -75,10 +98,13 @@ export default () => ({
         }
     },
 
-    // A cookie, so the server draws the bar in this state at once
+    // All that are shown, so the next one does not open by itself once this one is closed
     remember() {
-        const secure = window.location.protocol === 'https:' ? '; secure' : '';
+        const shown = this.shown();
 
-        document.cookie = `ig_notices=${this.$root.dataset.set}.${this.chosen}; path=/; max-age=31536000; samesite=lax${secure}`;
+        shown.forEach((notice) => {
+            notice.dataset.seen = '';
+        });
+        rememberSeen(shown);
     },
 });
