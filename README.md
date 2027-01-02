@@ -1940,7 +1940,7 @@ Rows older than 90 days are deleted once a day by `model:prune`, which the packa
 Features:
 
 - **Read-only mode**: `DbReadOnlyException` returns a 503 response (JSON or redirect with error).
-- **Connection errors**: `ConnectException` returns a friendly error message.
+- **Connection errors**: A failed connection or a timeout of Guzzle or Laravel's HTTP client returns a friendly error message.
 - **Rate limiting (429)** and **session expiration (419)**: Handled with translated messages.
 - **Forged Livewire requests**: A request the component cannot take (an unknown component or event, a missing or mistyped argument) gets the error page with 400, without a reload. It is logged at debug, a refused argument as a warning, since a visitor can cause one too, e.g. by clearing a number field bound to an `int` argument. An error inside a component's own code, or in a job it runs, stays a 500 and is reported. Livewire's own 419 for an unknown method is kept.
 - **Debug mode**: Uses `dd()` for detailed exception inspection.

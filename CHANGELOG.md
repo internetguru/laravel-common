@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- A timeout after the connection is made shows the connection error again instead of a general 500, which Guzzle 8 caused.
+
 ## [15.9.1] - 2027-01-01
 
 ### Fixed

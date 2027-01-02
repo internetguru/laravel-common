@@ -4,6 +4,9 @@ namespace Tests\Unit\Exceptions;
 
 use Carbon\Carbon;
 use GuzzleHttp\Exception\ConnectException;
+use GuzzleHttp\Exception\NetworkTimeoutException;
+use GuzzleHttp\Exception\ResponseTimeoutException;
+use GuzzleHttp\Psr7\Response;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -813,5 +816,28 @@ class NamedComponentStub
         $this->assertSame(['message' => __('ig-common::errors.503_message')], $message(new HttpException(503, 'redis at 10.0.0.5 is down')));
         $this->assertSame(['message' => 'Come back at noon.'], $message(new ShownHttpException(500, 'Come back at noon.')));
         $this->assertSame(['message' => 'Not yours.'], $message(new HttpException(403, 'Not yours.')));
+    }
+
+    #[DataProvider('guzzleTimeouts')]
+    public function test_a_timeout_after_connecting_is_a_connection_error(\Throwable $e)
+    {
+        app()['env'] = 'production';
+        session(['prevPage' => '/previous']);
+
+        $response = $this->handler->render($this->request, $e);
+
+        app()['env'] = 'testing';
+        $this->assertInstanceOf(RedirectResponse::class, $response);
+        $this->assertSame(__('ig-common::errors.connection_error'), session('errors')->first());
+    }
+
+    public static function guzzleTimeouts(): array
+    {
+        $request = new \GuzzleHttp\Psr7\Request('GET', 'http://example.com');
+
+        return [
+            'before the response' => [new NetworkTimeoutException('Timed out', $request)],
+            'while reading the response' => [new ResponseTimeoutException('Timed out', $request, new Response)],
+        ];
     }
 }
