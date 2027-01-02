@@ -103,6 +103,7 @@ class CommonServiceProvider extends ServiceProvider
         $this->maskQueryBindings();
         $this->mergeThrottleConfig();
         $this->mergeHumanCheckConfig();
+        $this->mergeSafeConfig();
         $this->switchOffThrottleInUnitTests();
 
         // Scoped, not singleton: the sanitizer remembers which keys it has
@@ -559,6 +560,13 @@ class CommonServiceProvider extends ServiceProvider
     {
         $defaults = (require __DIR__ . '/../config/ig-common.php')['human_check'];
         config(['ig-common.human_check' => array_replace($defaults, (array) config('ig-common.human_check', []))]);
+    }
+
+    // An application listing only its essential notifications keeps the package's other keys
+    private function mergeSafeConfig(): void
+    {
+        $defaults = (require __DIR__ . '/../config/ig-common.php')['safe'];
+        config(['ig-common.safe' => array_replace($defaults, (array) config('ig-common.safe', []))]);
     }
 
     // A test that checks throttling switches it on again with config()

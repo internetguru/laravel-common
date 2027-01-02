@@ -41,8 +41,10 @@ return [
 
     // Safe mode restricts the application under an attack; `artisan ig:safe on` turns it on, see the README.
     // 'essential_notifications' lists the notification classes still mailed in it, on top of sign-in PINs;
-    // null holds nothing back.
+    // null holds nothing back. 'auto' is what signs of an attack do: on turns it on for an hour, log
+    // only logs that it would have, off does not look for them.
     'safe' => [
+        'auto' => env('IG_SAFE_AUTO', 'log'),
         'essential_notifications' => null,
     ],
 

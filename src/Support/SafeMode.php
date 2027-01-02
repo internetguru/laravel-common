@@ -29,14 +29,15 @@ class SafeMode
         return $until ? Carbon::createFromTimestamp($until, 'UTC') : null;
     }
 
-    public static function switchOn(?CarbonInterface $until = null): void
+    /** @param  array<string, mixed>  $context  why, for the log */
+    public static function switchOn(?CarbonInterface $until = null, array $context = []): void
     {
         // Renamed into place, so that a request never reads a half-written switch
         $temporary = self::path() . '.' . getmypid();
         if (@file_put_contents($temporary, (string) ($until?->getTimestamp() ?? 0)) === false || ! @rename($temporary, self::path())) {
             throw new RuntimeException('Cannot write the safe mode switch ' . self::path());
         }
-        Log::warning('Safe mode turned on', ['until' => self::until()?->toIso8601ZuluString()]);
+        Log::warning('Safe mode turned on', ['until' => self::until()?->toIso8601ZuluString(), ...$context]);
     }
 
     public static function switchOff(): void

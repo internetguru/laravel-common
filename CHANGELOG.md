@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Safe mode can turn itself on for an hour at signs of an attack: two spent shared limits, more than 100 blocked visitors or mostly refused reCAPTCHA checks. `IG_SAFE_AUTO` is `log` by default, which only logs it; set it to `on` to turn it on, or `off`.
+
 ## [15.8.0] - 2027-01-01
 
 _Stable release based on [15.8.0-rc.1]._

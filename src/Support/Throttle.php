@@ -182,6 +182,11 @@ class Throttle
         return array_diff(WatchRequest::calledMethods($request), WatchRequest::METHODS) !== [];
     }
 
+    private static function isShared(string $budget): bool
+    {
+        return ! self::isGlobal($budget) && config("ig-common.throttle.budgets.$budget.scope") === 'shared';
+    }
+
     private static function isGlobal(string $budget): bool
     {
         return $budget === self::READ || $budget === self::WRITE;
@@ -219,7 +224,7 @@ class Throttle
     }
 
     // Under a lock where the store has one, because the file cache loses parallel hits
-    private static function increment(string $key, int $seconds): int
+    public static function increment(string $key, int $seconds): int
     {
         $store = Cache::store(config('cache.limiter'))->getStore();
         $hit = fn (): int => RateLimiter::hit($key, $seconds);
@@ -238,15 +243,20 @@ class Throttle
 
     private static function key(string $budget, Request $request): string
     {
-        if (! self::isGlobal($budget) && config("ig-common.throttle.budgets.$budget.scope") === 'shared') {
+        if (self::isShared($budget)) {
             return "ig-throttle:$budget:shared";
         }
 
+        return "ig-throttle:$budget:" . self::visitor($request);
+    }
+
+    public static function visitor(Request $request): string
+    {
         $user = $request->user();
 
-        return "ig-throttle:$budget:" . ($user !== null
+        return $user !== null
             ? 'user:' . auth()->getDefaultDriver() . ':' . $user->getAuthIdentifier()
-            : 'ip:' . self::guestAddress($request));
+            : 'ip:' . self::guestAddress($request);
     }
 
     // One IPv6 connection holds a whole /64 network, so a guest could otherwise take a fresh address for every request
@@ -271,5 +281,11 @@ class Throttle
             'mode' => $mode,
             'route' => $request->route()?->getName(),
         ]);
+
+        if (self::isShared($budget)) {
+            AttackSignals::sharedLimitSpent($budget);
+        } elseif ($mode === 'enforce') {
+            AttackSignals::visitorBlocked($request);
+        }
     }
 }
